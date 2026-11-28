@@ -65,4 +65,4 @@ Based on reviewer feedback on PR head `c336ba2413bc24e1a608e4c6c5082f22a92b5ea7`
 | `npx playwright test` | **PASS**: all 3 browser flows, including the pending-save assertion in STS-LAB7-06. | [issue-86-review-e2e.txt](evidence/issue-86-review-e2e.txt) |
 
 All follow-up checks also ran against the disposable local PostgreSQL `surveyhub_test` database.
-Snnn3 approved PR #91 at 10:33:23 UTC and it merged into lab-7-staging at 10:33:56 UTC. Issue #86 is complete. Issue #87 retains the main release, deployed behavior checks, and submission evidence; none of those post-merge outcomes are claimed by this implementation record.
+Snnn3 approved PR #91 at 10:33:23 UTC and it merged into lab-7-staging at 10:33:56 UTC. Issue #86 is complete. Main release, deployed behavior checks, and submission evidence were completed and recorded separately under Issue #87 (PR #94 merged to main at `48a38fd`) and are not claimed by this implementation record.
