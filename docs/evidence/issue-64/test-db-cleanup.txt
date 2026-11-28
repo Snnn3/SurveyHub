@@ -1,0 +1,5 @@
+Cleanup: docker rm -f surveyhub-issue64-testdb (temporary Issue #64 test-only PostgreSQL container; no volume mounted)
+surveyhub-issue64-testdb
+NAME            SERVICE   STATE     PORTS
+surveyhub-app   app       running   0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp
+surveyhub-db    db        running   127.0.0.1:5433->5432/tcp

@@ -1,0 +1,8 @@
+Command: Git Bash -n deploy/deploy.sh deploy/release.sh deploy/validate-resources.sh deploy/tests/test_deploy_safety.sh
+bash_syntax_exit_code=0
+Command: Git Bash deploy/tests/test_deploy_safety.sh
+warning: in the working copy of 'deploy/deploy.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deploy/release.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deploy/validate-resources.sh', LF will be replaced by CRLF the next time Git touches it
+PASS deploy safety tests
+bash_safety_exit_code=0

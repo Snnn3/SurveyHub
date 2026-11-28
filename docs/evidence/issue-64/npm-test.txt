@@ -1,0 +1,25 @@
+Command: npm test
+DATABASE_URL_TEST: local isolated surveyhub_test at 127.0.0.1:54519; credentials omitted
+
+PASS tests/survey-lifecycle.test.ts (42.599 s)
+PASS tests/f05-anonymous-mode.test.ts (21.592 s)
+PASS tests/f07-scheduled-close.test.ts (19.565 s)
+PASS tests/f07-eligibility.test.ts (22.476 s)
+PASS tests/unit/rules.test.ts (12.555 s)
+PASS tests/response-submission-sprint2.integration.test.ts (30.907 s)
+PASS tests/auth.test.ts (23.22 s)
+PASS tests/security-matrix.test.ts (28.165 s)
+PASS tests/health.test.ts (14.028 s)
+PASS tests/response-submission.test.ts (31.048 s)
+PASS tests/unit/f06-validators.test.ts (12.354 s)
+PASS tests/survey-export.test.ts (22.823 s)
+PASS tests/survey-summary.test.ts (23.161 s)
+PASS tests/unit/csv-export.test.ts (12.203 s)
+PASS tests/f07-policy.test.ts (12.168 s)
+PASS tests/configuration.test.ts (12.598 s)
+PASS tests/unit/anonymous-response.policy.test.ts (13.318 s)
+Test Suites: 17 passed, 17 total
+Tests:       131 passed, 131 total
+Snapshots:   0 total
+Time:        355.357 s
+Ran all test suites.
