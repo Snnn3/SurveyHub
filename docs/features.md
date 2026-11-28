@@ -3,14 +3,14 @@
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
 **Deliverable:** Project Deliverable 1 — Part B (10 points)
-**Document status:** Baseline v4 with the Lab 7 maintenance amendment accepted by PR #89 and implemented and verified on `lab-7-staging` by PR #91; main release, deployment checks, and report remain pending under Issue #87
+**Document status:** Baseline v4 with the Lab 7 maintenance amendment accepted by PR #89 and implemented and verified on `lab-7-staging` by PR #91; main release (PR #94), deployment checks, and report were completed under Issue #87
 **Related documents:** Part A (requirements), Part C (system design), Part D (sprint plan), Part E (Sprint 1 contracts)
 
 > Status note: this inventory records feature scope and allocation. The Lab 7 F-02 amendment is
 > implemented and verified on `lab-7-staging` under Issue #86 / PR #91, with execution evidence in
-> `docs/labs/lab-07/issue-86-implementation-evidence.md`. This does not claim main-release or
-> deployed verification; those remain pending under Issue #87. Other feature verification remains
-> tied to the commit assessed in Part F.
+> `docs/labs/lab-07/issue-86-implementation-evidence.md`. Its main release (PR #94, `48a38fd`),
+> `lab-7` tag, Cloud Run deployment, and post-deployment checks were completed under Issue #87.
+> Other feature verification remains tied to the commit assessed in Part F.
 
 ---
 

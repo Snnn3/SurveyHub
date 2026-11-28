@@ -3,12 +3,13 @@
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
 **Deliverable:** Project Deliverable 1 — Part C (15 points)
-**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Main release and deployment checks remain pending under Issues #64 and #87.
+**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.
 **Related documents:** Part A (requirements), Part B (traceability), Part E (feature contracts)
 
 > Status note: this is a design document. The Lab 7 F-02 metadata amendment was implemented and
-> tested on lab-7-staging; its execution evidence is recorded under Issue #86. This document does
-> not claim main-release or deployed verification, which remains pending under Issue #87.
+> tested on lab-7-staging; its execution evidence is recorded under Issue #86. Its main release
+> (PR #94, `48a38fd`), `lab-7` tag, Cloud Run deployment, and post-deployment checks were completed
+> under Issue #87.
 
 ---
 
@@ -825,4 +826,4 @@ exist on the assessed commit.
 | Version | Date | Change | Status |
 |---|---|---|---|
 | v5 | 6 Nov 2026 | Accepted Sprint 1 SDS baseline, including the health endpoint and published survey lock | Baseline |
-| v6 | 28 Nov 2026 | Issue #85 defines an owner-only metadata endpoint for PUBLISHED surveys while preserving structure and response history | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Main-release and deployed checks remain pending under Issue #87. |
+| v6 | 28 Nov 2026 | Issue #85 defines an owner-only metadata endpoint for PUBLISHED surveys while preserving structure and response history | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Released to main by PR #94 and deployment-verified under Issue #87. |

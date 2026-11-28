@@ -3,14 +3,15 @@
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
 **Deliverable:** Project Deliverable 1 — Part A (10 points)
-**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Main release and deployment checks remain pending under Issues #64 and #87.
+**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.
 **Team:** Worawut Sereethai (67070501040), Chanon Lhumsa-ard (67070501059)
 **Repository:** <https://github.com/Snnn3/SurveyHub>
 
 > Status note: this document defines requirements and design intent. The Lab 7 F-02 metadata
 > amendment was implemented and tested on lab-7-staging; its execution evidence is recorded under
-> Issue #86. This SRS does not claim main-release or deployed verification, which remains pending
-> under Issue #87. Other verification is commit-specific and recorded in Part F.
+> Issue #86. Its main release (PR #94, `48a38fd`), `lab-7` tag, Cloud Run deployment, and
+> post-deployment checks were completed under Issue #87. Other verification is commit-specific and
+> recorded in Part F.
 
 ---
 
@@ -359,4 +360,4 @@ The course handouts disagree: the group specification and Final Delivery section
 | Version | Date | Change | Status |
 |---|---|---|---|
 | v5 | 6 Nov 2026 | Accepted SRS baseline for the Sprint 1 lifecycle, including the original rule that published metadata could not be edited | Baseline |
-| v6 | 28 Nov 2026 | Issue #85 defines owner-only title and description edits for a published survey while keeping its question structure and response history unchanged | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Main-release and deployed checks remain pending under Issue #87. |
+| v6 | 28 Nov 2026 | Issue #85 defines owner-only title and description edits for a published survey while keeping its question structure and response history unchanged | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Released to main by PR #94 and deployment-verified under Issue #87. |

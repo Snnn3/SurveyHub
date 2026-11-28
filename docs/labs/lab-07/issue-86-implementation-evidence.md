@@ -5,7 +5,7 @@
 **Target branch:** `lab-7-staging`
 **Feature branch:** `feature/86-published-survey-metadata`
 **Pull request:** [#91 — Allow owners to edit published survey metadata](https://github.com/Snnn3/SurveyHub/pull/91) (approved by Snnn3 at 10:33:23 UTC and merged into lab-7-staging at 10:33:56 UTC; merge commit 0ed6ae82cf5cbe14cf3f96067c4dce67d20df631)
-**Status:** Complete. All four acceptance criteria and follow-up review fixes passed verification on the final staging tree. Main release, deployment, post-deployment checks, and report submission remain under Issue #87.
+**Status:** Complete. All four acceptance criteria and follow-up review fixes passed verification on the final staging tree. Main release, deployment, post-deployment checks, and report submission were completed under Issue #87 (PR #94 merged to main at `48a38fd`).
 
 ## Baseline and contract follow-up
 

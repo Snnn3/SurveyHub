@@ -3,13 +3,13 @@
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)\
 **Course:** CPE 334 Software Engineering, Semester 1/2026\
 **Deliverable:** Project Deliverable 1 — Part B (10 points across `features.md` and this document)\
-**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Lab 7 was implemented on `lab-7-staging` under PR #91. Sprint 2 release verification is recorded under Issue #64; main release and deployment checks remain pending under Issues #64 and #87.\
+**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Lab 7 was implemented on `lab-7-staging` under PR #91. Sprint 2 release verification is recorded under Issue #64; Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.\
 **Related documents:** [SRS](srs.md), [feature inventory](features.md), [system design](system-sds.md), [Sprint 1 contracts](sprints/sprint-1/README.md), [F-05 contract](sprints/sprint-2/f-05.md), [F-06 contract](sprints/sprint-2/f-06.md), [F-07 eligibility contract](sprints/sprint-2/f-07-eligibility.md), [F-07 scheduled-close contract](sprints/sprint-2/f-07-scheduled-close.md), [F-08 contract](sprints/sprint-3/f-08.md), [Lab 7 contract review](labs/lab-07/issue-85-contract-review.md), [verification plan](verification.md)
 
 > Status note: baseline requirement rows retain the status for the Deliverable 1 assessed commit.
 > Lab 7 acceptance criteria were implemented and verified on `lab-7-staging` under Issue #86 / PR
-> #91; see the evidence record linked above. Main-release and deployed verification remain pending
-> under Issue #87.
+> #91; see the evidence record linked above. Its main release (PR #94, `48a38fd`), `lab-7` tag,
+> Cloud Run deployment, and post-deployment checks were completed under Issue #87.
 
 ## 2. Traceability Matrix
 
@@ -91,8 +91,9 @@ added alongside implementation where they add coverage across features.
 The approved contract defines the implementation paths and test coverage for Issue #86. Paths are
 repo-root-relative. All four criteria were implemented and verified on the final `lab-7-staging`
 tree merged by PR #91 (`0ed6ae82`); the corresponding RED/GREEN, regression, race and browser
-results are recorded in `docs/labs/lab-07/issue-86-implementation-evidence.md`. PR #94 release, deployment, and
-post-deployment checks remain pending under Issue #87.
+results are recorded in `docs/labs/lab-07/issue-86-implementation-evidence.md`. PR #94 merged to
+`main` at `48a38fd`; the `lab-7` tag, deployment, and post-deployment checks were completed under
+Issue #87.
 
 | Lab 7 criterion | Requirement / contract | Implemented code paths | Test setup | Expected outcomes | Verification evidence |
 |---|---|---|---|---|---|
