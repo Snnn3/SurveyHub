@@ -1,3 +1,6 @@
+Candidate: 8c7b77ca5e0e8fa3b0fceef3db227fbac6ce65d2
+Command: npm run db:migrate:deploy
+
 
 > surveyhub@0.1.0 db:migrate:deploy
 > npm run db:migrate:deploy --prefix server

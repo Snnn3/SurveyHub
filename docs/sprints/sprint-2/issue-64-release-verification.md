@@ -24,9 +24,10 @@ PR #88 (F-06 showcase seed) was included in the initial staging candidate (`12ce
 
 | Check | Result | Recorded output |
 |---|---|---|
-| `npm run db:migrate:deploy` with `DATABASE_URL` set to local `surveyhub_test` | **PASS** — both migrations applied (`20261106072026_init_baseline`, `20261126160000_scrub_response_claim_timestamp`) | [`migration.txt`](../../evidence/issue-64/rollback-fix/migration.txt) |
-| `npm run typecheck` | **PASS** — server and client | [`typecheck.txt`](../../evidence/issue-64/rollback-fix/typecheck.txt) |
-| `npm test` | **PASS** — 17 suites, 138 tests (includes rollback-compatible `response_claims.created_at` scrub/trigger verification and Lab 7 tests) | [`npm-test.txt`](../../evidence/issue-64/rollback-fix/npm-test.txt) |
+| `npm run db:migrate:deploy` with `DATABASE_URL` set to local `surveyhub_test` | **PASS** — both migrations applied on `8c7b77c` (`20261106072026_init_baseline`, `20261126160000_scrub_response_claim_timestamp` with trigger-before-backfill ordering) | [`migration.txt`](../../evidence/issue-64/rollback-fix/migration.txt) |
+| `npm test --prefix server -- tests/f05-anonymous-mode.test.ts` (focused `8c7b77c` rerun) | **PASS** — 1 suite, 5 tests (`STS-F05-01`–`STS-F05-08` on final `8c7b77c` migration ordering) | [`f05-focused-8c7b77c.txt`](../../evidence/issue-64/rollback-fix/f05-focused-8c7b77c.txt) |
+| `npm run typecheck` | **PASS** — server and client (`04690ac`; no TypeScript changes since) | [`typecheck.txt`](../../evidence/issue-64/rollback-fix/typecheck.txt) |
+| `npm test` | **PASS** — 17 suites, 138 tests (`04690ac` full run; `f05-anonymous-mode.test.ts` re-verified on `8c7b77c` above) | [`npm-test.txt`](../../evidence/issue-64/rollback-fix/npm-test.txt) |
 | `npm run test:components --prefix client` | **PASS** — 9 tests | [`client-components.txt`](../../evidence/issue-64/rollback-fix/client-components.txt) |
 | `npm run build` | **PASS** — client and server production builds | [`build.txt`](../../evidence/issue-64/rollback-fix/build.txt) |
 | `npm run test:e2e` | **PASS** — 8 browser tests, including Sprint 1, Sprint 2, and Lab 7 | [`e2e.txt`](../../evidence/issue-64/rollback-fix/e2e.txt) |
