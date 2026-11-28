@@ -3,13 +3,13 @@
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)\
 **Course:** CPE 334 Software Engineering, Semester 1/2026\
 **Deliverable:** Project Deliverable 1 — Part B (10 points across `features.md` and this document)\
-**Document status:** Baseline v5 with Lab 7 amendment v6 accepted by PR #89; the #86 behavior and tests passed on `lab-7-staging` and were merged by PR #91. Main release, deployment checks, and report remain pending under Issue #87.\
-**Related documents:** [SRS](srs.md), [feature inventory](features.md), [system design](system-sds.md), [Sprint 1 contracts](sprints/sprint-1/README.md), [Lab 7 contract review](labs/lab-07/issue-85-contract-review.md), [verification plan](verification.md)
+**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Lab 7 was implemented on `lab-7-staging` under PR #91. Sprint 2 release verification is recorded under Issue #64; Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.\
+**Related documents:** [SRS](srs.md), [feature inventory](features.md), [system design](system-sds.md), [Sprint 1 contracts](sprints/sprint-1/README.md), [F-05 contract](sprints/sprint-2/f-05.md), [F-06 contract](sprints/sprint-2/f-06.md), [F-07 eligibility contract](sprints/sprint-2/f-07-eligibility.md), [F-07 scheduled-close contract](sprints/sprint-2/f-07-scheduled-close.md), [F-08 contract](sprints/sprint-3/f-08.md), [Lab 7 contract review](labs/lab-07/issue-85-contract-review.md), [verification plan](verification.md)
 
 > Status note: baseline requirement rows retain the status for the Deliverable 1 assessed commit.
 > Lab 7 acceptance criteria were implemented and verified on `lab-7-staging` under Issue #86 / PR
-> #91; see the evidence record linked above. Main-release and deployed verification remain pending
-> under Issue #87.
+> #91; see the evidence record linked above. Its main release (PR #94, `48a38fd`), `lab-7` tag,
+> Cloud Run deployment, and post-deployment checks were completed under Issue #87.
 
 ## 2. Traceability Matrix
 
@@ -28,30 +28,30 @@ Status values: **PLANNED** (designed, not implemented), **IMPLEMENTED** (code ex
 | **FR-06** | Close survey | F-02 | 1 | AC-F02-08, AC-F02-11 | STS-F02-08, STS-F02-11 | PLANNED |
 | **FR-07** | Browse published surveys and load a survey form | F-03 | 1 | AC-F03-01, AC-F03-02 | STS-F03-01, STS-F03-02 | PLANNED |
 | **FR-08** | Take and submit survey | F-03 | 1 | AC-F03-03..07, AC-F03-09 | STS-F03-03..07, STS-F03-09 | PLANNED |
-| **FR-09** | Persisted confirmation and receipt retrieval | F-03 | 1 | AC-F03-03, AC-F03-10 | STS-F03-03, STS-F03-10 | PLANNED |
-| **FR-10** | Aggregate summary (Sprint 1 formats) | F-04 | 1 | AC-F04-01..04 | STS-F04-01..04 | PLANNED |
-| **FR-11** | Anonymous responses | F-05 | 2 | AC-S2-01, AC-PRIV-01 | STS-S2-01, STS-PRIV-01 | DEFERRED |
-| **FR-12** | Expanded question types and type-aware summary | F-06, [Issue #9](https://github.com/Snnn3/SurveyHub/issues/9) | 2 | AC-F06-01..09 | Sprint 2 STS to be defined before implementation | DEFERRED |
-| **FR-13** | CSV/JSON export | F-08 | 3 | AC-S3-01 | STS-S3-01 | DEFERRED |
-| **FR-14** | Eligibility allowlist | F-07 | 2 | AC-S2-03 | STS-S2-03 | DEFERRED |
-| **FR-15** | Scheduled close | F-07 | 2 | AC-S2-04 | STS-S2-04 | DEFERRED |
-| **FR-16** | Browse individual responses | F-08 | 3 | AC-S3-02 | STS-S3-02 | DEFERRED |
+| **FR-09** | Persisted identified receipt and anonymous confirmation | F-03, F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 1, 2 | AC-F03-03, AC-F03-10, AC-F05-06..07 | STS-F03-03, STS-F03-10, STS-F05-06, STS-F05-09 | PLANNED |
+| **FR-10** | Aggregate summary, F-06 formats, and F-08 chart presentation | F-04, F-06, F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 1, 2, 3 | AC-F04-01..04, AC-F06-09, AC-S3-08 | STS-F04-01..04, STS-F06-09..11, STS-S3-09 ([F-08 contract](sprints/sprint-3/f-08.md)) | PLANNED |
+| **FR-11** | Anonymous responses | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 2 | AC-F05-01..10 | STS-F05-01..10 | PLANNED |
+| **FR-12** | Expanded question types and type-aware summary | F-06, [Issue #9](https://github.com/Snnn3/SurveyHub/issues/9) | 2 | AC-F06-01..12 | STS-F06-01..20 ([F-06 contract](sprints/sprint-2/f-06.md)) | PLANNED |
+| **FR-13** | CSV/JSON export | F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 3 | AC-S3-01..05, AC-S3-09..11 | STS-S3-01..06, STS-S3-08, STS-S3-10..12 ([F-08 contract](sprints/sprint-3/f-08.md)) | DEFERRED |
+| **FR-14** | Eligibility allowlist | F-07, [Issue #61](https://github.com/Snnn3/SurveyHub/issues/61) | 2 | AC-S2-03-01..07 | STS-S2-03-01..07 ([F-07 eligibility contract](sprints/sprint-2/f-07-eligibility.md)) | PLANNED |
+| **FR-15** | Scheduled close | F-07, [Issue #61](https://github.com/Snnn3/SurveyHub/issues/61) | 2 | AC-S2-04-01..07 | STS-S2-04-01..06 ([F-07 scheduled-close contract](sprints/sprint-2/f-07-scheduled-close.md)) | PLANNED |
+| **FR-16** | Browse individual responses | F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 3 | AC-S3-06..07 | STS-S3-06..08, STS-S3-11 ([F-08 contract](sprints/sprint-3/f-08.md)) | DEFERRED |
 
 ### 2.2 Business rules
 
 | Rule | Summary | Feature | Sprint | Acceptance criteria | Planned verification | Status |
 |---|---|---|---|---|---|---|
 | **BR-01** | One response per respondent per survey, including concurrency | F-03 | 1 | AC-F03-04 | STS-F03-04 (TDD) | PLANNED |
-| **BR-02** | Only PUBLISHED (and not past `closesAt`) accepts responses | F-03, F-07 | 1, 2 | AC-F03-05, AC-S2-04 | STS-F03-05, STS-S2-04 | PLANNED |
+| **BR-02** | Only PUBLISHED and before `closesAt` accepts responses | F-03, F-07, #72 | 1, 2 | AC-F03-05, AC-S2-04-04..07 | STS-F03-05, STS-S2-04-03..06 | PLANNED |
 | **BR-03** | Required/type/option/text validation | F-03 | 1 | AC-F03-06, AC-F03-07 | STS-F03-06, STS-F03-07 | PLANNED |
 | **BR-04** | Survey ownership boundary, including published metadata | F-02, F-04 | 1 / Lab 7 | AC-F02-09, AC-F04-03, LAB7-AC-01, LAB7-AC-04 | STS-F02-09, STS-F04-03, STS-LAB7-01, STS-LAB7-04, STS-LAB7-06 | PLANNED |
-| **BR-05** | Cross-response privacy | F-03, F-04 | 1 | AC-F03-08, AC-F04-02 | STS-F03-08, STS-F04-02 | PLANNED |
+| **BR-05** | Cross-response privacy, including anonymous receipt rules | F-03, F-04, F-05 | 1, 2 | AC-F03-08, AC-F04-02, AC-F05-06..07 | STS-F03-08, STS-F04-02, STS-F05-06..07 | PLANNED |
 | **BR-06** | Publish structure requirements | F-02 | 1 | AC-F02-07 | STS-F02-07 | PLANNED |
 | **BR-07** | Immutable published structure; metadata correction only while PUBLISHED | F-02 | 1 / Lab 7 | AC-F02-10, LAB7-AC-02..04 | STS-F02-10, STS-LAB7-01..05 | PLANNED |
-| **BR-08** | Role and eligibility guard for submission | F-03, F-07 | 1, 2 | AC-F03-09, AC-S2-03 | STS-F03-09, STS-S2-03 | PLANNED |
+| **BR-08** | Role and eligibility guard for submission | F-03, F-07, #72 | 1, 2 | AC-F03-09, AC-S2-03-03..07 | STS-F03-09, STS-S2-03-03..07 | PLANNED |
 | **BR-09** | CLOSED is terminal; invalid transitions rejected | F-02 | 1 | AC-F02-11 | STS-F02-11 | PLANNED |
-| **BR-10** | Anonymous identity/answer separation | F-05 | 2 | AC-S2-01, AC-PRIV-01 | STS-S2-01, STS-PRIV-01 | DEFERRED |
-| **BR-11** | No respondent identity in aggregates or exports | F-04, F-08 | 1, 3 | AC-F04-01, AC-S3-02 | STS-F04-01, STS-S3-02 | PLANNED |
+| **BR-10** | Anonymous identity/answer separation | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 2 | AC-F05-04..10 | STS-F05-04..10 | PLANNED |
+| **BR-11** | No identity in aggregates or anonymous exports; identified raw access is owner-only | F-04, F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 1, 3 | AC-F04-01, AC-S3-03, AC-S3-05..07 | STS-F04-01, STS-S3-03, STS-S3-05..08 ([F-08 contract](sprints/sprint-3/f-08.md)) | PLANNED |
 
 ### 2.3 Non-functional requirements
 
@@ -63,15 +63,18 @@ Status values: **PLANNED** (designed, not implemented), **IMPLEMENTED** (code ex
 | **NFR-SEC-04** | Logout revokes existing tokens | F-01 | 1 | AC-F01-05 | STS-F01-05 | PLANNED |
 | **NFR-PERF-01** | p95 of `GET /api/surveys/:id/form` < 300 ms over 50 requests on the local development environment | F-03 | 1 | AC-PERF-01 | `server/scripts/benchmark-read.ts`; result JSON in Part F | PLANNED |
 | **NFR-DATA-01** | Foreign keys and unique constraints exist; data survives API and database restart | F-02, F-03 | 1 | AC-DATA-01 | Migration inspection, STS-F03-03, documented restart check | PLANNED |
-| **NFR-PRIV-01** | Anonymous responses have no identity link and no identity fields in output | F-05 | 2 | AC-PRIV-01 | STS-PRIV-01 database audit and response-shape assertions | DEFERRED |
+| **NFR-PRIV-01** | Anonymous responses have no identity link and no identity fields in output | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 2 | AC-F05-04..10 | STS-F05-05..06, STS-F05-08..10 database audit and response-shape assertions | PLANNED |
 
-Deferred rows use `AC-S2-*`, `STS-S2-*`, `AC-S3-*` and `STS-S3-*` as scheduling placeholders. They are
-defined in the Sprint 2 and Sprint 3 contracts; they are not claimed as existing Sprint 1 IDs.
+Sprint 2 and Sprint 3 rows use `AC-S2-*`, `STS-S2-*`, `AC-S3-*` and `STS-S3-*` contract IDs. These
+requirements are not claimed as existing Sprint 1 IDs. FR-14 and FR-15 are planned for Sprint 2;
+their contracts define the acceptance and verification cases but do not claim implementation or
+verification.
 
 ### 2.4 Cross-cutting test suites
 
-These supplemental suites cover criteria across more than one feature. Sprint 2 criteria remain
-deferred until their contracts and tests are defined.
+These supplemental suites cover criteria across more than one feature. Sprint 2 feature-specific
+acceptance and test IDs are maintained in their linked contracts; cross-cutting suites will be
+added alongside implementation where they add coverage across features.
 
 | Test ID | Scope | Linked acceptance criteria | Status |
 |---|---|---|---|
@@ -88,8 +91,9 @@ deferred until their contracts and tests are defined.
 The approved contract defines the implementation paths and test coverage for Issue #86. Paths are
 repo-root-relative. All four criteria were implemented and verified on the final `lab-7-staging`
 tree merged by PR #91 (`0ed6ae82`); the corresponding RED/GREEN, regression, race and browser
-results are recorded in `docs/labs/lab-07/issue-86-implementation-evidence.md`. PR #94 release, deployment, and
-post-deployment checks remain pending under Issue #87.
+results are recorded in `docs/labs/lab-07/issue-86-implementation-evidence.md`. PR #94 merged to
+`main` at `48a38fd`; the `lab-7` tag, deployment, and post-deployment checks were completed under
+Issue #87.
 
 | Lab 7 criterion | Requirement / contract | Implemented code paths | Test setup | Expected outcomes | Verification evidence |
 |---|---|---|---|---|---|
@@ -112,11 +116,11 @@ post-deployment checks remain pending under Issue #87.
 | **Total** | **34** | **34** | **26** | **8** |
 
 - No baseline requirement is unmapped.
-- FR-11..FR-16, BR-10 and NFR-PRIV-01 have no Sprint 1 verification and are marked DEFERRED, not
-  missing.
-- BR-02 (scheduled close), BR-08 (allowlist) and BR-11 (raw export) have a Sprint 1 portion that is
-  verified now and an extension that is deferred to a later sprint. Their Sprint 1 portions are
-  included in the 26.
+- FR-11, FR-12, FR-14, FR-15, BR-10 and NFR-PRIV-01 have Sprint 2 plans and remain PLANNED;
+  FR-13 and FR-16 remain DEFERRED to Sprint 3. None is missing from the traceability matrix.
+- BR-02 (scheduled close) and BR-08 (allowlist) have a Sprint 1 portion that is verified and a
+  Sprint 2 extension planned under F-07. BR-11 (raw export) has a Sprint 1 portion that is verified;
+  its export extension remains deferred to Sprint 3. The Sprint 1 portions are included in the 26.
 - Sprint 1 has executable verification planned for every one of its 26 requirements.
 - The previous draft's uncovered items were FR-04 (no edit endpoint), BR-07 (no way to modify a
   survey), and the eligibility behaviour required by the theme's Sprint 1 example. All three are now
@@ -136,14 +140,16 @@ post-deployment checks remain pending under Issue #87.
 | Replaced the performance claim with a defined benchmark | NFR-PERF-01 | "24 tests in 2.65 s" was not a latency measurement | Part A §6; Part F §5 |
 | Added `GET /api/health` | Deployment readiness | Container and cloud health checks need an unauthenticated probe | Part C API table |
 | Added Docker Compose for the local application and PostgreSQL | Sprint 1 environment | Team decision: make clean-clone setup reproducible in the scaffold; keep CI/CD and GCP deployment in Lab 5 | Part C §6.3; Part D; GitHub Issue [#2](https://github.com/Snnn3/SurveyHub/issues/2) |
+| Amended F-05 receipt and UI verification | FR-09, BR-05, BR-10, NFR-PRIV-01, F-05 | Link FR-09 to anonymous receipt AC/tests and separate UI rendering checks from #72 transaction integration | Part E F-05 v2; GitHub Issue [#60](https://github.com/Snnn3/SurveyHub/issues/60) |
 
 ### 3.3 Deliberate gaps and limitations
 
 | Item | Status | Handling |
 |---|---|---|
-| Anonymous mode (F-05) | Not in Sprint 1 | Contract and schema placeholders exist; implementation and privacy audit in Sprint 2 |
+| Anonymous mode (F-05) | Sprint 2 foundations implemented in #60; integrated submission pending #72 | Mode configuration and metadata-only receipt are defined; #60 blocks anonymous publishing/submission until #72 transaction support is ready |
 | Multi-choice, long text, yes/no, Likert, rating, integer and date (F-06) | Not in Sprint 1 | Sprint 2; Sprint 1 remains single-choice and short text |
-| Eligibility allowlist (F-07) | Not in Sprint 1 | Empty eligibility list means "all respondents" in Sprint 1; management in Sprint 2 |
+| Eligibility allowlist (F-07) | Not in Sprint 1 | Empty eligibility list means all authenticated respondents; owner-managed allowlist and helper in #61; atomic submit check in #72 |
+| Scheduled close (F-07) | Not in Sprint 1 | UTC deadline and derived acceptance state in #61; atomic submit-time boundary check in #72 |
 | Export (F-08) | Not in Sprint 1 | Sprint 3 |
 | Rate limiting, refresh tokens, password reset | Not planned | Recorded as technical debt in Part F; outside the course baseline |
 | Production-scale performance | Not claimed | Only the measured read-latency target in NFR-PERF-01 |

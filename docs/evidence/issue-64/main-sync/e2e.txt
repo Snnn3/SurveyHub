@@ -1,0 +1,62 @@
+Candidate: 0418fa0f733819e09e5636ae7bad52f4eae6cbda
+Command: npm run test:e2e; Playwright production server uses isolated local surveyhub_test
+
+> surveyhub@0.1.0 test:e2e
+> node e2e/start-server.test.js && npm run build && playwright test
+
+E2E database guard passed; unsafe reset command was never called.
+
+> surveyhub@0.1.0 build
+> npm run build --prefix client && npm run build --prefix server
+
+
+> surveyhub-client@0.1.0 build
+> tsc && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 105 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.56 kB │ gzip:  0.37 kB
+dist/assets/index-CP73amdp.css   20.71 kB │ gzip:  4.44 kB
+dist/assets/index-CShZGFse.js   303.47 kB │ gzip: 92.88 kB
+✓ built in 3.44s
+
+> surveyhub-server@0.1.0 build
+> prisma generate && tsc && tsc prisma/seed.ts --outDir dist/prisma --module commonjs --target ES2022 --moduleResolution node --skipLibCheck --esModuleInterop
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to .\..\node_modules\@prisma\client in 178ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+[WebServer] warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+[WebServer] For more information, see: https://pris.ly/prisma-config
+[WebServer]
+[WebServer] Environment variables loaded from .env
+
+Running 8 tests using 1 worker
+
+(node:7076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\f05-anonymous-mode.spec.ts:4:1 › STS-F05-09: saves anonymous mode and renders the pending form and metadata-only confirmation (4.4s)
+  ok 2 e2e\f06-question-types.spec.ts:9:1 › STS-F06-17/18: all question types round-trip and respondent input survives failed attempts (8.2s)
+  ok 3 e2e\f07-policy.spec.ts:10:1 › STS-S2-03-06 / STS-S2-04-05: owner manages and reloads eligibility and schedule settings (1.5s)
+  ok 4 e2e\f07-policy.spec.ts:129:1 › STS-S2-03-06 / STS-S2-04-05: access denied hides policy data (800ms)
+  ok 5 e2e\f07-policy.spec.ts:146:1 › STS-S2-03-05 / STS-S2-04-03: manually closed surveys keep settings read-only (967ms)
+  ok 6 e2e\sprint1-survey-flow.spec.ts:6:1 › STS-E2E-01: owner publishes, respondent submits, and owner sees persisted summary (3.2s)
+[WebServer] (node:26404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ok 7 e2e\sprint1-survey-flow.spec.ts:59:1 › STS-E2E-02: duplicate, cross-receipt access, and a logged-out token are rejected (1.9s)
+  ok 8 e2e\sprint1-survey-flow.spec.ts:103:1 › STS-LAB7-06: owner edits published details and respondents see them after reload (4.8s)
+
+  8 passed (40.0s)
+e2e_exit_code=0

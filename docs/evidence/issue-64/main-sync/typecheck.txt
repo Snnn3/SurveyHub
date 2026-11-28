@@ -1,0 +1,15 @@
+Candidate: 0418fa0f733819e09e5636ae7bad52f4eae6cbda
+Command: npm run typecheck
+
+> surveyhub@0.1.0 typecheck
+> npm run typecheck --prefix server && npm run typecheck --prefix client
+
+
+> surveyhub-server@0.1.0 typecheck
+> tsc --noEmit
+
+
+> surveyhub-client@0.1.0 typecheck
+> tsc --noEmit
+
+exit_code=0

@@ -3,12 +3,13 @@
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
 **Deliverable:** Project Deliverable 1 — Part C (15 points)
-**Document status:** Baseline v5 with Lab 7 amendment v6 approved and merged by PR #89 on 28 November 2026; all four Lab 7 criteria were implemented and verified on lab-7-staging under PR #91; main release, deployed checks, and report remain pending under Issue #87
+**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.
 **Related documents:** Part A (requirements), Part B (traceability), Part E (feature contracts)
 
 > Status note: this is a design document. The Lab 7 F-02 metadata amendment was implemented and
-> tested on lab-7-staging; its execution evidence is recorded under Issue #86. This document does
-> not claim main-release or deployed verification, which remains pending under Issue #87.
+> tested on lab-7-staging; its execution evidence is recorded under Issue #86. Its main release
+> (PR #94, `48a38fd`), `lab-7` tag, Cloud Run deployment, and post-deployment checks were completed
+> under Issue #87.
 
 ---
 
@@ -104,7 +105,7 @@ boundaries, and no distributed-system overhead for a two-person course project.
 | BR-07 structure and metadata boundary | PUT structure replacement is DRAFT-only; a strict metadata-only PATCH is allowed for the owner while PUBLISHED; CLOSED is locked | Service-level only; serialize metadata writes with close |
 | BR-08 eligibility | Role check; optional allowlist check | `SurveyEligibility(survey_id, user_id)` unique |
 | BR-09 terminal state | State-transition check | Enum status |
-| BR-10 anonymous separation | Write `respondentId = NULL`; create claim without response link | Nullable `respondent_id`; separate `response_claims` table |
+| BR-10 anonymous separation | Write `respondentId = NULL`; create a claim with no response link or timestamp | Nullable `respondent_id`; separate `response_claims` table with `(survey_id,user_id)` only |
 | BR-11 result privacy | Build summary without identity fields | No identity columns in aggregate queries |
 
 ---
@@ -145,8 +146,12 @@ erDiagram
    submitted a survey. In anonymous mode it has no link to the response, so the system can prevent a
    second submission without knowing which response belongs to the user.
 4. **Eligibility is a table, not a boolean.** An empty eligibility list means "all respondents" in
-   Sprint 1. Populated lists restrict submission in Sprint 2.
-5. **Closed is terminal.** `publishedAt`, `closesAt` and `closedAt` capture lifecycle history.
+   Sprint 1. Populated lists restrict submission in Sprint 2. Only the owner sees selected eligible
+   account details; no respondent directory is exposed.
+5. **Scheduled close is derived.** A published survey accepts responses only while `closesAt` is
+   null or later than the captured server time. A deadline does not mutate status or `closedAt`; a
+   manual close remains terminal. The owner may reschedule or clear a deadline on a still-published
+   survey to resume acceptance.
 6. **No user deletion in scope.** Foreign keys use `Restrict` where deleting a user or survey would
    destroy audit-relevant data. Draft survey deletion is handled by the service and cascades only
    through structure that has no responses.
@@ -301,7 +306,6 @@ model ResponseClaim {
   survey    Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
   userId    String   @map("user_id")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now()) @map("created_at")
 
   @@unique([surveyId, userId])
   @@index([userId])
@@ -514,13 +518,15 @@ Rules:
 | `FORBIDDEN_OWNERSHIP` | 403 | Record belongs to another owner |
 | `FORBIDDEN_CROSS_RESPONSE_ACCESS` | 403 | Respondent requests another respondent's receipt |
 | `NOT_ELIGIBLE` | 403 | Respondent is not on the allowlist (Sprint 2) |
+| `INVALID_ELIGIBILITY` | 400 | Allowlist contains an unknown or non-respondent account; no account details are returned |
 | `NOT_FOUND` | 404 | Unknown id |
 | `DUPLICATE_SUBMISSION` | 409 | Claim already exists or unique violation |
 | `SURVEY_NOT_ACCEPTING_RESPONSES` | 400 | Survey is draft, closed or past `closesAt` |
+| `ANONYMOUS_MODE_NOT_READY` | 400 | F-05 mode is configured but #72 submission transaction integration is not enabled yet |
 | `MISSING_REQUIRED_QUESTIONS` | 400 | Required answers absent |
 | `INVALID_ANSWER` | 400 | Wrong value shape, foreign option, duplicate question, invalid type-specific bound or date |
 | `INVALID_QUESTION_STRUCTURE` | 400 | Publish requirements not met |
-| `SURVEY_NOT_EDITABLE` | 400 | Structural update/delete attempted on a published survey, any update/delete attempted on a closed survey, or metadata update attempted outside PUBLISHED |
+| `SURVEY_NOT_EDITABLE` | 400 | Structural update/delete on a non-draft survey, metadata update outside PUBLISHED, or policy change after manual close |
 | `INVALID_STATE_TRANSITION` | 400 | Publish/close transition not allowed |
 | `SERVICE_UNAVAILABLE` | 503 | Database connectivity check failed at the health endpoint |
 | `INTERNAL_ERROR` | 500 | Unhandled error |
@@ -539,15 +545,19 @@ All endpoints except login and health require `Authorization: Bearer <token>`.
 | 6 | POST | `/api/surveys` | Token | SURVEY_OWNER | Create draft survey with questions |
 | 7 | GET | `/api/surveys/:id` | Token | SURVEY_OWNER (owner) | Get own survey detail |
 | 8 | PUT | `/api/surveys/:id` | Token | SURVEY_OWNER (owner) | Replace draft metadata and questions |
-| 9 | DELETE | `/api/surveys/:id` | Token | SURVEY_OWNER (owner) | Delete a draft survey |
-| 10 | PATCH | `/api/surveys/:id/publish` | Token | SURVEY_OWNER (owner) | Publish a valid draft |
-| 11 | PATCH | `/api/surveys/:id/close` | Token | SURVEY_OWNER (owner) | Close a published survey |
-| 12 | GET | `/api/surveys/:id/summary` | Token | SURVEY_OWNER (owner) | Aggregate results |
-| 13 | GET | `/api/surveys/active` | Token | RESPONDENT | List published surveys and submission state |
-| 14 | GET | `/api/surveys/:id/form` | Token | RESPONDENT | Get the form for a published survey |
-| 15 | POST | `/api/surveys/:id/responses` | Token | RESPONDENT | Submit one response |
-| 16 | GET | `/api/surveys/:id/responses/:responseId` | Token | RESPONDENT (own) | Get own submission receipt |
-| 17 | PATCH | `/api/surveys/:id/metadata` | Token | SURVEY_OWNER (owner) | Update title and description of own published survey |
+| 9 | GET | `/api/surveys/:id/eligibility` | Token | SURVEY_OWNER (owner) | Read selected eligible respondents only |
+| 10 | PUT | `/api/surveys/:id/eligibility` | Token | SURVEY_OWNER (owner) | Atomically replace the respondent allowlist |
+| 11 | GET | `/api/surveys/:id/schedule` | Token | SURVEY_OWNER (owner) | Read deadline and current acceptance state |
+| 12 | PATCH | `/api/surveys/:id/schedule` | Token | SURVEY_OWNER (owner) | Set, update, or clear the deadline |
+| 13 | DELETE | `/api/surveys/:id` | Token | SURVEY_OWNER (owner) | Delete a draft survey |
+| 14 | PATCH | `/api/surveys/:id/publish` | Token | SURVEY_OWNER (owner) | Publish a valid draft |
+| 15 | PATCH | `/api/surveys/:id/close` | Token | SURVEY_OWNER (owner) | Close a published survey |
+| 16 | GET | `/api/surveys/:id/summary` | Token | SURVEY_OWNER (owner) | Aggregate results |
+| 17 | GET | `/api/surveys/active` | Token | RESPONDENT | List eligible published surveys with submission and acceptance state |
+| 18 | GET | `/api/surveys/:id/form` | Token | RESPONDENT | Get an eligible, currently accepting survey form |
+| 19 | POST | `/api/surveys/:id/responses` | Token | RESPONDENT | Submit one response |
+| 20 | GET | `/api/surveys/:id/responses/:responseId` | Token | RESPONDENT | Get own identified receipt or anonymous metadata by opaque reference |
+| 21 | PATCH | `/api/surveys/:id/metadata` | Token | SURVEY_OWNER (owner) | Update title and description of own published survey |
 
 Route registration order: `/api/surveys/active` must be registered before `/api/surveys/:id` so the
 literal path is not captured as an id.
@@ -587,6 +597,15 @@ Database check failure `503`:
 - Validation errors return field-level details and never echo the submitted password.
 - `PUT /api/surveys/:id` replaces the full question set atomically inside a transaction. It is allowed
   only when the survey is `DRAFT`.
+- `PUT /api/surveys/:id/eligibility` resolves and validates the entire email list before replacing
+  `SurveyEligibility` rows atomically. Empty means all authenticated respondents; selected account
+  details are returned only to the survey owner. Malformed addresses and duplicate normalized
+  addresses return `400 VALIDATION_ERROR` before account resolution. Unknown and wrong-role accounts
+  return the same generic `400 INVALID_ELIGIBILITY`; syntax errors take precedence when both kinds
+  occur, and every rejected request leaves the saved list unchanged.
+- Schedule input is an ISO date-time with an explicit offset or `null`; it is persisted as an
+  absolute UTC instant. Acceptance uses `status = PUBLISHED` and `now < closesAt` (or no deadline).
+  Deadline changes do not alter `closedAt`; the manual `CLOSED` transition remains terminal.
 - `PATCH /api/surveys/:id/metadata` accepts a strict object containing title and/or description only;
   unknown fields and an empty body are rejected. Title is trimmed, nonblank and at most 120
   characters. Description is preserved as submitted and is at most 2,000 characters without
@@ -630,18 +649,19 @@ survey returns 400 SURVEY_NOT_EDITABLE. Wrong role and ownership return 403; an 
 
 ### 5.3 Role and ownership matrix
 
-| Operation | Unauthenticated | RESPONDENT | SURVEY_OWNER (non-owner) | SURVEY_OWNER (owner) | Respondent (other user's receipt) |
+| Operation | Unauthenticated | RESPONDENT | SURVEY_OWNER (non-owner) | SURVEY_OWNER (owner) | RESPONDENT (other user's receipt reference) |
 |---|---|---|---|---|---|
 | Login | Allowed | Allowed | Allowed | Allowed | Allowed |
 | `/auth/me`, `/auth/logout` | 401 | Allowed | Allowed | Allowed | Allowed |
 | List/create own surveys | 401 | 403 | Allowed | Allowed | 403 |
 | Get/update/delete own draft; update own published metadata | 401 | 403 | 403 | Allowed, subject to state-specific rules | 403 |
+| Get/update own eligibility or schedule | 401 | 403 | 403 | Allowed, subject to state-specific rules | 403 |
 | Publish/close own survey | 401 | 403 | 403 | Allowed | 403 |
 | View own summary | 401 | 403 | 403 | Allowed | 403 |
-| Browse active surveys | 401 | Allowed | 403 | 403 | Allowed |
-| Get published form | 401 | Allowed | 403 | 403 | Allowed |
-| Submit response | 401 | Allowed, if eligible and not already submitted | 403 | 403 | Allowed |
-| Get own receipt | 401 | Allowed | 403 | 403 | 403 |
+| Browse active surveys | 401 | Published surveys allowed by the empty-or-matching allowlist only | 403 | 403 | Published surveys allowed by the empty-or-matching allowlist only |
+| Get published form | 401 | Allowed only when published, accepting, and eligible; unavailable → 400, ineligible → 403 | 403 | 403 | Allowed only when published, accepting, and eligible; unavailable → 400, ineligible → 403 |
+| Submit response | 401 | Allowed only when the survey is `PUBLISHED` and accepting, the respondent is eligible, and no prior submission claim exists; non-accepting → `400 SURVEY_NOT_ACCEPTING_RESPONSES` (including at/after `closesAt`), ineligible → `403 NOT_ELIGIBLE`, duplicate claim → `409 DUPLICATE_SUBMISSION` | 403 | 403 | Allowed |
+| Get receipt | 401 | Allowed by mode rule | 403 | 403 | 403 for identified; anonymous metadata only |
 
 Key correction from the previous draft: owners are **not** allowed to open or submit survey forms.
 Roles are exclusive.
@@ -650,9 +670,15 @@ Roles are exclusive.
 
 - Role guard first: wrong role → `403 FORBIDDEN_ROLE`.
 - Ownership check second: wrong owner → `403 FORBIDDEN_OWNERSHIP`.
+- For a respondent form request, after role authorization and survey lookup, check that the survey is
+  `PUBLISHED` and before `closesAt`; otherwise return `400 SURVEY_NOT_ACCEPTING_RESPONSES`. Check
+  eligibility only for an accepting published survey; a respondent outside a populated allowlist
+  receives `403 NOT_ELIGIBLE`. Availability takes precedence if both rules deny access. Neither
+  response includes form or question data.
 - Metadata writes then require PUBLISHED at the write boundary; DRAFT and CLOSED never use this
   endpoint.
 - For receipt access: if the response belongs to another user → `403 FORBIDDEN_CROSS_RESPONSE_ACCESS`.
+- Anonymous receipts are the exception: a valid response UUID permits authenticated respondents to read only response id, survey id, timestamp, and `mode: ANONYMOUS`; no answers or identity are returned.
 - For unknown ids → `404 NOT_FOUND`.
 - A forbidden response never includes record data.
 - UI hiding is not treated as authorization; tests call the API directly.
@@ -744,7 +770,7 @@ This section exists now because the schema must not need a breaking migration la
 
 - `Survey.mode = ANONYMOUS`.
 - `SurveyResponse.respondentId = NULL`.
-- `ResponseClaim` stores `(surveyId, userId)` only. It has no `responseId` column.
+- `ResponseClaim` stores `(surveyId, userId)` only in Prisma and application code. It has no `responseId`, response foreign key, timestamp field, or reverse response lookup. During the Sprint 2 expand-and-contract rollout, the physical `response_claims.created_at` column stays present but is scrubbed and locked to constant epoch `1970-01-01 00:00:00` via default and `BEFORE INSERT OR UPDATE` trigger so image/traffic-only rollback to `main` (`48a38fd`) continues to succeed without recording timing data; Sprint 3 drops the trigger, function, and column.
 - The system knows **that** a user submitted, not **which** response is theirs.
 - No IP address, user agent or other request metadata is stored with a response.
 - The response id is a random UUID and is not derivable from the user id.
@@ -755,15 +781,19 @@ This section exists now because the schema must not need a breaking migration la
 - Rating and integer statistics and date counts.
 - Unlinked short- and long-text answers.
 - No respondent names, emails or ids.
-- Export for an anonymous survey contains aggregates and unlinked text only.
+- Export for an anonymous survey contains aggregates only; raw text is not exported.
 
-### 7.3 Residual risk
+### 7.3 Receipt and residual risk
 
-A database administrator could correlate `ResponseClaim.createdAt` with `SurveyResponse.submittedAt`.
-To reduce this, the claim row does **not** store a timestamp in Sprint 2; only the unique key is kept.
-Even so, an administrator with access to database transaction logs could correlate activity. The
-product does not claim cryptographic unlinkability against a privileged database operator. This
-limitation is disclosed rather than overclaimed.
+Identified receipts remain account-bound and include answers. An anonymous receipt is an opaque
+response UUID that returns only `responseId`, `surveyId`, `submittedAt`, `mode: ANONYMOUS`, and an empty `answers` array.
+The endpoint requires an authenticated RESPONDENT but does not compare that account with a claim;
+possession of the reference authorizes only this limited confirmation metadata. Survey history may
+show that the respondent has submitted but never exposes a response ID for an anonymous claim.
+
+A database administrator with access to transaction logs or external observations could correlate
+activity. The product does not claim cryptographic unlinkability against a privileged database
+operator. This limitation is disclosed rather than overclaimed.
 
 ---
 
@@ -772,7 +802,7 @@ limitation is disclosed rather than overclaimed.
 | Future need | Present in Sprint 1 schema | Later work |
 |---|---|---|
 | Expanded question types | `QuestionType`; `AnswerOption`; `textValue`; `numberValue`; `dateValue`; `minSelections`, `maxSelections`, `numberMin`, `numberMax` | Sprint 2 validation, authoring UI, response UI and summary for multi-choice, long text, yes/no, Likert, rating, integer and date |
-| Anonymous mode | `SurveyMode.ANONYMOUS`, nullable `respondentId`, `ResponseClaim` without response link | Endpoints, privacy tests, UI |
+| Anonymous mode | `SurveyMode.ANONYMOUS`, nullable `respondentId`, `ResponseClaim` without response link or timestamp | #60 mode configuration and metadata receipt; #72 transaction integration |
 | Eligibility | `SurveyEligibility` table | Management API and UI |
 | Scheduled close | `closesAt` | Date picker and server check |
 | Export | Existing models and summary service | CSV/JSON serializers |
@@ -796,4 +826,4 @@ exist on the assessed commit.
 | Version | Date | Change | Status |
 |---|---|---|---|
 | v5 | 6 Nov 2026 | Accepted Sprint 1 SDS baseline, including the health endpoint and published survey lock | Baseline |
-| v6 | 28 Nov 2026 | Issue #85 defines an owner-only metadata endpoint for PUBLISHED surveys while preserving structure and response history | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Main-release and deployed checks remain pending under Issue #87. |
+| v6 | 28 Nov 2026 | Issue #85 defines an owner-only metadata endpoint for PUBLISHED surveys while preserving structure and response history | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Released to main by PR #94 and deployment-verified under Issue #87. |

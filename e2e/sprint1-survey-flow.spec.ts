@@ -1,34 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-
-const password = 'Password123!';
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { signIn, signOut } from './auth';
 const seedSurveyId = '00000000-0000-4000-a000-000000000001';
-type HomePath = '/owner/surveys' | '/surveys';
-
-async function signIn(page: Page, email: string, home: HomePath): Promise<void> {
-  await page.goto('/login');
-  await expect(page.getByLabel('Email')).toBeVisible();
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-
-  const loginResponse = page.waitForResponse((response) =>
-    response.url().endsWith('/api/auth/login') && response.request().method() === 'POST'
-  );
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  expect((await loginResponse).status()).toBe(200);
-
-  await expect(page).toHaveURL(new RegExp(`${home}$`));
-  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
-}
-
-async function signOut(page: Page): Promise<void> {
-  const logoutResponse = page.waitForResponse((response) =>
-    response.url().endsWith('/api/auth/logout') && response.request().method() === 'POST'
-  );
-  await page.getByRole('button', { name: 'Log out' }).click();
-  expect((await logoutResponse).status()).toBe(200);
-  await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByLabel('Email')).toBeVisible();
-}
 
 test('STS-E2E-01: owner publishes, respondent submits, and owner sees persisted summary', async ({ page }) => {
   const title = `Sprint 1 E2E ${Date.now()}`;
@@ -68,6 +41,19 @@ test('STS-E2E-01: owner publishes, respondent submits, and owner sees persisted 
   await page.goto(`/owner/surveys/${surveyId}/summary`);
   await expect(page.getByText('Total responses').locator('..').getByText('1', { exact: true })).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Yes percentage' })).toHaveAttribute('aria-valuenow', '100');
+
+  const downloadReady = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download identified CSV with raw answers' }).click();
+  const download = await downloadReady;
+  expect(download.suggestedFilename()).toBe(`survey-${surveyId}-identified.csv`);
+  const downloadPath = await download.path();
+  expect(downloadPath).not.toBeNull();
+  const csv = await readFile(downloadPath!, 'utf8');
+  expect(csv.split('\r\n')[0]).toBe(
+    'survey_id,survey_title,response_id,submitted_at,respondent_id,respondent_full_name,respondent_email,question_id,question_order,question_prompt,question_type,text_value,number_value,date_value,selected_options_json'
+  );
+  expect(csv).toContain(title);
+  expect(csv).toContain('Yes');
 });
 
 test('STS-E2E-02: duplicate, cross-receipt access, and a logged-out token are rejected', async ({ page }) => {

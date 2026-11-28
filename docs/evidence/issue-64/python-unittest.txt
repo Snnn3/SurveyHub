@@ -1,0 +1,10 @@
+Command: C:\Python314\python.exe -m unittest discover -s deploy/tests -p test_*.py (installed Python used because the python3 WindowsApps shim is access-denied)
+PASS database health
+PASS UI
+PASS protected API rejects unauthenticated access
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+exit_code=0

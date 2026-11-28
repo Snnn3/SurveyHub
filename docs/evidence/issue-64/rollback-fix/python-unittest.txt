@@ -1,0 +1,17 @@
+python.exe : test_checks_health_ui_and_unauthenticated_api 
+(test_smoke_test.SmokeTest.test_checks_health_ui_and_unauthenticated_api) ... ok
+At line:35 char:3
++   & 'C:\Python314\python.exe' -m unittest discover -s deploy/tests -v ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_checks_hea...ted_api) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_rejects_non_http_service_url (test_smoke_test.SmokeTest.test_rejects_non_http_service_url) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+PASS database health
+PASS UI
+PASS protected API rejects unauthenticated access

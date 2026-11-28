@@ -1,0 +1,12 @@
+bash.exe : warning: in the working copy of 'deploy/deploy.sh', LF will be replaced by CRLF the next time Git touches it
+At line:32 char:3
++   & 'C:\Program Files\Git\bin\bash.exe' -c 'bash -n deploy/deploy.sh  ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'deploy/release.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deploy/smoke_test.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deploy/validate-resources.sh', LF will be replaced by CRLF the next time Git touches 
+it
+PASS deploy safety tests

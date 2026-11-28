@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import api, { getApiErrorMessage, parseApiError } from '../api';
 import { ConfirmationModal } from '../components/ConfirmationModal';
+import type { SurveyMode } from '../types/survey';
 
 export type SurveyStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED';
-export type SurveyMode = 'IDENTIFIED' | 'ANONYMOUS';
+export type { SurveyMode } from '../types/survey';
 
 export interface ActionErrorState {
   message: string;
@@ -18,6 +19,8 @@ export interface SurveyListItem {
   mode: SurveyMode;
   questionCount: number;
   responseCount: number;
+  closesAt: string | null;
+  acceptingResponses: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -306,6 +309,13 @@ export function OwnerSurveysPage() {
                     </button>
                   </>
                 )}
+
+                <Link
+                  to={`/owner/surveys/${survey.id}/policies`}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-indigo-200 text-indigo-700 hover:bg-indigo-50 transition"
+                >
+                  Eligibility & schedule
+                </Link>
 
                 <Link
                   to={`/owner/surveys/${survey.id}/summary`}

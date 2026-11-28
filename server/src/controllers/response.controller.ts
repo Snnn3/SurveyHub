@@ -1,13 +1,18 @@
+import { SurveyMode } from '@prisma/client';
 import { NextFunction, Request, Response } from 'express';
 import { HttpError } from '../utils/errors';
 import { getValidUuid } from '../utils/uuid';
 import { parseResponseInput } from '../validators/response.validator';
 import { formatZodDetails } from '../validators/validation';
 import * as responseService from '../services/response.service';
+import * as surveyService from '../services/survey.service';
+import * as anonymousModeService from '../services/anonymous-mode.service';
+import * as surveyPolicyService from '../services/survey-policy.service';
 
 export async function listActiveSurveys(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const data = await responseService.listActiveSurveys(req.auth!.id);
+    const surveys = await responseService.listActiveSurveys(req.auth!.id);
+    const data = await surveyPolicyService.applyRespondentPolicies(req.auth!.id, surveys);
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
@@ -16,7 +21,27 @@ export async function listActiveSurveys(req: Request, res: Response, next: NextF
 
 export async function getSurveyForm(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const data = await responseService.getSurveyForm(getValidUuid(req.params.id, 'Survey'));
+    const surveyId = getValidUuid(req.params.id, 'Survey');
+    await surveyPolicyService.assertRespondentCanViewForm(surveyId, req.auth!.id);
+    const [form, mode, questionSettings] = await Promise.all([
+      responseService.getSurveyForm(surveyId),
+      anonymousModeService.getSurveyMode(surveyId),
+      surveyService.getSurveyQuestionSettings(surveyId),
+    ]);
+    const data = {
+      ...form,
+      mode,
+      questions: form.questions.map((question) => {
+        const settings = questionSettings.get(question.id);
+        return {
+          ...question,
+          ...(settings?.minSelections != null ? { minSelections: settings.minSelections } : {}),
+          ...(settings?.maxSelections != null ? { maxSelections: settings.maxSelections } : {}),
+          ...(settings?.numberMin != null ? { numberMin: settings.numberMin } : {}),
+          ...(settings?.numberMax != null ? { numberMax: settings.numberMax } : {}),
+        };
+      }),
+    };
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
@@ -59,7 +84,10 @@ export async function getSurveyReceipt(req: Request, res: Response, next: NextFu
   try {
     const surveyId = getValidUuid(req.params.id, 'Survey');
     const responseId = getValidUuid(req.params.responseId, 'Response');
-    const data = await responseService.getSurveyReceipt(surveyId, responseId, req.auth!.id);
+    const mode = await anonymousModeService.getSurveyMode(surveyId);
+    const data = mode === SurveyMode.ANONYMOUS
+      ? await anonymousModeService.getAnonymousReceipt(surveyId, responseId)
+      : await responseService.getSurveyReceipt(surveyId, responseId, req.auth!.id);
     res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);

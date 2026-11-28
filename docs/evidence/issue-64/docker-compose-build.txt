@@ -1,0 +1,107 @@
+Command: docker compose build app
+ Image seproject-app Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 581B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.80kB 0.1s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/node:20-alpine
+#3 DONE 2.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 261B 0.0s done
+#4 DONE 0.0s
+
+#5 [client-builder 1/7] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#5 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 447.38kB 0.5s done
+#6 DONE 0.5s
+
+#7 [client-builder 2/7] WORKDIR /app
+#7 CACHED
+
+#8 [server-builder  4/11] COPY package*.json ./
+#8 CACHED
+
+#9 [server-builder  6/11] RUN npm ci --workspace=surveyhub-server
+#9 CACHED
+
+#10 [server-builder  5/11] COPY server/package*.json ./server/
+#10 CACHED
+
+#11 [server-builder  3/11] WORKDIR /app
+#11 CACHED
+
+#12 [server-builder 11/11] RUN npm run build --workspace=surveyhub-server
+#12 CACHED
+
+#13 [client-builder 5/7] RUN npm ci --workspace=surveyhub-client
+#13 CACHED
+
+#14 [server-builder  8/11] COPY server/tsconfig.json ./server/tsconfig.json
+#14 CACHED
+
+#15 [runner  6/10] RUN npm ci --omit=dev --workspace=surveyhub-server
+#15 CACHED
+
+#16 [server-builder  7/11] COPY server/prisma ./server/prisma
+#16 CACHED
+
+#17 [client-builder 7/7] RUN npm run build --workspace=surveyhub-client
+#17 CACHED
+
+#18 [runner  8/10] RUN npx prisma generate --schema=server/prisma/schema.prisma
+#18 CACHED
+
+#19 [server-builder  2/11] RUN apk add --no-cache openssl libc6-compat
+#19 CACHED
+
+#20 [client-builder 6/7] COPY client/ ./client/
+#20 CACHED
+
+#21 [client-builder 3/7] COPY package*.json ./
+#21 CACHED
+
+#22 [client-builder 4/7] COPY client/package*.json ./client/
+#22 CACHED
+
+#23 [server-builder  9/11] RUN npx prisma generate --schema=server/prisma/schema.prisma
+#23 CACHED
+
+#24 [server-builder 10/11] COPY server/ ./server/
+#24 CACHED
+
+#25 [runner  7/10] COPY server/prisma ./server/prisma
+#25 CACHED
+
+#26 [runner  9/10] COPY --from=server-builder /app/server/dist ./dist
+#26 CACHED
+
+#27 [runner 10/10] COPY --from=client-builder /app/client/dist ./client/dist
+#27 CACHED
+
+#28 exporting to image
+#28 exporting layers 0.0s done
+#28 exporting manifest sha256:8e1fe5ddfe6398a1c02c8af07898d5a911d565b363d453cdc0bd99b9646a3fa9 done
+#28 exporting config sha256:6d07e3fa922393e00a458279209ecc1040a91e51d71433e66403d78e89e29db8 done
+#28 exporting attestation manifest sha256:bd8d754f748a5e5f6ef67a56839a1596f9e769070221125c28d37e85cb5fa57b
+#28 exporting attestation manifest sha256:bd8d754f748a5e5f6ef67a56839a1596f9e769070221125c28d37e85cb5fa57b 0.0s done
+#28 exporting manifest list sha256:7a92d1194f9e6e3a3c6c5f42790794cf791900c2e322eb91cdf0eae68cd5dacd 0.0s done
+#28 naming to docker.io/library/seproject-app:latest done
+#28 unpacking to docker.io/library/seproject-app:latest 0.0s done
+#28 DONE 0.3s
+
+#29 resolving provenance for metadata file
+#29 DONE 0.1s
+ Image seproject-app Built
+exit_code=0
+NAME            SERVICE   STATE     PORTS
+surveyhub-app   app       running   0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp
+surveyhub-db    db        running   127.0.0.1:5433->5432/tcp
+Built image ID: sha256:7a92d1194f9e6e3a3c6c5f42790794cf791900c2e322eb91cdf0eae68cd5dacd
