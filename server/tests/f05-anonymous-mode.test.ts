@@ -222,10 +222,11 @@ describe('F-05 anonymous mode foundations (STS-F05-01 to STS-F05-08)', () => {
       .toEqual({ respondentId: null });
   });
 
-  it('drops only the claim timestamp while retaining existing claims and their unique key', async () => {
+  it('scrubs claim timestamps to constant epoch while preserving claims, constraints, and main rollback compatibility', async () => {
     const schema = `f05_migration_${randomUUID().replaceAll('-', '')}`;
-    const migrationPath = path.join(__dirname, '../prisma/migrations/20261126160000_drop_response_claim_timestamp/migration.sql');
+    const migrationPath = path.join(__dirname, '../prisma/migrations/20261126160000_scrub_response_claim_timestamp/migration.sql');
     const migration = await readFile(migrationPath, 'utf8');
+    const epochIso = '1970-01-01T00:00:00.000Z';
 
     await prisma.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
     try {
@@ -233,15 +234,27 @@ describe('F-05 anonymous mode foundations (STS-F05-01 to STS-F05-08)', () => {
         await tx.$executeRawUnsafe(`SET LOCAL search_path TO "${schema}"`);
         await tx.$executeRawUnsafe('CREATE TABLE response_claims (id TEXT PRIMARY KEY, survey_id TEXT NOT NULL, user_id TEXT NOT NULL, created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT response_claims_survey_id_user_id_key UNIQUE (survey_id, user_id))');
         await tx.$executeRawUnsafe('CREATE INDEX response_claims_user_id_idx ON response_claims (user_id)');
-        await tx.$executeRawUnsafe("INSERT INTO response_claims (id, survey_id, user_id) VALUES ('claim-1', 'survey-1', 'user-1')");
-        await tx.$executeRawUnsafe(migration);
+        await tx.$executeRawUnsafe("INSERT INTO response_claims (id, survey_id, user_id, created_at) VALUES ('claim-1', 'survey-1', 'user-1', TIMESTAMP '2026-11-28 12:34:56')");
+        for (const statement of migration.split(/\r?\n\r?\n/).map((part) => part.trim()).filter(Boolean)) {
+          await tx.$executeRawUnsafe(statement);
+        }
 
-        const claims = await tx.$queryRawUnsafe<Array<{ id: string; survey_id: string; user_id: string }>>(
-          'SELECT id, survey_id, user_id FROM response_claims'
+        // Sprint 2 insert omits created_at; DB default + trigger stores constant epoch.
+        await tx.$executeRawUnsafe("INSERT INTO response_claims (id, survey_id, user_id) VALUES ('claim-2', 'survey-1', 'user-2')");
+
+        // Rolled-back main (48a38fd) insert supplies created_at and reads it back via RETURNING.
+        const rollbackInsert = await tx.$queryRawUnsafe<Array<{ id: string; survey_id: string; user_id: string; created_at: Date }>>(
+          "INSERT INTO response_claims (id, survey_id, user_id, created_at) VALUES ('claim-3', 'survey-1', 'user-3', TIMESTAMP '2026-11-29 01:02:03') RETURNING id, survey_id, user_id, created_at"
         );
-        const createdAtColumns = await tx.$queryRawUnsafe<Array<{ count: bigint }>>(
-          "SELECT COUNT(*) AS count FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'response_claims' AND column_name = 'created_at'",
-          schema
+        expect(rollbackInsert).toEqual([
+          { id: 'claim-3', survey_id: 'survey-1', user_id: 'user-3', created_at: new Date(epochIso) },
+        ]);
+
+        // Even an explicit UPDATE cannot reintroduce a real timestamp.
+        await tx.$executeRawUnsafe("UPDATE response_claims SET created_at = TIMESTAMP '2026-11-29 09:00:00' WHERE id = 'claim-1'");
+
+        const claims = await tx.$queryRawUnsafe<Array<{ id: string; survey_id: string; user_id: string; created_at: Date }>>(
+          'SELECT id, survey_id, user_id, created_at FROM response_claims ORDER BY id ASC'
         );
         const uniqueConstraints = await tx.$queryRawUnsafe<Array<{ count: bigint }>>(
           "SELECT COUNT(*) AS count FROM information_schema.table_constraints WHERE table_schema = $1 AND table_name = 'response_claims' AND constraint_type = 'UNIQUE'",
@@ -251,8 +264,11 @@ describe('F-05 anonymous mode foundations (STS-F05-01 to STS-F05-08)', () => {
           "SELECT COUNT(*) AS count FROM pg_indexes WHERE schemaname = $1 AND tablename = 'response_claims' AND indexname = 'response_claims_user_id_idx'",
           schema
         );
-        expect(claims).toEqual([{ id: 'claim-1', survey_id: 'survey-1', user_id: 'user-1' }]);
-        expect(createdAtColumns[0].count).toBe(BigInt(0));
+        expect(claims).toEqual([
+          { id: 'claim-1', survey_id: 'survey-1', user_id: 'user-1', created_at: new Date(epochIso) },
+          { id: 'claim-2', survey_id: 'survey-1', user_id: 'user-2', created_at: new Date(epochIso) },
+          { id: 'claim-3', survey_id: 'survey-1', user_id: 'user-3', created_at: new Date(epochIso) },
+        ]);
         expect(uniqueConstraints[0].count).toBe(BigInt(1));
         expect(userIndexes[0].count).toBe(BigInt(1));
       });

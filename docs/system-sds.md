@@ -770,7 +770,7 @@ This section exists now because the schema must not need a breaking migration la
 
 - `Survey.mode = ANONYMOUS`.
 - `SurveyResponse.respondentId = NULL`.
-- `ResponseClaim` stores `(surveyId, userId)` only. It has no `responseId`, response foreign key, timestamp, or reverse response lookup.
+- `ResponseClaim` stores `(surveyId, userId)` only in Prisma and application code. It has no `responseId`, response foreign key, timestamp field, or reverse response lookup. During the Sprint 2 expand-and-contract rollout, the physical `response_claims.created_at` column stays present but is scrubbed and locked to constant epoch `1970-01-01 00:00:00` via default and `BEFORE INSERT OR UPDATE` trigger so image/traffic-only rollback to `main` (`48a38fd`) continues to succeed without recording timing data; Sprint 3 drops the trigger, function, and column.
 - The system knows **that** a user submitted, not **which** response is theirs.
 - No IP address, user agent or other request metadata is stored with a response.
 - The response id is a random UUID and is not derivable from the user id.
