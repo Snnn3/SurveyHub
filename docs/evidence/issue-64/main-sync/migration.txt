@@ -1,0 +1,32 @@
+Candidate: 0418fa0f733819e09e5636ae7bad52f4eae6cbda
+Command: npm run db:migrate:deploy (DATABASE_URL points to isolated surveyhub_test)
+
+> surveyhub@0.1.0 db:migrate:deploy
+> npm run db:migrate:deploy --prefix server
+
+
+> surveyhub-server@0.1.0 db:migrate:deploy
+> prisma migrate deploy
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "surveyhub_test", schema "public" at "localhost:54519"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261106072026_init_baseline`
+Applying migration `20261126160000_drop_response_claim_timestamp`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261106072026_init_baseline/
+    └─ migration.sql
+  └─ 20261126160000_drop_response_claim_timestamp/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+exit_code=0

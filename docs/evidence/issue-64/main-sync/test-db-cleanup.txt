@@ -1,0 +1,6 @@
+Cleanup: docker rm -f surveyhub-issue64-sync-testdb (temporary Issue 64 test-only PostgreSQL container; no volume mounted)
+surveyhub-issue64-sync-testdb
+Built Docker image ID: sha256:e42ef3cb1542188ebab52ff1b4f5b08209d2866cab7a5ad741fbcbf119dbe085
+NAME            SERVICE   STATE     PORTS
+surveyhub-app   app       running   0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp
+surveyhub-db    db        running   127.0.0.1:5433->5432/tcp

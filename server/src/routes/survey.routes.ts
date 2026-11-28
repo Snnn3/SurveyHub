@@ -12,6 +12,7 @@ import {
   createSurvey,
   getSurveyById,
   updateSurvey,
+  updateSurveyMetadata,
   deleteSurvey,
   publishSurvey,
   closeSurvey,
@@ -45,6 +46,7 @@ router.get('/:id/summary', ...requireOwner, getSurveySummary);
 router.get('/:id/export', ...requireOwner, exportSurveyCsv);
 router.get('/:id', ...requireOwner, getSurveyById);
 router.put('/:id', ...requireOwner, updateSurvey);
+router.patch('/:id/metadata', ...requireOwner, updateSurveyMetadata);
 router.delete('/:id', ...requireOwner, deleteSurvey);
 router.patch('/:id/publish', ...requireOwner, publishSurvey);
 router.patch('/:id/close', ...requireOwner, closeSurvey);
