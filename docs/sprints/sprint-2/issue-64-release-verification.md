@@ -6,7 +6,7 @@
 
 **Historical post-sync preflight candidate:** `0418fa0f733819e09e5636ae7bad52f4eae6cbda` (local merge of `main` `48a38fd` and `sprint-2-staging`; outputs in [`main-sync/`](../../evidence/issue-64/main-sync/))
 
-**Post-PR #96 `sprint-2-staging` merge:** `5fd7df71ac59ad30293a4fc9e87148a9e8d41c15` (PR #96 merged; post-merge staging checks passed and were recorded in Issue #64 and Release PR #97)
+**Post-PR #96 `sprint-2-staging` merge:** `5fd7df71ac59ad30293a4fc9e87148a9e8d41c15` (PR #96 merged; full post-merge staging run recorded in [Issue #64 post-merge verification comment](https://github.com/Snnn3/SurveyHub/issues/64#issuecomment-7244249148) and [Release PR #97](https://github.com/Snnn3/SurveyHub/pull/97))
 
 **Current PR #97 change-request fix branch:** `fix/64-rollback-safe-claim-scrub` branched from `5fd7df71ac59ad30293a4fc9e87148a9e8d41c15` (outputs in [`rollback-fix/`](../../evidence/issue-64/rollback-fix/))
 
@@ -43,7 +43,7 @@ PR #88 (F-06 showcase seed) was included in the initial staging candidate (`12ce
 
 - **Initial staging (`12ce28b`):** 17 suites / 131 tests, 7 E2E tests, client components, typecheck, build, migrations, Docker build, and offline deploy safety passed. Outputs in [`docs/evidence/issue-64/`](../../evidence/issue-64/).
 - **Post-sync preflight (`0418fa0`):** 17 suites / 138 tests, 8 E2E tests, client components, typecheck, build, migrations, Docker build (`sha256:e42ef3cb1542188ebab52ff1b4f5b08209d2866cab7a5ad741fbcbf119dbe085`), and offline deploy safety passed. Outputs in [`main-sync/`](../../evidence/issue-64/main-sync/).
-- **Post-PR #96 merge (`5fd7df71`):** PR #96 merged the synced branch into `sprint-2-staging`; full post-merge checks passed as recorded in PR #97 and Issue #64 before PR #97 review requested the rollback-safe migration and this reconciled record.
+- **Post-PR #96 merge (`5fd7df71`):** PR #96 merged the synced branch into `sprint-2-staging`; full post-merge checks passed as recorded in [Issue #64 comment #7244249148](https://github.com/Snnn3/SurveyHub/issues/64#issuecomment-7244249148) and [Release PR #97](https://github.com/Snnn3/SurveyHub/pull/97) before PR #97 review requested the rollback-safe migration and this reconciled record.
 
 ### Non-blocking environment notes
 
