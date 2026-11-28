@@ -1,0 +1,148 @@
+docker :  Image seproject-app Building 
+At line:28 char:3
++   docker compose build app 2>&1 | Tee-Object -FilePath "$evDir/docker ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image seproject-app Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+#1 [internal] load local bake definitions
+#1 reading from stdin 513B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 1.80kB 0.1s done
+#2 DONE 0.3s
+
+#3 [internal] load metadata for docker.io/library/node:20-alpine
+#3 DONE 2.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 261B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [client-builder 1/7] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#6 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.0s done
+#6 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 467.63kB 0.5s done
+#5 DONE 0.5s
+
+#7 [server-builder  4/11] COPY package*.json ./
+#7 CACHED
+
+#8 [server-builder  2/11] RUN apk add --no-cache openssl libc6-compat
+#8 CACHED
+
+#9 [server-builder  3/11] WORKDIR /app
+#9 CACHED
+
+#10 [server-builder  5/11] COPY server/package*.json ./server/
+#10 CACHED
+
+#11 [runner  6/10] RUN npm ci --omit=dev --workspace=surveyhub-server
+#11 CACHED
+
+#12 [server-builder  6/11] RUN npm ci --workspace=surveyhub-server
+#12 CACHED
+
+#13 [server-builder  7/11] COPY server/prisma ./server/prisma
+#13 DONE 0.1s
+
+#14 [runner  7/10] COPY server/prisma ./server/prisma
+#14 DONE 0.1s
+
+#15 [server-builder  8/11] COPY server/tsconfig.json ./server/tsconfig.json
+#15 DONE 0.1s
+
+#16 [server-builder  9/11] RUN npx prisma generate --schema=server/prisma/schema.prisma
+#16 7.242 Prisma schema loaded from server/prisma/schema.prisma
+#16 ...
+
+#17 [runner  8/10] RUN npx prisma generate --schema=server/prisma/schema.prisma
+#17 7.278 Prisma schema loaded from server/prisma/schema.prisma
+#17 8.652 
+#17 8.652 ✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 532ms
+#17 8.652 
+#17 8.652 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#17 8.652 
+#17 8.652 Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+#17 8.652 
+#17 DONE 8.8s
+
+#16 [server-builder  9/11] RUN npx prisma generate --schema=server/prisma/schema.prisma
+#16 8.604 
+#16 8.604 ✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 529ms
+#16 8.604 
+#16 8.604 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#16 8.604 
+#16 8.604 Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+#16 8.604 
+#16 DONE 8.7s
+
+#18 [client-builder 6/7] COPY client/ ./client/
+#18 CACHED
+
+#19 [client-builder 2/7] WORKDIR /app
+#19 CACHED
+
+#20 [client-builder 3/7] COPY package*.json ./
+#20 CACHED
+
+#21 [client-builder 4/7] COPY client/package*.json ./client/
+#21 CACHED
+
+#22 [client-builder 5/7] RUN npm ci --workspace=surveyhub-client
+#22 CACHED
+
+#23 [client-builder 7/7] RUN npm run build --workspace=surveyhub-client
+#23 CACHED
+
+#24 [server-builder 10/11] COPY server/ ./server/
+#24 DONE 0.7s
+
+#25 [server-builder 11/11] RUN npm run build --workspace=surveyhub-server
+#25 0.748 
+#25 0.748 > surveyhub-server@0.1.0 build
+#25 0.748 > prisma generate && tsc && tsc prisma/seed.ts --outDir dist/prisma --module commonjs --target ES2022 --moduleResolution node --skipLibCheck --esModuleInterop
+#25 0.748 
+#25 2.582 warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+#25 2.582 For more information, see: https://pris.ly/prisma-config
+#25 2.582 
+#25 3.414 Environment variables loaded from .env
+#25 3.421 Prisma schema loaded from prisma/schema.prisma
+#25 4.193 
+#25 4.193 ✔ Generated Prisma Client (v6.19.3) to ./../node_modules/@prisma/client in 265ms
+#25 4.193 
+#25 4.193 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#25 4.193 
+#25 4.193 Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+#25 4.193 
+#25 DONE 22.2s
+
+#26 [runner  9/10] COPY --from=server-builder /app/server/dist ./dist
+#26 DONE 0.1s
+
+#27 [runner 10/10] COPY --from=client-builder /app/client/dist ./client/dist
+#27 DONE 0.1s
+
+#28 exporting to image
+#28 exporting layers
+#28 exporting layers 5.0s done
+#28 exporting manifest sha256:afb95c69a7aad84b1aeb8c38a853860770af9a0698c0ea55ed96e66c25272791 0.0s done
+#28 exporting config sha256:b27878e718eab19227fb7d9b7802d71182d0110f556d83fe96109b24b826bbac 0.0s done
+#28 exporting attestation manifest sha256:b701a9d343c1627048541573d76502679f48f38d12b059ca0e3d542e5a8dcb05 0.0s done
+#28 exporting manifest list sha256:b369eeb2693f6cfb7db44999205c8a48e236ffa373e8508d9793efc372cc06a3
+#28 exporting manifest list sha256:b369eeb2693f6cfb7db44999205c8a48e236ffa373e8508d9793efc372cc06a3 0.0s done
+#28 naming to docker.io/library/seproject-app:latest done
+#28 unpacking to docker.io/library/seproject-app:latest
+#28 unpacking to docker.io/library/seproject-app:latest 0.9s done
+#28 DONE 6.2s
+
+#29 resolving provenance for metadata file
+#29 DONE 0.2s
+ Image seproject-app Built 

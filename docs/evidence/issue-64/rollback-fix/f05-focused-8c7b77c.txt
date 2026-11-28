@@ -1,0 +1,27 @@
+Candidate: 8c7b77ca5e0e8fa3b0fceef3db227fbac6ce65d2
+Command: npm test --prefix server -- tests/f05-anonymous-mode.test.ts
+
+
+> surveyhub-server@0.1.0 test
+> jest --runInBand --detectOpenHandles --forceExit tests/f05-anonymous-mode.test.ts
+
+node.exe : PASS tests/f05-anonymous-mode.test.ts (24.752 s)
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\lchan\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/f05-...t.ts (24.752 s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  F-05 anonymous mode foundations (STS-F05-01 to STS-F05-08)
+    √ defaults new drafts to identified and persists anonymous mode through owner reads and updates (1904 ms)
+    √ rejects invalid, wrong-role, non-owner, and non-draft mode changes without changing stored mode (1258 ms)
+    √ publishes an anonymous draft and accepts submissions through #72 (1507 ms)
+    √ returns anonymous receipts with metadata only and keeps owner summary unlinked (1468 ms)
+    √ scrubs claim timestamps to constant epoch while preserving claims, constraints, and main rollback compatibility 
+(1260 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        25.651 s
+Ran all test suites matching /tests\\f05-anonymous-mode.test.ts/i.
