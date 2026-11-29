@@ -20,7 +20,7 @@ PR #88 (F-06 showcase seed) was included in the initial staging candidate (`12ce
 - Docker Engine `29.8.0`; PostgreSQL `16.15` (`postgres:16-alpine`).
 - All verification runs used temporary local PostgreSQL containers and only the `surveyhub_test` database (`127.0.0.1:54519` for the historical `12ce28b` / `0418fa0` runs; `127.0.0.1:54520` for the `rollback-fix` run). The existing Compose `surveyhub` database was never used by Jest or Playwright. Temporary containers were removed after each run.
 
-## Current candidate results (`rollback-fix` on `fix/64-rollback-safe-claim-scrub`)
+## Historical candidate results (`rollback-fix` on `fix/64-rollback-safe-claim-scrub`)
 
 | Check | Result | Recorded output |
 |---|---|---|
@@ -56,7 +56,7 @@ PR #88 (F-06 showcase seed) was included in the initial staging candidate (`12ce
 
 | Journey | Evidence and result |
 |---|---|
-| Identified and anonymous responses | Sprint 1 E2E submits an identified response and reloads its receipt. `response-submission-sprint2.integration.test.ts` verifies a real anonymous submission, null respondent link, duplicate rejection and metadata-only receipt. `f05-anonymous-mode.test.ts` verifies mode config, privacy, and rollback-safe `created_at` scrubbing (`STS-F05-08`). The F-05 browser test verifies the contracted pending-submission message and metadata-only receipt rendering. |
+| Identified and anonymous responses | Sprint 1 E2E submits an identified response and reloads its receipt. `response-submission-sprint2.integration.test.ts` verifies a real anonymous submission, null respondent link, duplicate rejection and metadata-only receipt. `f05-anonymous-mode.test.ts` verifies mode config, privacy, and rollback-safe `created_at` scrubbing (`STS-F05-08`). The F-05 E2E verifies owner publish, real respondent submission, metadata-only receipt retrieval and reload. |
 | Seven expanded question types | `f06-question-types.spec.ts` creates, edits, reloads and submits all seven Sprint 2 types together with the Sprint 1 types. The atomic submission integration tests verify persisted typed values. |
 | Eligibility and scheduled close | F-07 API/database suites verify allowlist acceptance and rejection, exact close-time boundaries, and unchanged data on rejected submissions. The Playwright policy journey verifies settings persistence, timezone conversion, access denial and the manually closed read-only state. |
 | Owner summaries and CSV | Summary/export integration suites check aggregates, identified and anonymous export privacy, authorization and unchanged stored rows. Sprint 1 E2E downloads and checks an identified CSV and verifies the persisted owner summary. |
@@ -64,7 +64,7 @@ PR #88 (F-06 showcase seed) was included in the initial staging candidate (`12ce
 | Persistence and Sprint 1 continuity | F-06 draft reload and Sprint 1 response receipt reload passed in Playwright; Sprint 1 owner publish/respond/summary/CSV and duplicate/cross-receipt/revoked-token E2E cases both passed. |
 | Lab 7 published-metadata behavior from latest main | Jest `STS-LAB7-01` through `STS-LAB7-05` and Playwright `STS-LAB7-06` passed, covering owner-only metadata edits, state/field validation, close races, and respondent reload. |
 
-All eight Playwright cases passed, and all 17 Jest suites (138 tests) passed.
+The historical rollback-fix candidate passed all eight Playwright cases and all 17 Jest suites (138 tests). This count belongs to that recorded run. The PR #108 D2 evidence-capture journeys are opt-in and are not part of the default CI E2E count; their results must be recorded separately when run with `D2_EVIDENCE_DIR` set.
 
 ## Release gates still pending
 

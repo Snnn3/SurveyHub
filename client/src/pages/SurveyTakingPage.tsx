@@ -193,18 +193,6 @@ export function SurveyTakePage() {
     );
   }
 
-  if (survey.mode === 'ANONYMOUS') {
-    return (
-      <section className="space-y-4" aria-labelledby="survey-title">
-        <h2 id="survey-title" className="text-2xl font-bold text-slate-900">{survey.title}</h2>
-        <p role="status" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
-          This survey is configured for anonymous responses, which are not available yet. No response has been submitted.
-        </p>
-        <Link to="/surveys" className="text-sm font-medium text-indigo-600 hover:text-indigo-800">← Available surveys</Link>
-      </section>
-    );
-  }
-
   return (
     <section className="space-y-6" aria-labelledby="survey-title">
       <div>
@@ -212,6 +200,11 @@ export function SurveyTakePage() {
         <h2 id="survey-title" className="mt-3 text-2xl font-bold text-slate-900">{survey.title}</h2>
         {survey.description && <p className="mt-1 text-sm text-slate-600">{survey.description}</p>}
       </div>
+      {survey.mode === 'ANONYMOUS' && (
+        <p role="note" className="rounded-lg bg-indigo-50 p-4 text-sm text-indigo-900">
+          Your response will not be linked to your identity. You can submit once, and your confirmation will show submission metadata only.
+        </p>
+      )}
       {error && <p role="alert" aria-live="polite" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <form noValidate onSubmit={submit} className="space-y-5">
         {survey.questions.map((question) => {

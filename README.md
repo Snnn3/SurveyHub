@@ -110,6 +110,9 @@ npm run test:components --prefix client
 # Run the production-build E2E journeys (resets and seeds only surveyhub_test)
 npm run test:e2e
 
+# Capture Sprint 2 demo screenshots and manifest (also runs the 4 evidence-only journeys)
+D2_EVIDENCE_DIR=/tmp/surveyhub-d2-evidence npm run test:e2e
+
 # Measure 50 sequential GET /api/surveys/:id/form requests; writes docs/evidence/nfr-perf-01.json
 npm run bench:read --prefix server
 
@@ -119,6 +122,10 @@ npm run typecheck
 # Build both frontend and backend for production
 npm run build
 ```
+
+The four D2 demo-evidence journeys are skipped during normal E2E runs. Set
+`D2_EVIDENCE_DIR` as shown above to run them and write the screenshots, CSV, and
+capture manifest to that directory.
 
 Run the offline deployment safety checks without accessing Google Cloud:
 
