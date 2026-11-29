@@ -658,7 +658,7 @@ export function SurveyEditorPage() {
           </select>
           <p className="text-xs text-slate-500 mt-1">
             {mode === 'ANONYMOUS'
-              ? 'Anonymous responses are not linked to your identity. Each account can submit once, and the confirmation shows submission metadata only.'
+              ? 'Anonymous responses are not linked to the respondent’s identity. Each account can submit once, and the confirmation shows submission metadata only.'
               : 'Identified responses include a receipt with the respondent’s answers.'}
           </p>
         </div>

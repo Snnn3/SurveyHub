@@ -9,7 +9,9 @@ test('STS-F05-09: owner publishes anonymous survey and respondent submits/reload
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
   await page.getByRole('link', { name: /New Survey/ }).click();
   await page.getByLabel('Survey Title').fill(title);
-  await page.getByLabel('Response privacy').selectOption('ANONYMOUS');
+  const mode = page.getByLabel('Response privacy');
+  await expect(mode).toHaveValue('IDENTIFIED');
+  await mode.selectOption('ANONYMOUS');
   await page.getByRole('button', { name: '+ Short Text' }).click();
   await page.locator('#prompt-0').fill(prompt);
 
@@ -39,6 +41,7 @@ test('STS-F05-09: owner publishes anonymous survey and respondent submits/reload
   await survey.getByRole('link', { name: 'Start survey' }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await expect(page.getByText(prompt)).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('Your response will not be linked to your identity.');
   await page.getByLabel('Your answer').fill('Anonymous feedback without an identity link.');
 
   const submitResponse = page.waitForResponse((response) =>
@@ -72,4 +75,21 @@ test('STS-F05-09: owner publishes anonymous survey and respondent submits/reload
   expect((await reloaded.json()).data).toMatchObject({ responseId, surveyId, mode: 'ANONYMOUS', answers: [] });
   await expect(page.getByRole('heading', { name: 'Your response is recorded' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your answers' })).toHaveCount(0);
+
+  await page.goto(`/surveys/${surveyId}/take`);
+  await expect(page.getByRole('note')).toContainText('Your response will not be linked to your identity.');
+  await page.getByLabel('Your answer').fill('Attempted duplicate feedback.');
+  const duplicateResponse = page.waitForResponse((response) =>
+    response.url().endsWith(`/api/surveys/${surveyId}/responses`) && response.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  const duplicate = await duplicateResponse;
+  expect(duplicate.status()).toBe(409);
+  expect((await duplicate.json()).error.code).toBe('DUPLICATE_SUBMISSION');
+  await expect(page.getByRole('alert')).toContainText('You have already submitted a response to this survey.');
+
+  await signOut(page);
+  await signIn(page, 'owner1@survey.local', '/owner/surveys');
+  await page.goto(`/owner/surveys/${surveyId}/summary`);
+  await expect(page.getByText('Total responses').locator('..')).toContainText('1');
 });

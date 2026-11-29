@@ -20,7 +20,7 @@ PR #88 (F-06 showcase seed) was included in the initial staging candidate (`12ce
 - Docker Engine `29.8.0`; PostgreSQL `16.15` (`postgres:16-alpine`).
 - All verification runs used temporary local PostgreSQL containers and only the `surveyhub_test` database (`127.0.0.1:54519` for the historical `12ce28b` / `0418fa0` runs; `127.0.0.1:54520` for the `rollback-fix` run). The existing Compose `surveyhub` database was never used by Jest or Playwright. Temporary containers were removed after each run.
 
-## Current candidate results (`rollback-fix` on `fix/64-rollback-safe-claim-scrub`)
+## Historical candidate results (`rollback-fix` on `fix/64-rollback-safe-claim-scrub`)
 
 | Check | Result | Recorded output |
 |---|---|---|
@@ -64,7 +64,7 @@ PR #88 (F-06 showcase seed) was included in the initial staging candidate (`12ce
 | Persistence and Sprint 1 continuity | F-06 draft reload and Sprint 1 response receipt reload passed in Playwright; Sprint 1 owner publish/respond/summary/CSV and duplicate/cross-receipt/revoked-token E2E cases both passed. |
 | Lab 7 published-metadata behavior from latest main | Jest `STS-LAB7-01` through `STS-LAB7-05` and Playwright `STS-LAB7-06` passed, covering owner-only metadata edits, state/field validation, close races, and respondent reload. |
 
-All eight Playwright cases passed, and all 17 Jest suites (138 tests) passed.
+The historical rollback-fix candidate passed all eight Playwright cases and all 17 Jest suites (138 tests). This count belongs to that recorded run. The PR #108 D2 evidence-capture journeys are opt-in and are not part of the default CI E2E count; their results must be recorded separately when run with `D2_EVIDENCE_DIR` set.
 
 ## Release gates still pending
 
