@@ -522,7 +522,6 @@ Rules:
 | `NOT_FOUND` | 404 | Unknown id |
 | `DUPLICATE_SUBMISSION` | 409 | Claim already exists or unique violation |
 | `SURVEY_NOT_ACCEPTING_RESPONSES` | 400 | Survey is draft, closed or past `closesAt` |
-| `ANONYMOUS_MODE_NOT_READY` | 400 | F-05 mode is configured but #72 submission transaction integration is not enabled yet |
 | `MISSING_REQUIRED_QUESTIONS` | 400 | Required answers absent |
 | `INVALID_ANSWER` | 400 | Wrong value shape, foreign option, duplicate question, invalid type-specific bound or date |
 | `INVALID_QUESTION_STRUCTURE` | 400 | Publish requirements not met |

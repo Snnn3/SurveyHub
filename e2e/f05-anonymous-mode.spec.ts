@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { signIn, signOut } from './auth';
 
-test('STS-F05-09: saves anonymous mode and renders the pending form and metadata-only confirmation', async ({ page }) => {
-  const title = `F-05 UI ${Date.now()}`;
+test('STS-F05-09: owner publishes anonymous survey and respondent submits/reloads a metadata-only receipt', async ({ page }) => {
+  const title = `F-05 anonymous flow ${Date.now()}`;
+  const prompt = 'What should improve?';
   let surveyId = '';
 
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
@@ -11,6 +12,8 @@ test('STS-F05-09: saves anonymous mode and renders the pending form and metadata
   const mode = page.getByLabel('Response privacy');
   await expect(mode).toHaveValue('IDENTIFIED');
   await mode.selectOption('ANONYMOUS');
+  await page.getByRole('button', { name: '+ Short Text' }).click();
+  await page.locator('#prompt-0').fill(prompt);
 
   const createResponse = page.waitForResponse((response) =>
     response.url().endsWith('/api/surveys') && response.request().method() === 'POST'
@@ -23,66 +26,70 @@ test('STS-F05-09: saves anonymous mode and renders the pending form and metadata
 
   await page.goto(`/owner/surveys/${surveyId}/edit`);
   await expect(page.getByLabel('Response privacy')).toHaveValue('ANONYMOUS');
+  await expect(page.locator('#prompt-0')).toHaveValue(prompt);
+  const publishResponse = page.waitForResponse((response) =>
+    response.url().endsWith(`/api/surveys/${surveyId}/publish`) && response.request().method() === 'PATCH'
+  );
+  await page.getByRole('button', { name: 'Publish Survey' }).click();
+  expect((await publishResponse).ok()).toBe(true);
+  await expect(page).toHaveURL(/\/owner\/surveys$/);
   await signOut(page);
 
-  const anonymousSurveyId = '00000000-0000-4000-a000-000000000091';
-  const anonymousResponseId = '00000000-0000-4000-a000-000000000092';
-  await page.route('**/api/surveys/active', (route) => route.fulfill({
-    json: {
-      success: true,
-      data: [{
-        id: anonymousSurveyId,
-        title: 'Anonymous UI contract fixture',
-        description: null,
-        status: 'PUBLISHED',
-        closesAt: null,
-        acceptingResponses: true,
-        questionCount: 1,
-        hasSubmitted: false,
-      }],
-    },
-  }));
-  await page.route(`**/api/surveys/${anonymousSurveyId}/form`, (route) => route.fulfill({
-    json: {
-      success: true,
-      data: {
-        id: anonymousSurveyId,
-        title: 'Anonymous UI contract fixture',
-        description: null,
-        status: 'PUBLISHED',
-        mode: 'ANONYMOUS',
-        questions: [{
-          id: '00000000-0000-4000-a000-000000000093',
-          prompt: 'What should improve?',
-          questionType: 'SHORT_TEXT',
-          isRequired: false,
-          orderIndex: 0,
-          options: [],
-        }],
-      },
-    },
-  }));
-  await page.route(`**/api/surveys/${anonymousSurveyId}/responses/${anonymousResponseId}`, (route) => route.fulfill({
-    json: {
-      success: true,
-      data: {
-        responseId: anonymousResponseId,
-        surveyId: anonymousSurveyId,
-        submittedAt: '2026-11-27T00:00:00.000Z',
-        mode: 'ANONYMOUS',
-        answers: [],
-      },
-    },
-  }));
-
   await signIn(page, 'resp1@survey.local', '/surveys');
-  const survey = page.locator('li').filter({ hasText: 'Anonymous UI contract fixture' });
+  const survey = page.locator('li').filter({ hasText: title });
+  await expect(survey).toBeVisible();
   await survey.getByRole('link', { name: 'Start survey' }).click();
-  await expect(page.getByRole('status')).toContainText('This survey is configured for anonymous responses, which are not available yet. No response has been submitted.');
-  await expect(page.getByRole('button', { name: 'Submit response' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await expect(page.getByText(prompt)).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('Your response will not be linked to your identity.');
+  await page.getByLabel('Your answer').fill('Anonymous feedback without an identity link.');
 
-  await page.goto(`/surveys/${anonymousSurveyId}/confirmation/${anonymousResponseId}`);
+  const submitResponse = page.waitForResponse((response) =>
+    response.url().endsWith(`/api/surveys/${surveyId}/responses`) && response.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  const submitted = await submitResponse;
+  expect(submitted.status()).toBe(201);
+  const responseId = (await submitted.json()).data.responseId as string;
+
+  await expect(page).toHaveURL(new RegExp(`/surveys/${surveyId}/confirmation/${responseId}$`));
   await expect(page.getByRole('heading', { name: 'Your response is recorded' })).toBeVisible();
   await expect(page.getByText('This anonymous confirmation contains no answers. Keep the response ID for your records.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your answers' })).toHaveCount(0);
+
+  const loadReceipt = () => page.waitForResponse((response) =>
+    response.url().endsWith(`/api/surveys/${surveyId}/responses/${responseId}`) && response.request().method() === 'GET'
+  );
+  const firstReceiptResponse = loadReceipt();
+  await page.getByRole('button', { name: 'View receipt' }).click();
+  const firstReceipt = await firstReceiptResponse;
+  expect(firstReceipt.status()).toBe(200);
+  const receipt = (await firstReceipt.json()).data;
+  expect(receipt).toMatchObject({ responseId, surveyId, mode: 'ANONYMOUS', answers: [] });
+  expect(Object.keys(receipt).sort()).toEqual(['answers', 'mode', 'responseId', 'submittedAt', 'surveyId'].sort());
+
+  const reloadReceiptResponse = loadReceipt();
+  await page.reload();
+  const reloaded = await reloadReceiptResponse;
+  expect(reloaded.status()).toBe(200);
+  expect((await reloaded.json()).data).toMatchObject({ responseId, surveyId, mode: 'ANONYMOUS', answers: [] });
+  await expect(page.getByRole('heading', { name: 'Your response is recorded' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your answers' })).toHaveCount(0);
+
+  await page.goto(`/surveys/${surveyId}/take`);
+  await expect(page.getByRole('note')).toContainText('Your response will not be linked to your identity.');
+  await page.getByLabel('Your answer').fill('Attempted duplicate feedback.');
+  const duplicateResponse = page.waitForResponse((response) =>
+    response.url().endsWith(`/api/surveys/${surveyId}/responses`) && response.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Submit response' }).click();
+  const duplicate = await duplicateResponse;
+  expect(duplicate.status()).toBe(409);
+  expect((await duplicate.json()).error.code).toBe('DUPLICATE_SUBMISSION');
+  await expect(page.getByRole('alert')).toContainText('You have already submitted a response to this survey.');
+
+  await signOut(page);
+  await signIn(page, 'owner1@survey.local', '/owner/surveys');
+  await page.goto(`/owner/surveys/${surveyId}/summary`);
+  await expect(page.getByText('Total responses').locator('..')).toContainText('1');
 });
