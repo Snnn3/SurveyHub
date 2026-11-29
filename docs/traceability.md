@@ -28,7 +28,7 @@ Status values: **PLANNED** (designed, not implemented), **IMPLEMENTED** (code ex
 | **FR-06** | Close survey | F-02 | 1 | AC-F02-08, AC-F02-11 | STS-F02-08, STS-F02-11 | PLANNED |
 | **FR-07** | Browse published surveys and load a survey form | F-03 | 1 | AC-F03-01, AC-F03-02 | STS-F03-01, STS-F03-02 | PLANNED |
 | **FR-08** | Take and submit survey | F-03 | 1 | AC-F03-03..07, AC-F03-09 | STS-F03-03..07, STS-F03-09 | PLANNED |
-| **FR-09** | Persisted identified receipt and anonymous confirmation | F-03, F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 1, 2 | AC-F03-03, AC-F03-10, AC-F05-06..07 | STS-F03-03, STS-F03-10, STS-F05-06, STS-F05-09 | PLANNED |
+| **FR-09** | Persisted identified receipt and anonymous confirmation | F-03, F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60), [Issue #107](https://github.com/Snnn3/SurveyHub/issues/107) | 1, 2 | AC-F03-03, AC-F03-10, AC-F05-06..07 | STS-F03-03, STS-F03-10, STS-F05-06, STS-F05-09 | PLANNED |
 | **FR-10** | Aggregate summary, F-06 formats, and F-08 chart presentation | F-04, F-06, F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 1, 2, 3 | AC-F04-01..04, AC-F06-09, AC-S3-08 | STS-F04-01..04, STS-F06-09..11, STS-S3-09 ([F-08 contract](sprints/sprint-3/f-08.md)) | PLANNED |
 | **FR-11** | Anonymous responses | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 2 | AC-F05-01..10 | STS-F05-01..10 | PLANNED |
 | **FR-12** | Expanded question types and type-aware summary | F-06, [Issue #9](https://github.com/Snnn3/SurveyHub/issues/9) | 2 | AC-F06-01..12 | STS-F06-01..20 ([F-06 contract](sprints/sprint-2/f-06.md)) | PLANNED |
@@ -146,7 +146,7 @@ Issue #87.
 
 | Item | Status | Handling |
 |---|---|---|
-| Anonymous mode (F-05) | Sprint 2 foundations implemented in #60; integrated submission pending #72 | Mode configuration and metadata-only receipt are defined; #60 blocks anonymous publishing/submission until #72 transaction support is ready |
+| Anonymous mode (F-05) | Sprint 2 foundations in #60 and atomic submission integrated in #72 | Anonymous publishing and submission use the integrated transaction; the respondent UI displays a privacy note and metadata-only receipt |
 | Multi-choice, long text, yes/no, Likert, rating, integer and date (F-06) | Not in Sprint 1 | Sprint 2; Sprint 1 remains single-choice and short text |
 | Eligibility allowlist (F-07) | Not in Sprint 1 | Empty eligibility list means all authenticated respondents; owner-managed allowlist and helper in #61; atomic submit check in #72 |
 | Scheduled close (F-07) | Not in Sprint 1 | UTC deadline and derived acceptance state in #61; atomic submit-time boundary check in #72 |

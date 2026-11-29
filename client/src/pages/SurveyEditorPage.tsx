@@ -463,11 +463,6 @@ export function SurveyEditorPage() {
   }
 
   async function onPublishClick() {
-    if (mode === 'ANONYMOUS') {
-      setError('Anonymous surveys are not available yet. Choose Identified to publish this survey.');
-      return;
-    }
-
     const { errors, fieldErrors: validationFieldErrors } = validateForPublish();
     if (errors.length > 0) {
       setValidationErrors(errors);
@@ -663,7 +658,7 @@ export function SurveyEditorPage() {
           </select>
           <p className="text-xs text-slate-500 mt-1">
             {mode === 'ANONYMOUS'
-              ? 'Anonymous receipts show submission metadata only, and a claim prevents the same account from submitting twice. Anonymous drafts can be saved, but cannot be published until response support is ready.'
+              ? 'Anonymous responses are not linked to your identity. Each account can submit once, and the confirmation shows submission metadata only.'
               : 'Identified responses include a receipt with the respondent’s answers.'}
           </p>
         </div>

@@ -97,6 +97,10 @@ async function main(): Promise<void> {
     const percentile = (fraction: number) => sorted[Math.ceil(fraction * sorted.length) - 1];
     const result = {
       measuredAt: new Date().toISOString(),
+      candidateSha: execSync('git rev-parse HEAD', {
+        cwd: path.resolve(__dirname, '../..'),
+        encoding: 'utf8',
+      }).trim(),
       command: 'npm run bench:read --prefix server',
       route: 'GET /api/surveys/:id/form',
       requestCount: samples.length,
