@@ -150,12 +150,16 @@ export async function getSurveySummary(req: Request, res: Response, next: NextFu
   }
 }
 
-export async function exportSurveyCsv(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function exportSurvey(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    if (req.query.format !== 'csv') {
-      throw new HttpError(400, 'VALIDATION_ERROR', 'Export format must be csv.');
-    }
+    const format = req.query.format;
+    if (format !== 'csv' && format !== 'json') throw new HttpError(400, 'VALIDATION_ERROR', 'Unsupported export format.');
     const id = getValidUuid(req.params.id, 'Survey');
+    if (format === 'json') {
+      const result = await surveyExportService.exportSurveyJson(id, req.auth!.id);
+      res.status(200).attachment(result.filename).type('json').send(result.json);
+      return;
+    }
     const result = await surveyExportService.exportSurveyCsv(id, req.auth!.id);
     res.status(200).attachment(result.filename).send(result.csv);
   } catch (error) {

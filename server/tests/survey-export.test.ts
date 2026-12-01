@@ -245,6 +245,20 @@ describe('F-08 owner export (Issues #63 and #99)', () => {
     expect(first.headers['content-type']).toMatch(/^application\/json; charset=utf-8/);
     expect(first.headers['content-disposition']).toContain(`survey-${survey.id}-identified.json`);
     expect(first.text).toBe(second.text);
+    const values = [
+      { optionId: survey.questions[0].options[0].id, label: 'First, "choice"' },
+      [
+        { optionId: survey.questions[1].options[0].id, label: 'One' },
+        { optionId: survey.questions[1].options[2].id, label: 'Three' },
+      ],
+      '=SUM(A1:A2), text answer',
+      'คำตอบ, "long"\r\nsecond line',
+      { optionId: survey.questions[4].options[1].id, label: 'No' },
+      { optionId: survey.questions[5].options[4].id, label: 'Strongly agree' },
+      4,
+      7,
+      '2030-01-02',
+    ];
     expect(first.body).toEqual({
       schemaVersion: 1,
       survey: { id: survey.id, title: survey.title, mode: SurveyMode.IDENTIFIED },
@@ -270,20 +284,6 @@ describe('F-08 owner export (Issues #63 and #99)', () => {
           submittedAt: submittedAt.toISOString(),
           respondent: { id: respondentId, fullName: 'Student Respondent One', email: 'resp1@survey.local' },
           answers: survey.questions.map((question, order) => {
-            const values = [
-              { optionId: question.options[0].id, label: 'First, "choice"' },
-              [
-                { optionId: survey.questions[1].options[0].id, label: 'One' },
-                { optionId: survey.questions[1].options[2].id, label: 'Three' },
-              ],
-              '=SUM(A1:A2), text answer',
-              'คำตอบ, "long"\r\nsecond line',
-              { optionId: survey.questions[4].options[1].id, label: 'No' },
-              { optionId: survey.questions[5].options[4].id, label: 'Strongly agree' },
-              4,
-              7,
-              '2030-01-02',
-            ];
             return {
               questionId: question.id,
               order,
