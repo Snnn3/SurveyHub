@@ -1,4 +1,4 @@
-import { QuestionType, SurveyMode } from '@prisma/client';
+import { Prisma, QuestionType, SurveyMode } from '@prisma/client';
 import { prisma } from '../utils/prisma';
 import { serializeCsv, type CsvCell } from '../utils/csv-export';
 import { NotFoundError } from '../utils/errors';
@@ -24,6 +24,68 @@ const optionQuestionTypes = new Set<QuestionType>([
 ]);
 
 const textQuestionTypes = new Set<QuestionType>([QuestionType.SHORT_TEXT, QuestionType.LONG_TEXT]);
+
+const identifiedSurveyExportSelect = {
+  id: true,
+  title: true,
+  questions: {
+    orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
+    select: {
+      id: true,
+      prompt: true,
+      questionType: true,
+      orderIndex: true,
+      options: {
+        orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
+        select: { id: true, label: true },
+      },
+    },
+  },
+  responses: {
+    orderBy: [{ submittedAt: 'asc' }, { id: 'asc' }],
+    select: {
+      id: true,
+      submittedAt: true,
+      respondent: { select: { id: true, fullName: true, email: true } },
+      answers: {
+        select: {
+          questionId: true,
+          textValue: true,
+          numberValue: true,
+          dateValue: true,
+          selectedOptions: { select: { optionId: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.SurveySelect;
+
+const aggregateSurveyExportSelect = {
+  id: true,
+  title: true,
+  _count: { select: { responses: true } },
+  questions: {
+    orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
+    select: {
+      id: true,
+      prompt: true,
+      questionType: true,
+      orderIndex: true,
+      options: {
+        orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
+        select: { id: true, label: true },
+      },
+      answers: {
+        select: {
+          textValue: true,
+          numberValue: true,
+          dateValue: true,
+          selectedOptions: { select: { optionId: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.SurveySelect;
 
 function numericStats(values: number[]) {
   const { average, min, max } = getNumberStats(values);
@@ -54,40 +116,7 @@ function aggregateRow(
 async function identifiedCsv(surveyId: string): Promise<string> {
   const survey = await prisma.survey.findUnique({
     where: { id: surveyId, mode: SurveyMode.IDENTIFIED },
-    select: {
-      id: true,
-      title: true,
-      questions: {
-        orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-        select: {
-          id: true,
-          prompt: true,
-          questionType: true,
-          orderIndex: true,
-          options: {
-            orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-            select: { id: true, label: true },
-          },
-        },
-      },
-      responses: {
-        orderBy: [{ submittedAt: 'asc' }, { id: 'asc' }],
-        select: {
-          id: true,
-          submittedAt: true,
-          respondent: { select: { id: true, fullName: true, email: true } },
-          answers: {
-            select: {
-              questionId: true,
-              textValue: true,
-              numberValue: true,
-              dateValue: true,
-              selectedOptions: { select: { optionId: true } },
-            },
-          },
-        },
-      },
-    },
+    select: identifiedSurveyExportSelect,
   });
 
   if (!survey) throw new NotFoundError('Survey not found.');
@@ -131,32 +160,7 @@ async function identifiedCsv(surveyId: string): Promise<string> {
 async function aggregateCsv(surveyId: string): Promise<string> {
   const survey = await prisma.survey.findUnique({
     where: { id: surveyId, mode: SurveyMode.ANONYMOUS },
-    select: {
-      id: true,
-      title: true,
-      _count: { select: { responses: true } },
-      questions: {
-        orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-        select: {
-          id: true,
-          prompt: true,
-          questionType: true,
-          orderIndex: true,
-          options: {
-            orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-            select: { id: true, label: true },
-          },
-          answers: {
-            select: {
-              textValue: true,
-              numberValue: true,
-              dateValue: true,
-              selectedOptions: { select: { optionId: true } },
-            },
-          },
-        },
-      },
-    },
+    select: aggregateSurveyExportSelect,
   });
 
   if (!survey) throw new NotFoundError('Survey not found.');
@@ -268,40 +272,7 @@ function identifiedAnswerValue(
 async function identifiedJson(surveyId: string) {
   const survey = await prisma.survey.findUnique({
     where: { id: surveyId, mode: SurveyMode.IDENTIFIED },
-    select: {
-      id: true,
-      title: true,
-      questions: {
-        orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-        select: {
-          id: true,
-          prompt: true,
-          questionType: true,
-          orderIndex: true,
-          options: {
-            orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-            select: { id: true, label: true },
-          },
-        },
-      },
-      responses: {
-        orderBy: [{ submittedAt: 'asc' }, { id: 'asc' }],
-        select: {
-          id: true,
-          submittedAt: true,
-          respondent: { select: { id: true, fullName: true, email: true } },
-          answers: {
-            select: {
-              questionId: true,
-              textValue: true,
-              numberValue: true,
-              dateValue: true,
-              selectedOptions: { select: { optionId: true } },
-            },
-          },
-        },
-      },
-    },
+    select: identifiedSurveyExportSelect,
   });
 
   if (!survey) throw new NotFoundError('Survey not found.');
@@ -334,32 +305,7 @@ async function identifiedJson(surveyId: string) {
 async function aggregateJson(surveyId: string) {
   const survey = await prisma.survey.findUnique({
     where: { id: surveyId, mode: SurveyMode.ANONYMOUS },
-    select: {
-      id: true,
-      title: true,
-      _count: { select: { responses: true } },
-      questions: {
-        orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-        select: {
-          id: true,
-          prompt: true,
-          questionType: true,
-          orderIndex: true,
-          options: {
-            orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-            select: { id: true, label: true },
-          },
-          answers: {
-            select: {
-              textValue: true,
-              numberValue: true,
-              dateValue: true,
-              selectedOptions: { select: { optionId: true } },
-            },
-          },
-        },
-      },
-    },
+    select: aggregateSurveyExportSelect,
   });
 
   if (!survey) throw new NotFoundError('Survey not found.');

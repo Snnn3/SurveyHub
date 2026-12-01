@@ -486,6 +486,7 @@ describe('F-08 owner export (Issues #63 and #99)', () => {
       const invalid = await request(app).get(path).set('Authorization', `Bearer ${ownerToken}`);
       expect(invalid.status).toBe(400);
       expect(invalid.body.error?.code).toBe('VALIDATION_ERROR');
+      expect(invalid.body.error?.message).toBe("Unsupported export format. Use 'csv' or 'json'.");
       expect(JSON.stringify(invalid.body)).not.toContain('=SUM(A1:A2)');
     }
 
