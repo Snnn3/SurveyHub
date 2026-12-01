@@ -26,6 +26,12 @@ const definitions: Array<{ type: QuestionType; prompt: string; options?: string[
   { type: QuestionType.INTEGER, prompt: 'Integer' },
   { type: QuestionType.DATE, prompt: 'Date' },
 ];
+const optionTypes = new Set<QuestionType>([
+  QuestionType.SINGLE_CHOICE,
+  QuestionType.MULTI_CHOICE,
+  QuestionType.YES_NO,
+  QuestionType.LIKERT,
+]);
 
 function parseCsv(csv: string): string[][] {
   const records: string[][] = [];
@@ -150,7 +156,7 @@ async function snapshot(surveyId: string) {
   return JSON.stringify({ survey, responses, claims });
 }
 
-describe('F-08 owner CSV export (Issue #63 Stage 2)', () => {
+describe('F-08 owner export (Issues #63 and #99)', () => {
   let ownerId: string;
   let otherOwnerId: string;
   let respondentId: string;
@@ -222,6 +228,76 @@ describe('F-08 owner CSV export (Issue #63 Stage 2)', () => {
     expect(await snapshot(survey.id)).toBe(before);
   });
 
+  it('exports identified JSON with all typed values, null unanswered values, and stable order', async () => {
+    const survey = await createExportSurvey(ownerId);
+    await addResponse(survey, { id: responseIdHigh, respondentId, answers: identifiedAnswerData(survey) });
+    await addResponse(survey, { id: responseIdLow, respondentId: otherRespondentId });
+    const before = await snapshot(survey.id);
+
+    const first = await request(app)
+      .get(`/api/surveys/${survey.id}/export?format=json`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    const second = await request(app)
+      .get(`/api/surveys/${survey.id}/export?format=json`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(first.status).toBe(200);
+    expect(first.headers['content-type']).toMatch(/^application\/json; charset=utf-8/);
+    expect(first.headers['content-disposition']).toContain(`survey-${survey.id}-identified.json`);
+    expect(first.text).toBe(second.text);
+    expect(first.body).toEqual({
+      schemaVersion: 1,
+      survey: { id: survey.id, title: survey.title, mode: SurveyMode.IDENTIFIED },
+      responses: [
+        {
+          responseId: responseIdLow,
+          submittedAt: submittedAt.toISOString(),
+          respondent: {
+            id: otherRespondentId,
+            fullName: 'Student Respondent Two',
+            email: 'resp2@survey.local',
+          },
+          answers: survey.questions.map((question, order) => ({
+            questionId: question.id,
+            order,
+            prompt: definitions[order].prompt,
+            questionType: definitions[order].type,
+            value: null,
+          })),
+        },
+        {
+          responseId: responseIdHigh,
+          submittedAt: submittedAt.toISOString(),
+          respondent: { id: respondentId, fullName: 'Student Respondent One', email: 'resp1@survey.local' },
+          answers: survey.questions.map((question, order) => {
+            const values = [
+              { optionId: question.options[0].id, label: 'First, "choice"' },
+              [
+                { optionId: survey.questions[1].options[0].id, label: 'One' },
+                { optionId: survey.questions[1].options[2].id, label: 'Three' },
+              ],
+              '=SUM(A1:A2), text answer',
+              'คำตอบ, "long"\r\nsecond line',
+              { optionId: survey.questions[4].options[1].id, label: 'No' },
+              { optionId: survey.questions[5].options[4].id, label: 'Strongly agree' },
+              4,
+              7,
+              '2030-01-02',
+            ];
+            return {
+              questionId: question.id,
+              order,
+              prompt: definitions[order].prompt,
+              questionType: definitions[order].type,
+              value: values[order],
+            };
+          }),
+        },
+      ],
+    });
+    expect(await snapshot(survey.id)).toBe(before);
+  });
+
   it('exports anonymous aggregates only, including configured buckets and statistics', async () => {
     const survey = await createExportSurvey(ownerId, SurveyMode.ANONYMOUS);
     await addResponse(survey, { id: responseIdHigh, respondentId: null, answers: identifiedAnswerData(survey) });
@@ -262,6 +338,119 @@ describe('F-08 owner CSV export (Issue #63 Stage 2)', () => {
     expect(await snapshot(survey.id)).toBe(before);
   });
 
+  it('exports anonymous JSON aggregates without raw text or identifiers', async () => {
+    const survey = await createExportSurvey(ownerId, SurveyMode.ANONYMOUS);
+    await addResponse(survey, { id: responseIdHigh, respondentId: null, answers: identifiedAnswerData(survey) });
+    await prisma.responseClaim.create({ data: { id: claimId, surveyId: survey.id, userId: respondentId } });
+    const before = await snapshot(survey.id);
+
+    const response = await request(app)
+      .get(`/api/surveys/${survey.id}/export?format=json`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/^application\/json; charset=utf-8/);
+    expect(response.headers['content-disposition']).toContain(`survey-${survey.id}-aggregate.json`);
+    expect(response.body).toEqual({
+      schemaVersion: 1,
+      survey: { id: survey.id, title: survey.title, mode: SurveyMode.ANONYMOUS },
+      totalResponses: 1,
+      questions: survey.questions.map((question, order) => {
+        const base = {
+          questionId: question.id,
+          order,
+          prompt: definitions[order].prompt,
+          questionType: definitions[order].type,
+          answeredCount: 1,
+        };
+        if (optionTypes.has(definitions[order].type)) {
+          const selectedIndexes = order === 0 ? [0] : order === 1 ? [0, 2] : order === 4 ? [1] : order === 5 ? [4] : [];
+          return {
+            ...base,
+            options: question.options.map((option, optionIndex) => {
+              const count = selectedIndexes.includes(optionIndex) ? 1 : 0;
+              return { label: option.label, count, percentage: count ? 100 : 0 };
+            }),
+          };
+        }
+        if (definitions[order].type === QuestionType.SHORT_TEXT || definitions[order].type === QuestionType.LONG_TEXT) {
+          return base;
+        }
+        if (definitions[order].type === QuestionType.RATING) {
+          return {
+            ...base,
+            ratingDistribution: [1, 2, 3, 4, 5].map((value) => ({ value, count: value === 4 ? 1 : 0 })),
+            numberStats: { count: 1, average: 4, min: 4, max: 4 },
+          };
+        }
+        if (definitions[order].type === QuestionType.INTEGER) {
+          return {
+            ...base,
+            integerCounts: [{ value: 7, count: 1 }],
+            numberStats: { count: 1, average: 7, min: 7, max: 7 },
+          };
+        }
+        return { ...base, dateCounts: [{ date: '2030-01-02', count: 1 }] };
+      }),
+    });
+    const serialized = JSON.stringify(response.body);
+    for (const privateValue of [responseIdHigh, claimId, respondentId, otherRespondentId, 'resp1@survey.local', '=SUM(A1:A2), text answer', 'คำตอบ, "long"']) {
+      expect(serialized).not.toContain(privateValue);
+    }
+    expect(await snapshot(survey.id)).toBe(before);
+  });
+
+  it('returns empty JSON for empty and response-free surveys, and zero buckets for unanswered responses', async () => {
+    const identifiedSurvey = await createExportSurvey(ownerId);
+    const identified = await request(app)
+      .get(`/api/surveys/${identifiedSurvey.id}/export?format=json`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(identified.status).toBe(200);
+    expect(identified.body.responses).toEqual([]);
+
+    const anonymousSurvey = await createExportSurvey(ownerId, SurveyMode.ANONYMOUS);
+    const noResponse = await request(app)
+      .get(`/api/surveys/${anonymousSurvey.id}/export?format=json`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(noResponse.status).toBe(200);
+    expect(noResponse.body.totalResponses).toBe(0);
+    expect(noResponse.body.questions).toEqual([]);
+
+    const emptySurvey = await prisma.survey.create({
+      data: { title: 'Empty JSON survey', ownerId, mode: SurveyMode.ANONYMOUS, status: SurveyStatus.PUBLISHED },
+    });
+    const empty = await request(app)
+      .get(`/api/surveys/${emptySurvey.id}/export?format=json`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(empty.status).toBe(200);
+    expect(empty.body.totalResponses).toBe(0);
+    expect(empty.body.questions).toEqual([]);
+
+    const zeroAnswerSurvey = await createExportSurvey(ownerId, SurveyMode.ANONYMOUS);
+    await addResponse(zeroAnswerSurvey, { id: responseIdHigh, respondentId: null });
+    const before = await snapshot(zeroAnswerSurvey.id);
+    const zeroAnswer = await request(app)
+      .get(`/api/surveys/${zeroAnswerSurvey.id}/export?format=json`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(zeroAnswer.status).toBe(200);
+    expect(zeroAnswer.body.totalResponses).toBe(1);
+    expect(zeroAnswer.body.questions).toHaveLength(definitions.length);
+    expect(zeroAnswer.body.questions[0].options).toEqual([
+      { label: 'First, "choice"', count: 0, percentage: 0 },
+      { label: 'Second', count: 0, percentage: 0 },
+    ]);
+    expect(zeroAnswer.body.questions.find((question: { questionType: QuestionType }) => question.questionType === QuestionType.RATING))
+      .toMatchObject({
+        ratingDistribution: [1, 2, 3, 4, 5].map((value) => ({ value, count: 0 })),
+        numberStats: null,
+      });
+    expect(zeroAnswer.body.questions.find((question: { questionType: QuestionType }) => question.questionType === QuestionType.INTEGER))
+      .toMatchObject({ integerCounts: [], numberStats: null });
+    expect(zeroAnswer.body.questions.find((question: { questionType: QuestionType }) => question.questionType === QuestionType.DATE))
+      .toMatchObject({ dateCounts: [] });
+    expect(await snapshot(zeroAnswerSurvey.id)).toBe(before);
+  });
+
   it('returns empty rows for zero-answer questions and header-only output for a response-free identified survey', async () => {
     const anonymousSurvey = await createExportSurvey(ownerId, SurveyMode.ANONYMOUS);
     const anonymous = await request(app)
@@ -291,7 +480,7 @@ describe('F-08 owner CSV export (Issue #63 Stage 2)', () => {
 
     for (const path of [
       `/api/surveys/${survey.id}/export`,
-      `/api/surveys/${survey.id}/export?format=json`,
+      `/api/surveys/${survey.id}/export?format=xml`,
       `/api/surveys/${survey.id}/export?format=csv&format=json`,
     ]) {
       const invalid = await request(app).get(path).set('Authorization', `Bearer ${ownerToken}`);
@@ -300,55 +489,65 @@ describe('F-08 owner CSV export (Issue #63 Stage 2)', () => {
       expect(JSON.stringify(invalid.body)).not.toContain('=SUM(A1:A2)');
     }
 
-    for (const [token, code] of [
-      [respondentToken, 'FORBIDDEN_ROLE'],
-      [otherOwnerToken, 'FORBIDDEN_OWNERSHIP'],
-    ]) {
-      const forbidden = await request(app)
-        .get(`/api/surveys/${survey.id}/export?format=csv`)
-        .set('Authorization', `Bearer ${token}`);
-      expect(forbidden.status).toBe(403);
-      expect(forbidden.body.error?.code).toBe(code);
-      expect(JSON.stringify(forbidden.body)).not.toContain(survey.title);
-      expect(JSON.stringify(forbidden.body)).not.toContain(responseIdHigh);
-      expect(JSON.stringify(forbidden.body)).not.toContain('=SUM(A1:A2)');
+    for (const format of ['csv', 'json']) {
+      for (const [token, code] of [
+        [respondentToken, 'FORBIDDEN_ROLE'],
+        [otherOwnerToken, 'FORBIDDEN_OWNERSHIP'],
+      ]) {
+        const forbidden = await request(app)
+          .get(`/api/surveys/${survey.id}/export?format=${format}`)
+          .set('Authorization', `Bearer ${token}`);
+        expect(forbidden.status).toBe(403);
+        expect(forbidden.body.error?.code).toBe(code);
+        expect(JSON.stringify(forbidden.body)).not.toContain(survey.title);
+        expect(JSON.stringify(forbidden.body)).not.toContain(responseIdHigh);
+        expect(JSON.stringify(forbidden.body)).not.toContain('=SUM(A1:A2)');
+      }
     }
 
-    const missing = await request(app).get(`/api/surveys/${survey.id}/export?format=csv`);
-    const malformed = await request(app)
-      .get(`/api/surveys/${survey.id}/export?format=csv`)
-      .set('Authorization', 'Bearer not-a-jwt');
     const expiredToken = jwt.sign({ sub: ownerId, ver: 0 }, env.JWT_SECRET, { algorithm: 'HS256', expiresIn: -60 });
-    const expired = await request(app)
-      .get(`/api/surveys/${survey.id}/export?format=csv`)
-      .set('Authorization', `Bearer ${expiredToken}`);
-    expect(missing.status).toBe(401);
-    expect(malformed.status).toBe(401);
-    expect(expired.status).toBe(401);
-    expect(JSON.stringify([missing.body, malformed.body, expired.body])).not.toContain(responseIdHigh);
+    for (const format of ['csv', 'json']) {
+      const missing = await request(app).get(`/api/surveys/${survey.id}/export?format=${format}`);
+      const malformed = await request(app)
+        .get(`/api/surveys/${survey.id}/export?format=${format}`)
+        .set('Authorization', 'Bearer not-a-jwt');
+      const expired = await request(app)
+        .get(`/api/surveys/${survey.id}/export?format=${format}`)
+        .set('Authorization', `Bearer ${expiredToken}`);
+      expect(missing.status).toBe(401);
+      expect(malformed.status).toBe(401);
+      expect(expired.status).toBe(401);
+      expect(JSON.stringify([missing.body, malformed.body, expired.body])).not.toContain(responseIdHigh);
+    }
 
     await prisma.user.update({ where: { id: ownerId }, data: { tokenVersion: { increment: 1 } } });
-    const revoked = await request(app)
-      .get(`/api/surveys/${survey.id}/export?format=csv`)
-      .set('Authorization', `Bearer ${ownerToken}`);
-    expect(revoked.status).toBe(401);
-    expect(revoked.body.error?.code).toBe('TOKEN_REVOKED');
+    for (const format of ['csv', 'json']) {
+      const revoked = await request(app)
+        .get(`/api/surveys/${survey.id}/export?format=${format}`)
+        .set('Authorization', `Bearer ${ownerToken}`);
+      expect(revoked.status).toBe(401);
+      expect(revoked.body.error?.code).toBe('TOKEN_REVOKED');
+    }
     expect(await snapshot(survey.id)).toBe(before);
   });
 
   it('returns 404 for an unknown survey and 403 when a non-owner requests an anonymous survey', async () => {
-    const unknown = await request(app)
-      .get('/api/surveys/00000000-0000-4000-8000-000000000099/export?format=csv')
-      .set('Authorization', `Bearer ${ownerToken}`);
-    expect(unknown.status).toBe(404);
-    expect(unknown.body.error?.code).toBe('NOT_FOUND');
+    for (const format of ['csv', 'json']) {
+      const unknown = await request(app)
+        .get(`/api/surveys/00000000-0000-4000-8000-000000000099/export?format=${format}`)
+        .set('Authorization', `Bearer ${ownerToken}`);
+      expect(unknown.status).toBe(404);
+      expect(unknown.body.error?.code).toBe('NOT_FOUND');
+    }
 
     const survey = await createExportSurvey(ownerId, SurveyMode.ANONYMOUS);
-    const forbidden = await request(app)
-      .get(`/api/surveys/${survey.id}/export?format=csv`)
-      .set('Authorization', `Bearer ${otherOwnerToken}`);
-    expect(forbidden.status).toBe(403);
-    expect(forbidden.body.error?.code).toBe('FORBIDDEN_OWNERSHIP');
-    expect(JSON.stringify(forbidden.body)).not.toContain(survey.title);
+    for (const format of ['csv', 'json']) {
+      const forbidden = await request(app)
+        .get(`/api/surveys/${survey.id}/export?format=${format}`)
+        .set('Authorization', `Bearer ${otherOwnerToken}`);
+      expect(forbidden.status).toBe(403);
+      expect(forbidden.body.error?.code).toBe('FORBIDDEN_OWNERSHIP');
+      expect(JSON.stringify(forbidden.body)).not.toContain(survey.title);
+    }
   });
 });
