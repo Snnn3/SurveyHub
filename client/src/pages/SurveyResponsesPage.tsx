@@ -3,40 +3,38 @@ import { useParams } from 'react-router-dom';
 import api, { getApiErrorStatus, parseApiError } from '../api';
 import {
   SurveyResponsesView,
+  advancePagination,
+  createPaginationState,
+  getActivePagination,
+  rewindPagination,
   type IdentifiedResponseItem,
   type IdentifiedResponsePage,
+  type ResponseBrowserError,
 } from '../components/SurveyResponsesView';
 
 export function SurveyResponsesPage() {
   const { id = '' } = useParams<{ id: string }>();
-  const [cursorHistory, setCursorHistory] = useState<Array<string | null>>([null]);
-  const [pageIndex, setPageIndex] = useState(0);
+  const [pagination, setPagination] = useState(() => createPaginationState(id));
   const [items, setItems] = useState<IdentifiedResponseItem[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isAnonymousDisabled, setIsAnonymousDisabled] = useState(false);
-  const [isForbidden, setIsForbidden] = useState(false);
-  const [isNotFound, setIsNotFound] = useState(false);
+  const [errorState, setErrorState] = useState<ResponseBrowserError | null>(null);
   const activeIdRef = useRef(id);
+
+  const activePagination = getActivePagination(pagination, id);
+  const currentCursor = activePagination.cursorHistory[activePagination.pageIndex] ?? null;
 
   useEffect(() => {
     activeIdRef.current = id;
-    setCursorHistory([null]);
-    setPageIndex(0);
+    setPagination((prev) => (prev.surveyId === id ? prev : createPaginationState(id)));
     setItems([]);
     setNextCursor(null);
   }, [id]);
 
-  const currentCursor = cursorHistory[pageIndex] ?? null;
-
   useEffect(() => {
     let isCurrent = true;
     setLoading(true);
-    setError(null);
-    setIsAnonymousDisabled(false);
-    setIsForbidden(false);
-    setIsNotFound(false);
+    setErrorState(null);
 
     const params: Record<string, string | number> = { limit: 25 };
     if (currentCursor) params.cursor = currentCursor;
@@ -55,13 +53,13 @@ export function SurveyResponsesPage() {
         const status = getApiErrorStatus(err);
         const parsed = parseApiError(err, 'Failed to load survey responses.');
         if (status === 403 && parsed.code === 'ANONYMOUS_RAW_RESPONSES_DISABLED') {
-          setIsAnonymousDisabled(true);
+          setErrorState({ kind: 'anonymous_disabled' });
         } else if (status === 403) {
-          setIsForbidden(true);
+          setErrorState({ kind: 'forbidden' });
         } else if (status === 404) {
-          setIsNotFound(true);
+          setErrorState({ kind: 'not_found' });
         } else {
-          setError(parsed.message);
+          setErrorState({ kind: 'generic', message: parsed.message });
         }
       })
       .finally(() => {
@@ -74,14 +72,15 @@ export function SurveyResponsesPage() {
   }, [id, currentCursor]);
 
   const handleNext = () => {
-    if (!nextCursor) return;
-    setCursorHistory((prev) => [...prev.slice(0, pageIndex + 1), nextCursor]);
-    setPageIndex((prev) => prev + 1);
+    if (loading || !nextCursor) return;
+    setLoading(true);
+    setPagination((prev) => advancePagination(prev, id, nextCursor, false));
   };
 
   const handlePrevious = () => {
-    if (pageIndex <= 0) return;
-    setPageIndex((prev) => prev - 1);
+    if (loading || activePagination.pageIndex <= 0) return;
+    setLoading(true);
+    setPagination((prev) => rewindPagination(prev, id, false));
   };
 
   return (
@@ -89,12 +88,9 @@ export function SurveyResponsesPage() {
       surveyId={id}
       items={items}
       nextCursor={nextCursor}
-      pageNumber={pageIndex + 1}
+      pageNumber={activePagination.pageIndex + 1}
       loading={loading}
-      error={error}
-      isAnonymousDisabled={isAnonymousDisabled}
-      isForbidden={isForbidden}
-      isNotFound={isNotFound}
+      errorState={errorState}
       onPrevious={handlePrevious}
       onNext={handleNext}
     />

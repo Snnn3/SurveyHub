@@ -37,6 +37,51 @@ export interface IdentifiedResponsePage {
   nextCursor: string | null;
 }
 
+export type ResponseBrowserError =
+  | { kind: 'anonymous_disabled' }
+  | { kind: 'forbidden' }
+  | { kind: 'not_found' }
+  | { kind: 'generic'; message: string };
+
+export interface ResponsePaginationState {
+  surveyId: string;
+  cursorHistory: Array<string | null>;
+  pageIndex: number;
+}
+
+export function createPaginationState(surveyId: string): ResponsePaginationState {
+  return { surveyId, cursorHistory: [null], pageIndex: 0 };
+}
+
+export function getActivePagination(state: ResponsePaginationState, surveyId: string): ResponsePaginationState {
+  return state.surveyId === surveyId ? state : createPaginationState(surveyId);
+}
+
+export function advancePagination(
+  state: ResponsePaginationState,
+  surveyId: string,
+  nextCursor: string | null,
+  loading: boolean
+): ResponsePaginationState {
+  if (loading || !nextCursor) return getActivePagination(state, surveyId);
+  const current = getActivePagination(state, surveyId);
+  return {
+    surveyId,
+    cursorHistory: [...current.cursorHistory.slice(0, current.pageIndex + 1), nextCursor],
+    pageIndex: current.pageIndex + 1,
+  };
+}
+
+export function rewindPagination(
+  state: ResponsePaginationState,
+  surveyId: string,
+  loading: boolean
+): ResponsePaginationState {
+  const current = getActivePagination(state, surveyId);
+  if (loading || current.pageIndex <= 0) return current;
+  return { ...current, pageIndex: current.pageIndex - 1 };
+}
+
 export function formatResponseAnswerValue(value: ResponseAnswerValue): string {
   if (value === null) return 'Unanswered';
   if (Array.isArray(value)) {
@@ -52,10 +97,7 @@ export interface SurveyResponsesViewProps {
   nextCursor: string | null;
   pageNumber: number;
   loading: boolean;
-  error: string | null;
-  isAnonymousDisabled: boolean;
-  isForbidden: boolean;
-  isNotFound: boolean;
+  errorState: ResponseBrowserError | null;
   onPrevious: () => void;
   onNext: () => void;
 }
@@ -66,10 +108,7 @@ export function SurveyResponsesView({
   nextCursor,
   pageNumber,
   loading,
-  error,
-  isAnonymousDisabled,
-  isForbidden,
-  isNotFound,
+  errorState,
   onPrevious,
   onNext,
 }: SurveyResponsesViewProps) {
@@ -84,7 +123,7 @@ export function SurveyResponsesView({
     );
   }
 
-  if (isAnonymousDisabled) {
+  if (errorState?.kind === 'anonymous_disabled') {
     return (
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
         <h2 className="text-xl font-bold text-amber-900">Individual responses disabled</h2>
@@ -101,7 +140,7 @@ export function SurveyResponsesView({
     );
   }
 
-  if (isForbidden) {
+  if (errorState?.kind === 'forbidden') {
     return (
       <div className="rounded-xl border border-red-200 bg-red-50 p-6 shadow-sm">
         <h2 className="text-xl font-bold text-red-900">Access denied</h2>
@@ -116,7 +155,7 @@ export function SurveyResponsesView({
     );
   }
 
-  if (isNotFound) {
+  if (errorState?.kind === 'not_found') {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm space-y-3">
         <h2 className="text-xl font-bold text-slate-900">Survey Not Found</h2>
@@ -128,11 +167,11 @@ export function SurveyResponsesView({
     );
   }
 
-  if (error) {
+  if (errorState?.kind === 'generic') {
     return (
       <div className="space-y-4">
         <p role="alert" aria-live="polite" className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          {error}
+          {errorState.message}
         </p>
         <Link to={`/owner/surveys/${surveyId}/summary`} className="text-sm font-medium text-indigo-600 hover:text-indigo-800">
           Back to summary

@@ -4,7 +4,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import {
   SurveyResponsesView,
+  advancePagination,
+  createPaginationState,
   formatResponseAnswerValue,
+  getActivePagination,
+  rewindPagination,
   type IdentifiedResponseItem,
 } from '../src/components/SurveyResponsesView';
 
@@ -34,10 +38,7 @@ function renderView(props: Partial<Parameters<typeof SurveyResponsesView>[0]> = 
         nextCursor="opaque-cursor"
         pageNumber={1}
         loading={false}
-        error={null}
-        isAnonymousDisabled={false}
-        isForbidden={false}
-        isNotFound={false}
+        errorState={null}
         onPrevious={() => undefined}
         onNext={() => undefined}
         {...props}
@@ -77,12 +78,35 @@ test('renders empty state when there are no responses', () => {
   assert.doesNotMatch(html, />Next</);
 });
 
-test('denial and anonymous-disabled views omit protected response content', () => {
-  const anonHtml = renderView({ items: [], isAnonymousDisabled: true });
+test('denial, anonymous-disabled, and generic error views omit protected response content even if stale items are passed', () => {
+  const anonHtml = renderView({ items: [sampleItem], errorState: { kind: 'anonymous_disabled' } });
   assert.match(anonHtml, /Individual responses disabled/);
   assert.doesNotMatch(anonHtml, /Student Respondent One/);
 
-  const forbiddenHtml = renderView({ items: [], isForbidden: true });
+  const forbiddenHtml = renderView({ items: [sampleItem], errorState: { kind: 'forbidden' } });
   assert.match(forbiddenHtml, /Access denied/);
   assert.doesNotMatch(forbiddenHtml, /Student Respondent One/);
+
+  const genericHtml = renderView({ items: [sampleItem], errorState: { kind: 'generic', message: 'Temporary error' } });
+  assert.match(genericHtml, /Temporary error/);
+  assert.doesNotMatch(genericHtml, /Student Respondent One/);
+});
+
+test('pagination state preserves exact cursors across Next/Previous, ignores double-click while loading, and resets on survey change', () => {
+  const page1 = createPaginationState('survey-1');
+  const page2 = advancePagination(page1, 'survey-1', 'cursor-page-2', false);
+  assert.deepEqual(page2, { surveyId: 'survey-1', cursorHistory: [null, 'cursor-page-2'], pageIndex: 1 });
+
+  // Double-click while loading is ignored (cannot advance to page 3 with missing cursor)
+  const ignoredDoubleClick = advancePagination(page2, 'survey-1', 'cursor-page-2', true);
+  assert.deepEqual(ignoredDoubleClick, page2);
+
+  // Rewind returns to exact page 1 cursor (null)
+  const backToPage1 = rewindPagination(page2, 'survey-1', false);
+  assert.deepEqual(backToPage1, { surveyId: 'survey-1', cursorHistory: [null, 'cursor-page-2'], pageIndex: 0 });
+  assert.equal(backToPage1.cursorHistory[backToPage1.pageIndex], null);
+
+  // Switching to a different survey resets immediately to page 1 with null cursor
+  const switched = getActivePagination(page2, 'survey-2');
+  assert.deepEqual(switched, { surveyId: 'survey-2', cursorHistory: [null], pageIndex: 0 });
 });
