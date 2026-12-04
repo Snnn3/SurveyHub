@@ -1,8 +1,9 @@
 import { Prisma, QuestionType, SurveyMode } from '@prisma/client';
 import { prisma } from '../utils/prisma';
 import { serializeCsv, type CsvCell } from '../utils/csv-export';
-import { NotFoundError } from '../utils/errors';
+import { HttpError, NotFoundError } from '../utils/errors';
 import { getNumberStats } from '../utils/number-stats';
+import { parseUuid } from '../utils/uuid';
 import { getAuthorizedSurvey } from './survey.service';
 
 const identifiedHeader = [
@@ -25,38 +26,42 @@ const optionQuestionTypes = new Set<QuestionType>([
 
 const textQuestionTypes = new Set<QuestionType>([QuestionType.SHORT_TEXT, QuestionType.LONG_TEXT]);
 
+const identifiedQuestionsSelect = {
+  orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
+  select: {
+    id: true,
+    prompt: true,
+    questionType: true,
+    orderIndex: true,
+    options: {
+      orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
+      select: { id: true, label: true },
+    },
+  },
+} satisfies Prisma.Survey$questionsArgs;
+
+const identifiedResponseSelect = {
+  id: true,
+  submittedAt: true,
+  respondent: { select: { id: true, fullName: true, email: true } },
+  answers: {
+    select: {
+      questionId: true,
+      textValue: true,
+      numberValue: true,
+      dateValue: true,
+      selectedOptions: { select: { optionId: true } },
+    },
+  },
+} satisfies Prisma.SurveyResponseSelect;
+
 const identifiedSurveyExportSelect = {
   id: true,
   title: true,
-  questions: {
-    orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-    select: {
-      id: true,
-      prompt: true,
-      questionType: true,
-      orderIndex: true,
-      options: {
-        orderBy: [{ orderIndex: 'asc' }, { id: 'asc' }],
-        select: { id: true, label: true },
-      },
-    },
-  },
+  questions: identifiedQuestionsSelect,
   responses: {
     orderBy: [{ submittedAt: 'asc' }, { id: 'asc' }],
-    select: {
-      id: true,
-      submittedAt: true,
-      respondent: { select: { id: true, fullName: true, email: true } },
-      answers: {
-        select: {
-          questionId: true,
-          textValue: true,
-          numberValue: true,
-          dateValue: true,
-          selectedOptions: { select: { optionId: true } },
-        },
-      },
-    },
+    select: identifiedResponseSelect,
   },
 } satisfies Prisma.SurveySelect;
 
@@ -269,6 +274,63 @@ function identifiedAnswerValue(
   return null;
 }
 
+type IdentifiedQuestion = Prisma.QuestionGetPayload<{ select: typeof identifiedQuestionsSelect.select }>;
+type IdentifiedResponseRow = Prisma.SurveyResponseGetPayload<{ select: typeof identifiedResponseSelect }>;
+
+function formatIdentifiedResponseItem(questions: IdentifiedQuestion[], response: IdentifiedResponseRow) {
+  if (!response.respondent) throw new Error('Identified response is missing its respondent.');
+  const answers = new Map(response.answers.map((answer) => [answer.questionId, answer]));
+  return {
+    responseId: response.id,
+    submittedAt: response.submittedAt.toISOString(),
+    respondent: {
+      id: response.respondent.id,
+      fullName: response.respondent.fullName,
+      email: response.respondent.email,
+    },
+    answers: questions.map((question) => ({
+      questionId: question.id,
+      order: question.orderIndex,
+      prompt: question.prompt,
+      questionType: question.questionType,
+      value: identifiedAnswerValue(question, answers.get(question.id)),
+    })),
+  };
+}
+
+export interface ResponseBrowserCursor {
+  submittedAt: Date;
+  responseId: string;
+}
+
+const ISO_UTC_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+const BASE64URL_REGEX = /^[A-Za-z0-9_-]+$/;
+
+export function encodeResponseCursor(submittedAt: Date, responseId: string): string {
+  return Buffer.from(JSON.stringify({ submittedAt: submittedAt.toISOString(), responseId }), 'utf8').toString('base64url');
+}
+
+export function decodeResponseCursor(raw: string): ResponseBrowserCursor | null {
+  if (!raw || !BASE64URL_REGEX.test(raw)) return null;
+  try {
+    const decoded = Buffer.from(raw, 'base64url').toString('utf8');
+    const parsed: unknown = JSON.parse(decoded);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const keys = Object.keys(parsed as Record<string, unknown>);
+    if (keys.length !== 2 || !keys.includes('submittedAt') || !keys.includes('responseId')) return null;
+
+    const { submittedAt, responseId } = parsed as { submittedAt: unknown; responseId: unknown };
+    if (typeof submittedAt !== 'string' || !ISO_UTC_REGEX.test(submittedAt)) return null;
+    if (typeof responseId !== 'string' || !parseUuid(responseId)) return null;
+
+    const date = new Date(submittedAt);
+    if (Number.isNaN(date.getTime()) || date.toISOString() !== submittedAt) return null;
+    return { submittedAt: date, responseId };
+  } catch {
+    return null;
+  }
+}
+
 async function identifiedJson(surveyId: string) {
   const survey = await prisma.survey.findUnique({
     where: { id: surveyId, mode: SurveyMode.IDENTIFIED },
@@ -279,26 +341,7 @@ async function identifiedJson(surveyId: string) {
   return {
     schemaVersion: 1,
     survey: { id: survey.id, title: survey.title, mode: SurveyMode.IDENTIFIED },
-    responses: survey.responses.map((response) => {
-      if (!response.respondent) throw new Error('Identified response is missing its respondent.');
-      const answers = new Map(response.answers.map((answer) => [answer.questionId, answer]));
-      return {
-        responseId: response.id,
-        submittedAt: response.submittedAt.toISOString(),
-        respondent: {
-          id: response.respondent.id,
-          fullName: response.respondent.fullName,
-          email: response.respondent.email,
-        },
-        answers: survey.questions.map((question) => ({
-          questionId: question.id,
-          order: question.orderIndex,
-          prompt: question.prompt,
-          questionType: question.questionType,
-          value: identifiedAnswerValue(question, answers.get(question.id)),
-        })),
-      };
-    }),
+    responses: survey.responses.map((response) => formatIdentifiedResponseItem(survey.questions, response)),
   };
 }
 
@@ -423,5 +466,51 @@ export async function exportSurveyJson(surveyId: string, ownerId: string): Promi
   return {
     filename: `survey-${survey.id}-${identified ? 'identified' : 'aggregate'}.json`,
     json: JSON.stringify(data),
+  };
+}
+
+export async function listIdentifiedSurveyResponses(
+  surveyId: string,
+  ownerId: string,
+  options: { limit: number; cursor?: ResponseBrowserCursor }
+) {
+  const authorized = await getAuthorizedSurvey(surveyId, ownerId);
+  const survey = await prisma.survey.findUnique({
+    where: { id: authorized.id },
+    select: { id: true, mode: true, questions: identifiedQuestionsSelect },
+  });
+  if (!survey) throw new NotFoundError('Survey not found.');
+  if (survey.mode !== SurveyMode.IDENTIFIED) {
+    throw new HttpError(
+      403,
+      'ANONYMOUS_RAW_RESPONSES_DISABLED',
+      'Individual response browsing is disabled for anonymous surveys.'
+    );
+  }
+
+  const rows = await prisma.surveyResponse.findMany({
+    where: {
+      surveyId: survey.id,
+      ...(options.cursor
+        ? {
+            OR: [
+              { submittedAt: { gt: options.cursor.submittedAt } },
+              { submittedAt: options.cursor.submittedAt, id: { gt: options.cursor.responseId } },
+            ],
+          }
+        : {}),
+    },
+    orderBy: [{ submittedAt: 'asc' }, { id: 'asc' }],
+    take: options.limit + 1,
+    select: identifiedResponseSelect,
+  });
+
+  const hasMore = rows.length > options.limit;
+  const pageRows = hasMore ? rows.slice(0, options.limit) : rows;
+  const lastRow = pageRows[pageRows.length - 1];
+
+  return {
+    items: pageRows.map((row) => formatIdentifiedResponseItem(survey.questions, row)),
+    nextCursor: hasMore && lastRow ? encodeResponseCursor(lastRow.submittedAt, lastRow.id) : null,
   };
 }

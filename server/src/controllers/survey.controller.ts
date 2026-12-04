@@ -169,6 +169,39 @@ export async function exportSurvey(req: Request, res: Response, next: NextFuncti
   }
 }
 
+export async function listSurveyResponses(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    let limit = 25;
+    if (req.query.limit !== undefined) {
+      if (typeof req.query.limit !== 'string' || !/^\d+$/.test(req.query.limit)) {
+        throw new HttpError(400, 'VALIDATION_ERROR', 'Limit must be an integer between 1 and 100.');
+      }
+      limit = Number(req.query.limit);
+      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+        throw new HttpError(400, 'VALIDATION_ERROR', 'Limit must be an integer between 1 and 100.');
+      }
+    }
+
+    let cursor: surveyExportService.ResponseBrowserCursor | undefined;
+    if (req.query.cursor !== undefined) {
+      if (typeof req.query.cursor !== 'string') {
+        throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid pagination cursor.');
+      }
+      const parsed = surveyExportService.decodeResponseCursor(req.query.cursor);
+      if (!parsed) {
+        throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid pagination cursor.');
+      }
+      cursor = parsed;
+    }
+
+    const id = getValidUuid(req.params.id, 'Survey');
+    const data = await surveyExportService.listIdentifiedSurveyResponses(id, req.auth!.id, { limit, cursor });
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function getSurveyEligibility(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = getValidUuid(req.params.id, 'Survey');
