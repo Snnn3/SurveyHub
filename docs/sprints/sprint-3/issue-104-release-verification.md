@@ -33,7 +33,7 @@ All Sprint 3 dependencies were reviewed by teammates and merged into `sprint-3-s
 | `npm test` | **PASS** — 18 suites, 144 tests passed (0 failed, 0 skipped; includes 21-route Sprint 1–3 security matrix) | [`npm-test.txt`](../../evidence/issue-104/npm-test.txt) |
 | `npm run build` | **PASS** — client (Vite) and server (`prisma generate && tsc`) | [`build.txt`](../../evidence/issue-104/build.txt) |
 | `npm run test:e2e` | **PASS** — 10 passed, 4 opt-in D2 demo specs skipped by default (includes F-05, F-06, F-07, F-08 normal & rejection, Sprint 1, and Lab 7) | [`e2e.txt`](../../evidence/issue-104/e2e.txt) |
-| Offline deploy safety checks (Git Bash + Python) | **PASS** — bash syntax + `PASS deploy safety tests`; Python unittest 2/2 `OK` | [`deploy-safety.txt`](../../evidence/issue-104/deploy-safety.txt), [`python-unittest.txt`](../../evidence/issue-104/python-unittest.txt) |
+| `bash -n deploy/*.sh && bash deploy/tests/test_deploy_safety.sh`; `python -m unittest discover -s deploy/tests -v` | **PASS** — bash syntax + `PASS deploy safety tests`; Python unittest 2/2 `OK` | [`deploy-safety.txt`](../../evidence/issue-104/deploy-safety.txt), [`python-unittest.txt`](../../evidence/issue-104/python-unittest.txt) |
 | `docker compose build app` | **PASS** — image manifest list `sha256:a86136d4afc8e6823ba725ef26991cb0cf77dc4350e45b9c23af02175425c0ee` | [`docker-compose-build.txt`](../../evidence/issue-104/docker-compose-build.txt) |
 
 ### Disclosed Warnings & Limitations
@@ -47,7 +47,7 @@ All Sprint 3 dependencies were reviewed by teammates and merged into `sprint-3-s
 Per Issue #104's sequencing clarification for Issue #103:
 
 1. **Merge this verification PR** (`feature/104-sprint3-release-verification` → `sprint-3-staging`) after teammate review.
-2. **Pre-release candidate handoff for Issue #103:** Deploy the selected `sprint-3-staging` candidate to the designated pre-release environment (running `${TEAM_PREFIX}-migrate --wait` before updating the service image, `--update-env-vars` only, secrets in Secret Manager) and record its exact SHA, URL, and Cloud Run revision so an independent UAT tester/team can execute [`docs/evidence/issue-103-uat-and-register.md`](../../evidence/issue-103-uat-and-register.md).
+2. **Pre-release candidate handoff for Issue #103:** Deploy the selected `sprint-3-staging` candidate to the designated pre-release environment (running `${TEAM_PREFIX}-migrate --wait` before updating the service image, `--update-env-vars` only, secrets in Secret Manager) and record its exact SHA, URL, Cloud Run revision, and safe access details so an independent UAT tester/team can execute [`docs/evidence/issue-103-uat-and-register.md`](../../evidence/issue-103-uat-and-register.md).
 3. **Defect disposition (AC5):** Fix any accepted critical/major UAT findings through reviewed PRs into `sprint-3-staging` with independent retest (or explicitly record blockers).
 4. **Final release PR & tag (AC2):** Open and merge an approved release PR from `sprint-3-staging` → `main` and tag the merged commit `v1.0.0-final`.
 5. **Final deployment, smoke checks, and durable-data verification (AC3–AC4):** Deploy `v1.0.0-final` via `Deploy SurveyHub`, run post-deployment smoke checks, verify previously persisted data remains retrievable after redeploy/restart, and record full commit SHA, Artifact Registry image digest, Cloud Run revision, traffic, public URL, and Actions run.
