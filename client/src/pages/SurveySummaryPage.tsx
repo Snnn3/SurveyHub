@@ -260,6 +260,14 @@ export function SurveySummaryPage() {
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
+            {summary.mode === 'IDENTIFIED' && (
+              <Link
+                to={`/owner/surveys/${id}/responses`}
+                className="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100 transition"
+              >
+                Browse responses
+              </Link>
+            )}
             <button
               type="button"
               onClick={handleRefresh}

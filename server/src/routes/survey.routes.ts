@@ -18,6 +18,7 @@ import {
   closeSurvey,
   getSurveySummary,
   exportSurvey,
+  listSurveyResponses,
   getSurveyEligibility,
   replaceSurveyEligibility,
   getSurveySchedule,
@@ -44,6 +45,7 @@ router.patch('/:id/schedule', ...requireOwner, updateSurveySchedule);
 // Route registration order per SDS §4.4: F-03 GET /active must precede /:id so literal path is not captured as id
 router.get('/:id/summary', ...requireOwner, getSurveySummary);
 router.get('/:id/export', ...requireOwner, exportSurvey);
+router.get('/:id/responses', ...requireOwner, listSurveyResponses);
 router.get('/:id', ...requireOwner, getSurveyById);
 router.put('/:id', ...requireOwner, updateSurvey);
 router.patch('/:id/metadata', ...requireOwner, updateSurveyMetadata);

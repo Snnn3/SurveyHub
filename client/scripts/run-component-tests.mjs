@@ -7,23 +7,27 @@ import { build } from 'esbuild';
 const clientRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repositoryRoot = resolve(clientRoot, '..');
 const outputDirectory = resolve(repositoryRoot, 'tmp');
-const outputFile = resolve(outputDirectory, 'survey-question-input.test.mjs');
+const testFiles = [
+  'survey-question-input.test.tsx',
+  'survey-responses-page.test.tsx',
+];
+const outputFiles = testFiles.map((file) => resolve(outputDirectory, file.replace(/\.tsx$/, '.mjs')));
 
 await mkdir(outputDirectory, { recursive: true });
 
 try {
-  await build({
-    entryPoints: [resolve(clientRoot, 'tests/survey-question-input.test.tsx')],
-    outfile: outputFile,
+  await Promise.all(testFiles.map((file, index) => build({
+    entryPoints: [resolve(clientRoot, 'tests', file)],
+    outfile: outputFiles[index],
     bundle: true,
     platform: 'node',
     format: 'esm',
     target: 'node18',
     packages: 'external',
     jsx: 'automatic',
-  });
+  })));
 
-  const result = spawnSync(process.execPath, ['--test', outputFile], {
+  const result = spawnSync(process.execPath, ['--test', ...outputFiles], {
     cwd: repositoryRoot,
     stdio: 'inherit',
   });
@@ -31,5 +35,5 @@ try {
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
 } finally {
-  await rm(outputFile, { force: true });
+  await Promise.all(outputFiles.map((file) => rm(file, { force: true })));
 }
