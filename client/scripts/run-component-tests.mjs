@@ -10,6 +10,7 @@ const outputDirectory = resolve(repositoryRoot, 'tmp');
 const testFiles = [
   'survey-question-input.test.tsx',
   'survey-responses-page.test.tsx',
+  'survey-summary-page.test.tsx',
 ];
 const outputFiles = testFiles.map((file) => resolve(outputDirectory, file.replace(/\.tsx$/, '.mjs')));
 
@@ -25,6 +26,7 @@ try {
     target: 'node18',
     packages: 'external',
     jsx: 'automatic',
+    define: { 'import.meta.env': '{}' },
   })));
 
   const result = spawnSync(process.execPath, ['--test', ...outputFiles], {
