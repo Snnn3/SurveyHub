@@ -1,6 +1,6 @@
 # Final independent UAT plan and defect/debt register — Issue #103
 
-**Version:** 1.0
+**Version:** 1.1
 **Prepared:** 5 December 2026
 **Product:** SurveyHub (TH-019)
 **Status:** Plan and historical register prepared; final-candidate independent UAT is not run and no final acceptance is claimed.
@@ -10,13 +10,13 @@
 
 Final Delivery v1 §3.4 requires the final build and regression suite to run against the final commit, and says to reuse relevant independent Lab 6 UAT cases, retest affected journeys, and record tester, expected/actual result, and version. It explicitly says a developer self-check does not replace independent acceptance. Sections 4.1–4.2 also require the latest relevant independent UAT/re-test records with tester and release IDs, and actual NFR measurements/access checks against their targets.
 
-The PDF does not name a required partner team. “Independent” means the acceptance tester must be outside the SurveyHub product/developer team and must execute the agreed checks against the identified candidate. The Lab 6 SurveyHub handoff identifies TH-044 as the independent partner team, so TH-044 is proposed for this run, subject to its confirmation and availability. If TH-044 cannot participate, use a course-approved tester from another team who is not implementing or releasing SurveyHub. TH-019 may prepare the environment, provide private test-account access, triage findings, and run engineering checks; TH-019 cannot report its own checks as independent acceptance or decide the UAT acceptance outcome.
+The PDF does not name a required partner team. “Independent” means the acceptance tester must be outside the SurveyHub product/developer team and must execute the agreed checks against the identified candidate. No tester or team is assigned in this plan. When the #104 candidate is available, record the independent tester/team in the run log; that tester/team executes the agreed checks and records the acceptance decision. TH-019 may prepare the environment, provide private test-account access, triage findings, and run engineering checks; TH-019 cannot report its own checks as independent acceptance or decide the UAT acceptance outcome.
 
 Only the independent tester/team records the final UAT decision for the tested scope and exact release. A pass on an earlier candidate does not transfer to a later commit, deployment, Sprint 2/3 scope, or final release. If the candidate changes during a run, close the current run against its recorded version and begin a new run for the new candidate.
 
 ## 2. Reused plan, scope, and safe setup
 
-Reuse the executable cases and synthetic-account rules in [the SurveyHub Lab 6 UAT plan](../labs/lab-06/uat-plans/th-019/uat-plan.md) for UAT-01 through UAT-07. That file is the TH-019 handoff for TH-044 to test SurveyHub. Do not use [the TH-044 plan](../labs/lab-06/uat-plans/th-044/uat-plan.md), which is TH-019 testing TH-044's Approval Flow product.
+Reuse the executable cases and synthetic-account rules in [the SurveyHub Lab 6 UAT plan](../labs/lab-06/uat-plans/th-019/uat-plan.md) for UAT-01 through UAT-07. That file is the Sprint 1 SurveyHub handoff for independent partner testing. Use only the plan whose product under test is SurveyHub; the companion Approval Flow plan covers a different product.
 
 The Sprint 1 cases remain relevant regression journeys. Add the Sprint 2 and Sprint 3 cases below for behavior that the Lab 6 scope explicitly excluded. The feature contracts are the expected-result source: [F-05](../sprints/sprint-2/f-05.md), [F-06](../sprints/sprint-2/f-06.md), [F-07 eligibility](../sprints/sprint-2/f-07-eligibility.md), [F-07 scheduled close](../sprints/sprint-2/f-07-scheduled-close.md), and [F-08](../sprints/sprint-3/f-08.md).
 
@@ -131,13 +131,13 @@ The manual run can observe sequential duplicate rejection and response shapes. T
 
 ## 5. Candidate run log
 
-As of 5 December 2026, Issue #104 is open and has no verified pre-release SHA, serving revision, or candidate URL. TH-044 is proposed but has not confirmed this run. No candidate case below has been executed; do not convert planned expected results into actual results.
+As of 5 December 2026, Issue #104 is open and has no verified pre-release SHA, serving revision, or candidate URL. No tester/team is assigned, and no candidate case below has been executed; do not convert planned expected results into actual results.
 
 | Case set | Tester / team | Version / environment | Actual result | Status and blocker |
 |---|---|---|---|---|
-| UAT-01..07 | Pending confirmation; TH-044 proposed | Pending #104 candidate | Not run | BLOCKED — #104 candidate not deployed/verified; owner: TH-019 release coordinator; next: provide candidate handoff and confirm independent tester. |
-| UAT-S2-01..03 | Pending confirmation; TH-044 proposed | Pending #104 candidate | Not run | BLOCKED — same candidate/tester prerequisites; owner: TH-019 release coordinator; next: provide candidate handoff and confirm independent tester. |
-| UAT-S3-01..02 | Pending confirmation; TH-044 proposed | Pending #104 candidate | Not run | BLOCKED — same candidate/tester prerequisites; owner: TH-019 release coordinator; next: provide candidate handoff, safe test window, and confirm independent tester. |
+| UAT-01..07 | Independent tester/team not assigned | Pending #104 candidate | Not run | BLOCKED — #104 candidate not deployed/verified; owner: TH-019 release coordinator; next: provide candidate handoff and assign an independent tester/team. |
+| UAT-S2-01..03 | Independent tester/team not assigned | Pending #104 candidate | Not run | BLOCKED — same candidate/tester prerequisites; owner: TH-019 release coordinator; next: provide candidate handoff and assign an independent tester/team. |
+| UAT-S3-01..02 | Independent tester/team not assigned | Pending #104 candidate | Not run | BLOCKED — same candidate/tester prerequisites; owner: TH-019 release coordinator; next: provide candidate handoff, safe test window, and assign an independent tester/team. |
 
 On execution, add a row per case with tester/team, date/time, exact commit SHA, release/tag, serving revision, URL, browser/OS, expected result, actual result, PASS/FAIL/BLOCKED, evidence IDs, blocker owner, and next action. Record partial runs at case/step level; do not summarize unrun steps as passed.
 
@@ -172,7 +172,7 @@ These images are preserved solely as historical Sprint 1 evidence. They are not 
 | Explicitly excluded scope | Self-registration, email verification, and password reset are outside the course baseline. | Do not report these as defects or debt unless the approved requirements change. |
 | Defined design behavior | Scheduled close is evaluated lazily by server requests; no background scheduler is required. | Test read/submit behavior at and after the deadline; do not classify the lack of a background worker as a defect. |
 | Performance verification pending | Final Delivery requires actual NFR measurements against targets. The existing local NFR-PERF-01 record is not automatically proof for the final candidate or F-06 seven-type workload. | Release owner must run the current contract's benchmark against the assessed source, record actual environment/versions/workload and p50/p95/p99, and compare p95 with the <300 ms target. This is a separate engineering check, not a UAT pass. |
-| Final candidate and independent decision pending | #104 has not supplied a verified candidate, and TH-044 has not confirmed participation. | Keep #103 open and the Kanban card In progress until the independent run and decision are recorded; mark blocked cases with owner/next action. |
+| Final candidate and independent decision pending | #104 has not supplied a verified candidate, and no independent tester/team is assigned. | Keep #103 open until the independent run and decision are recorded; mark blocked cases with owner/next action. |
 
 ## 8. Final UAT record template
 
@@ -206,3 +206,4 @@ Copy one block per case and fill it only from observations during the run.
 | Version | Date | Change | Status |
 |---|---|---|---|
 | 1.0 | 5 Dec 2026 | Re-read Final Delivery requirements; reused Lab 6 SurveyHub cases; added S2/S3 independent UAT cases, candidate run form, historical finding register, provenance caveat, and debt/exclusion list. | Plan prepared; final-candidate run and independent acceptance pending. |
+| 1.1 | 5 Dec 2026 | Removed the proposed tester/team for the next UAT run; left the assignment open until the #104 candidate is ready. | Independent UAT still pending. |
