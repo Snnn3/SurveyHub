@@ -65,19 +65,19 @@ function getBucketPercentage(count: number, answeredCount: number): number {
 
 export function SummaryQuestionChart({ question, totalResponses, index }: SummaryQuestionChartProps) {
   const isText = question.questionType === 'SHORT_TEXT' || question.questionType === 'LONG_TEXT';
-  const buckets = question.options?.map(({ label, count }) => ({ label, count }))
+  const buckets = question.options?.map(({ optionId, label, count }) => ({ key: optionId, label, count }))
     ?? (question.questionType === 'RATING'
       ? [...(question.ratingDistribution ?? [])]
         .sort((left, right) => left.rating - right.rating)
-        .map(({ rating, count }) => ({ label: String(rating), count }))
+        .map(({ rating, count }) => ({ key: String(rating), label: String(rating), count }))
       : question.questionType === 'INTEGER'
         ? [...(question.integerCounts ?? [])]
           .sort((left, right) => left.value - right.value)
-          .map(({ value, count }) => ({ label: String(value), count }))
+          .map(({ value, count }) => ({ key: String(value), label: String(value), count }))
         : question.questionType === 'DATE'
           ? [...(question.dateCounts ?? [])]
             .sort((left, right) => left.date.localeCompare(right.date))
-            .map(({ date, count }) => ({ label: date, count }))
+            .map(({ date, count }) => ({ key: date, label: date, count }))
           : []);
 
   return (
@@ -93,7 +93,9 @@ export function SummaryQuestionChart({ question, totalResponses, index }: Summar
       </div>
 
       {question.answeredCount === 0 && (
-        <p role="status" className="text-sm italic text-slate-500">No answers yet.</p>
+        <p role="status" className="text-sm italic text-slate-500">
+          {question.questionType === 'DATE' ? 'No date answers yet.' : 'No answers yet.'}
+        </p>
       )}
 
       {isText ? (
@@ -115,11 +117,11 @@ export function SummaryQuestionChart({ question, totalResponses, index }: Summar
         </div>
       ) : (
         <ul className="space-y-3 pt-2" aria-label={`${question.prompt} distribution`}>
-          {buckets.map(({ label, count }) => {
+          {buckets.map(({ key, label, count }) => {
             const percentage = getBucketPercentage(count, question.answeredCount);
             const barWidth = Math.max(0, Math.min(percentage, 100));
             return (
-              <li key={label} className="space-y-1">
+              <li key={key} className="space-y-1">
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="text-slate-700">{label}</span>
                   <span className="font-medium text-slate-900">
@@ -170,7 +172,7 @@ interface SummaryExportControlsProps {
 export function SummaryExportControls({ surveyId, mode, exportingFormat, onDownload }: SummaryExportControlsProps) {
   const isAnonymous = mode === 'ANONYMOUS';
   const label = (format: ExportFormat) => isAnonymous
-    ? `aggregate ${format.toUpperCase()} (no raw text)`
+    ? `aggregate only ${format.toUpperCase()} (no raw text)`
     : `identified ${format.toUpperCase()}`;
 
   return (
@@ -190,7 +192,7 @@ export function SummaryExportControls({ surveyId, mode, exportingFormat, onDownl
           onClick={() => onDownload(format)}
           disabled={exportingFormat !== null}
           aria-label={isAnonymous
-            ? `Download aggregate ${format.toUpperCase()}; raw text answers are omitted`
+            ? `Download aggregate only ${format.toUpperCase()}; raw text answers are omitted`
             : `Download identified ${format.toUpperCase()} with raw answers`}
           className="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50 transition"
         >

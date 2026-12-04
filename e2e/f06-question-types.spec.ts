@@ -182,7 +182,7 @@ test('STS-F06-17/18: all question types round-trip and respondent input survives
     }),
   }));
   await page.reload();
-  await expect(page.getByText('Total responses').locator('..')).toContainText('1');
+  await expect(page.getByText('Total responses', { exact: true }).locator('..')).toContainText('1');
   await expect(page.locator('[aria-label="Question 7 numeric summary"]')).toContainText('Average');
   await expect(page.locator('[aria-label="Question 8 numeric summary"]')).toContainText('No numeric answers yet.');
   await expect(page.getByText('No date answers yet.')).toBeVisible();

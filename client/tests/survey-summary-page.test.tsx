@@ -60,7 +60,7 @@ test('renders each question type with deterministic buckets and no text chart', 
       { optionId: '4', label: 'Agree', count: 0, percentage: 0 },
       { optionId: '5', label: 'Strongly agree', count: 0, percentage: 0 },
     ] })),
-    renderChart(question('RATING', { numberStats: { count: 2, average: 3, min: 1, max: 5 }, ratingDistribution: [
+    renderChart(question('RATING', { answeredCount: 2, numberStats: { count: 2, average: 3, min: 1, max: 5 }, ratingDistribution: [
       { rating: 1, count: 1 }, { rating: 2, count: 0 }, { rating: 3, count: 0 },
       { rating: 4, count: 0 }, { rating: 5, count: 1 },
     ] })),
@@ -79,6 +79,8 @@ test('renders each question type with deterministic buckets and no text chart', 
   assert.match(charts[2], /Yes[\s\S]*No/);
   assert.match(charts[3], /Strongly disagree[\s\S]*Disagree[\s\S]*Neither agree[\s\S]*Agree[\s\S]*Strongly agree/);
   assert.match(charts[4], /aria-label="1 percentage"[\s\S]*aria-label="5 percentage"/);
+  assert.ok(charts[4].includes('1 (50.00%)'));
+  assert.equal(charts[4].match(/50\.00%/g)?.length, 2);
   assert.match(charts[5], /2[\s\S]*12/);
   assert.ok(charts[5].indexOf('>2<') < charts[5].indexOf('>12<'));
   assert.match(charts[6], /2030-01-01[\s\S]*2030-02-01/);
@@ -103,7 +105,7 @@ test('shows zero-answer state, keeps configured buckets, and avoids invalid perc
   ];
   const charts = emptyQuestions.map((emptyQuestion) => renderChart(emptyQuestion, 0));
 
-  assert.ok(charts.every((html) => html.includes('No answers yet.')));
+  assert.ok(charts.every((html, index) => html.includes(index === 6 ? 'No date answers yet.' : 'No answers yet.')));
   assert.match(charts[0], /No selections/);
   assert.match(charts[0], /0\.00%/);
   assert.match(charts[4], /aria-label="5 percentage"/);
@@ -117,8 +119,8 @@ test('shows export controls for both formats with anonymous privacy labels and i
   assert.match(identified, /Download identified CSV/);
   assert.match(identified, /Download identified JSON/);
   assert.match(identified, /Browse responses/);
-  assert.match(anonymous, /Download aggregate CSV \(no raw text\)/);
-  assert.match(anonymous, /Download aggregate JSON \(no raw text\)/);
+  assert.match(anonymous, /Download aggregate only CSV \(no raw text\)/);
+  assert.match(anonymous, /Download aggregate only JSON \(no raw text\)/);
   assert.doesNotMatch(anonymous, /Browse responses/);
 });
 
@@ -126,7 +128,7 @@ test('reports download-in-progress and safe export errors', () => {
   const busy = renderControls({ mode: 'ANONYMOUS', exportingFormat: 'json' });
   const failed = renderToStaticMarkup(<SummaryErrorMessage message="Failed to download survey JSON." />);
 
-  assert.match(busy, /Preparing aggregate JSON/);
+  assert.match(busy, /Preparing aggregate only JSON/);
   assert.match(busy, /disabled/);
   assert.match(failed, /role="alert"/);
   assert.match(failed, /Failed to download survey JSON\./);
