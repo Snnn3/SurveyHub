@@ -1,0 +1,14 @@
+Candidate: 6fe1bbd094cc78a74252260d9980d07737350266
+Command: bash -n deploy/*.sh && bash deploy/tests/test_deploy_safety.sh
+
+bash.exe : warning: in the working copy of 'deploy/deploy.sh', LF will be replaced by CRLF the next time Git touches it
+At line:76 char:11
++   $out = (& 'C:\Program Files\Git\bin\bash.exe' -c 'bash -n deploy/de ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'deploy/release.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deploy/validate-resources.sh', LF will be replaced by CRLF the next time Git touches 
+it
+PASS deploy safety tests

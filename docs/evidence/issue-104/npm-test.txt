@@ -1,0 +1,343 @@
+Candidate: 6fe1bbd094cc78a74252260d9980d07737350266
+Command: npm test
+
+
+> surveyhub@0.1.0 test
+> npm run test --prefix server
+
+
+> surveyhub-server@0.1.0 test
+> jest --runInBand --detectOpenHandles --forceExit
+
+node.exe : PASS tests/survey-lifecycle.test.ts (37.382 s)
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\lchan\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/surv...t.ts (37.382 s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  F-02 Survey Lifecycle and Authoring (STS-F02-01 to STS-F02-11)
+    √ STS-F02-01: AC-F02-01 GET /api/surveys returns only the authenticated owner surveys with counts (1223 ms)
+    √ STS-F02-02: AC-F02-02 POST /api/surveys creates a DRAFT with ordered questions and options (1070 ms)
+    √ STS-F02-03: AC-F02-03 GET /api/surveys/:id returns the owner full survey detail with ordered items (922 ms)
+    √ STS-F02-04: AC-F02-04 PUT /api/surveys/:id updates a draft title, description, and replaces questions atomically 
+(973 ms)
+    √ STS-F02-05: AC-F02-05 DELETE /api/surveys/:id deletes draft and cascades questions and options (980 ms)
+    √ STS-F02-06: AC-F02-06 PATCH /api/surveys/:id/publish publishes a valid draft and sets publishedAt (1012 ms)
+    √ STS-F02-07: AC-F02-07 PATCH /api/surveys/:id/publish rejects invalid structure and leaves status DRAFT (1181 ms)
+    √ STS-F02-08: AC-F02-08 PATCH /api/surveys/:id/close closes a published survey and sets closedAt (978 ms)
+    √ STS-F02-09: AC-F02-09 Non-owner gets 403 FORBIDDEN_OWNERSHIP for GET, PUT, DELETE, publish, close (1042 ms)
+    √ STS-F02-10: AC-F02-10 Updating or deleting a published or closed survey returns 400 SURVEY_NOT_EDITABLE (955 ms)
+    √ STS-F02-11: AC-F02-11 Invalid state transitions return 400 INVALID_STATE_TRANSITION (975 ms)
+    √ rejects access from respondents with 403 FORBIDDEN_ROLE (895 ms)
+    √ returns 404 NOT_FOUND for non-existent survey ID or malformed UUID (1024 ms)
+    √ rejects duplicate option labels with 400 VALIDATION_ERROR (1401 ms)
+    √ creates, persists, orders, and publishes all F-06 question configurations (1143 ms)
+    √ rejects invalid F-06 bounds as VALIDATION_ERROR without saving a draft (1205 ms)
+    √ includes F-06 bounds in the respondent form DTO (1209 ms)
+    √ rejects SHORT_TEXT questions with options with 400 VALIDATION_ERROR (1008 ms)
+    √ rejects SINGLE_CHOICE questions with more than 20 options with 400 VALIDATION_ERROR (866 ms)
+    √ handles concurrent PUT and PATCH publish requests atomically (1044 ms)
+    √ STS-LAB7-01: owner edits PUBLISHED metadata at the title limit without changing saved responses (1226 ms)
+    √ STS-LAB7-02: validates metadata boundaries, preserves padded descriptions, and supports partial updates (1416 ms)
+    √ STS-LAB7-03: rejects structural and lifecycle fields atomically (1182 ms)
+    √ STS-LAB7-04: enforces owner role and PUBLISHED state for metadata edits (1042 ms)
+    √ STS-LAB7-05a: a close that acquires the row lock first prevents metadata changes (1344 ms)
+    √ STS-LAB7-05b: a metadata update that acquires the row lock first completes before close (1006 ms)
+
+  console.log
+    prisma:error 
+    Invalid `tx.responseClaim.create()` invocation in
+    C:\KMUTT\Y3T1\CPE334\SEProject\server\src\services\response.service.ts:147:30
+    
+      144 const identity = getSubmissionIdentity(survey.mode, userId);
+      145 
+      146 try {
+    → 147   await tx.responseClaim.create(
+    Unique constraint failed on the fields: (`survey_id`,`user_id`)
+
+      at Object.zc (../node_modules/@prisma/internals/src/logger.ts:13:11)
+
+  console.log
+    prisma:error 
+    Invalid `tx.responseClaim.create()` invocation in
+    C:\KMUTT\Y3T1\CPE334\SEProject\server\src\services\response.service.ts:147:30
+    
+      144 const identity = getSubmissionIdentity(survey.mode, userId);
+      145 
+      146 try {
+    → 147   await tx.responseClaim.create(
+    Unique constraint failed on the fields: (`survey_id`,`user_id`)
+
+      at Object.zc (../node_modules/@prisma/internals/src/logger.ts:13:11)
+
+PASS tests/response-submission.test.ts (19.739 s)
+  F-03 survey submission and receipts (STS-F03-01 to STS-F03-10)
+    √ STS-F03-01: lists published surveys and only the caller’s submission state and receipt id (1223 ms)
+    √ STS-F03-02: returns ordered questions and options for a published survey (1036 ms)
+    √ STS-F03-03: persists a response, answers, selected option, and claim atomically (1231 ms)
+    √ STS-F03-04: returns one duplicate conflict sequentially and under concurrent submissions (1082 ms)
+    √ STS-F03-05: rejects submissions to draft and closed surveys (1039 ms)
+    √ STS-F03-06: reports missing required questions and accepts omitted optional questions (1141 ms)
+    √ accepts a valid non-empty answer to a required short-text question (1137 ms)
+    √ rejects malformed response bodies before entering the submission service (1433 ms)
+    √ STS-F03-07: rejects wrong types, foreign options, duplicate questions, mixed values, and long text (1257 ms)
+    √ STS-F03-08: denies a different respondent access to a receipt without returning answers (1047 ms)
+    √ STS-F03-09: rejects owner access to respondent submission endpoints (1379 ms)
+    √ STS-F03-10: retrieves the same persisted receipt and timestamp after another request (1143 ms)
+
+  console.log
+    prisma:error 
+    Invalid `tx.surveyResponse.create()` invocation in
+    C:\KMUTT\Y3T1\CPE334\SEProject\server\src\services\response.service.ts:148:38
+    
+      145 
+      146 try {
+      147   await tx.responseClaim.create({ data: { surveyId, userId: identity.claimUserId } });
+    → 148   return await tx.surveyResponse.create(
+    Error occurred during query execution:
+    ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "issue72 forced answer insert failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+
+      at Object.zc (../node_modules/@prisma/internals/src/logger.ts:13:11)
+
+  console.error
+    [Unhandled Server Error]: PrismaClientUnknownRequestError: 
+    Invalid `tx.surveyResponse.create()` invocation in
+    C:\KMUTT\Y3T1\CPE334\SEProject\server\src\services\response.service.ts:148:38
+    
+      145 
+      146 try {
+      147   await tx.responseClaim.create({ data: { surveyId, userId: identity.claimUserId } });
+    → 148   return await tx.surveyResponse.create(
+    Error occurred during query execution:
+    ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(PostgresError { code: "P0001", message: "issue72 forced answer insert failure", severity: "ERROR", detail: None, column: None, hint: None }), transient: false })
+        at ei.handleRequestError (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\@prisma\client\src\runtime\RequestHandler.ts:237:13)
+        at ei.handleAndLogRequestError (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\@prisma\client\src\runtime\RequestHandler.ts:174:12)
+        at ei.request (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\@prisma\client\src\runtime\RequestHandler.ts:143:12)
+        at async a (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:833:24)
+        at async C:\KMUTT\Y3T1\CPE334\SEProject\server\src\services\response.service.ts:148:14
+        at async Proxy._transactionWithCallback (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:722:18)
+        at async submitSurveyResponse (C:\KMUTT\Y3T1\CPE334\SEProject\server\src\controllers\response.controller.ts:64:22) {
+      clientVersion: '6.19.3'
+    }
+
+    [0m [90m 55 |[39m   [90m// Handle Unexpected Server Errors[39m
+     [90m 56 |[39m   [36mif[39m (env[33m.[39m[33mNODE_ENV[39m [33m!==[39m [32m'production'[39m) {
+    [31m[1m>[22m[39m[90m 57 |[39m     console[33m.[39merror([32m'[Unhandled Server Error]:'[39m[33m,[39m err)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 58 |[39m   }
+     [90m 59 |[39m
+     [90m 60 |[39m   res[33m.[39mstatus([35m500[39m)[33m.[39mjson({[0m
+
+      at errorHandler (src/middleware/error.middleware.ts:57:13)
+      at Layer.handle_error (../node_modules/express/lib/router/layer.js:71:5)
+      at trim_prefix (../node_modules/express/lib/router/index.js:326:13)
+      at ../node_modules/express/lib/router/index.js:286:9
+      at router.process_params (../node_modules/express/lib/router/index.js:346:12)
+      at next (../node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (../node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (../node_modules/express/lib/router/index.js:326:13)
+      at ../node_modules/express/lib/router/index.js:286:9
+      at param (../node_modules/express/lib/router/index.js:365:14)
+      at param (../node_modules/express/lib/router/index.js:376:14)
+      at router.process_params (../node_modules/express/lib/router/index.js:421:3)
+      at next (../node_modules/express/lib/router/index.js:280:10)
+      at Layer.handle_error (../node_modules/express/lib/router/layer.js:67:12)
+      at trim_prefix (../node_modules/express/lib/router/index.js:326:13)
+      at ../node_modules/express/lib/router/index.js:286:9
+      at router.process_params (../node_modules/express/lib/router/index.js:346:12)
+      at Immediate.next (../node_modules/express/lib/router/index.js:280:10)
+      at Immediate._onImmediate (../node_modules/express/lib/router/index.js:646:15)
+
+  console.log
+    prisma:error 
+    Invalid `tx.responseClaim.create()` invocation in
+    C:\KMUTT\Y3T1\CPE334\SEProject\server\src\services\response.service.ts:147:30
+    
+      144 const identity = getSubmissionIdentity(survey.mode, userId);
+      145 
+      146 try {
+    → 147   await tx.responseClaim.create(
+    Unique constraint failed on the fields: (`survey_id`,`user_id`)
+
+      at Object.zc (../node_modules/@prisma/internals/src/logger.ts:13:11)
+
+  console.log
+    prisma:error 
+    Invalid `tx.responseClaim.create()` invocation in
+    C:\KMUTT\Y3T1\CPE334\SEProject\server\src\services\response.service.ts:147:30
+    
+      144 const identity = getSubmissionIdentity(survey.mode, userId);
+      145 
+      146 try {
+    → 147   await tx.responseClaim.create(
+    Unique constraint failed on the fields: (`survey_id`,`user_id`)
+
+      at Object.zc (../node_modules/@prisma/internals/src/logger.ts:13:11)
+
+PASS tests/response-submission-sprint2.integration.test.ts (16.861 s)
+  Issue #72 atomic response submission integration
+    √ persists all seven F-06 types and returns typed values in the identified receipt (912 ms)
+    √ rolls back the claim and response if answer persistence fails (1253 ms)
+    √ accepts one anonymous concurrent submission, stores no respondent link, and returns metadata only (868 ms)
+    √ rejects an identified duplicate without adding response, claim, or answer rows (973 ms)
+    √ rejects a closed survey without adding response, claim, or answer rows (954 ms)
+    √ rejects an ineligible respondent without adding response, claim, or answer rows (1028 ms)
+    √ rejects malformed answers without adding response, claim, or answer rows (844 ms)
+    √ denies survey owners without writing response, claim, or answer rows (858 ms)
+    √ uses the exact server-time deadline boundary (before) (809 ms)
+    √ uses the exact server-time deadline boundary (at) (868 ms)
+    √ uses the exact server-time deadline boundary (after) (838 ms)
+
+PASS tests/survey-export.test.ts (16.237 s)
+  F-08 owner export (Issues #63 and #99)
+    √ exports identified typed response/question rows in stable order without changing persisted data (1370 ms)
+    √ exports identified JSON with all typed values, null unanswered values, and stable order (1097 ms)
+    √ exports anonymous aggregates only, including configured buckets and statistics (1135 ms)
+    √ exports anonymous JSON aggregates without raw text or identifiers (1357 ms)
+    √ returns empty JSON for empty and response-free surveys, and zero buckets for unanswered responses (1466 ms)
+    √ returns empty rows for zero-answer questions and header-only output for a response-free identified survey (1205 
+ms)
+    √ rejects invalid formats and forbidden callers without disclosing data or mutating the database (1414 ms)
+    √ returns 404 for an unknown survey and 403 when a non-owner requests an anonymous survey (1100 ms)
+
+PASS tests/security-matrix.test.ts (16.279 s)
+  Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #102)
+    √ keeps only login and health public and enumerates every protected Sprint 1-3 endpoint (1206 ms)
+    √ rejects missing, malformed, expired, and revoked tokens on every protected route without returning data (3093 ms)
+    √ rejects each wrong role on every survey route without changing the database (1899 ms)
+    √ denies non-owner survey operations and cross-respondent receipts without data or database changes (1996 ms)
+
+PASS tests/survey-summary.test.ts (14.452 s)
+  F-04 Aggregate Summary (STS-F04-01 to STS-F04-04)
+    √ STS-F04-01: returns counts, percentages, text answers, and no identity keys (1219 ms)
+    √ STS-F04-02: respondent receives 403 FORBIDDEN_ROLE and no summary data (992 ms)
+    √ STS-F04-03: non-owner owner receives 403 FORBIDDEN_OWNERSHIP and no statistics (1438 ms)
+    √ STS-F04-04: survey with zero responses returns zero counts, empty lists and 200 (1069 ms)
+    √ returns 404 NOT_FOUND for unknown survey UUID or malformed UUID (1072 ms)
+    √ uses answeredCount rather than totalResponses as percentage denominator when questions are skipped (1052 ms)
+    √ aggregates rating, integer, and calendar-date answers with safe empty states (942 ms)
+    √ summarizes partial F-06 multi-choice and long-text answers without respondent links (940 ms)
+
+PASS tests/auth.test.ts (12.65 s)
+  F-01 authentication and roles
+    √ logs in with a normalized email and returns a signed token without the password hash (823 ms)
+    √ returns the same credentials error for an unknown email and a wrong password (1053 ms)
+    √ rejects malformed login input (663 ms)
+    √ requires a token for current-user and logout requests (741 ms)
+    √ returns the current database user and role for a valid token (727 ms)
+    √ rejects malformed tokens (669 ms)
+    √ revokes an existing token on logout (749 ms)
+    √ enforces roles on server-protected routes (865 ms)
+    √ seeds every account with bcrypt cost 10 and the required 2b prefix (647 ms)
+
+PASS tests/f05-anonymous-mode.test.ts (11.971 s)
+  F-05 anonymous mode foundations (STS-F05-01 to STS-F05-08)
+    √ defaults new drafts to identified and persists anonymous mode through owner reads and updates (1419 ms)
+    √ rejects invalid, wrong-role, non-owner, and non-draft mode changes without changing stored mode (1034 ms)
+    √ publishes an anonymous draft and accepts submissions through #72 (1133 ms)
+    √ returns anonymous receipts with metadata only and keeps owner summary unlinked (1200 ms)
+    √ scrubs claim timestamps to constant epoch while preserving claims, constraints, and main rollback compatibility 
+(1410 ms)
+
+PASS tests/f07-eligibility.test.ts (10.582 s)
+  F-07 respondent eligibility API (STS-S2-03-01 to STS-S2-03-06)
+    √ returns only selected respondent accounts and enforces role, ownership, and not-found checks (1109 ms)
+    √ replaces allowlists atomically and validates normalized addresses before resolving accounts (1265 ms)
+    √ filters the active list by allowlist and returns non-acceptance without hiding expired published surveys (1017 
+ms)
+    √ checks availability before eligibility and never returns form data on denial (1434 ms)
+
+PASS tests/f07-scheduled-close.test.ts (10.464 s)
+  F-07 scheduled-close API (STS-S2-04-01 to STS-S2-04-05)
+    √ gets, sets, changes, and clears UTC deadlines while preserving survey lifecycle fields (1374 ms)
+    √ rejects invalid, timezone-free, and past deadlines without changing the saved instant (901 ms)
+    √ enforces role, ownership, not-found, and manual-close terminal state (968 ms)
+    √ exposes acceptance in owner list and detail responses (1457 ms)
+
+PASS tests/survey-responses-browser.test.ts (10.138 s)
+  F-08 Identified response browser (STS-S3-06, STS-S3-07, STS-S3-08, STS-S3-11)
+    √ STS-S3-07 & STS-S3-11: paginates across a timestamp tie with exact typed answers, null unanswered values, and 
+zero DB mutations (1506 ms)
+    √ returns empty items and null nextCursor for an identified survey with no responses (1181 ms)
+    √ STS-S3-06 & STS-S3-08: enforces auth, role, ownership, anonymous block, 404, and 400 validation without private 
+data or DB changes (1752 ms)
+
+PASS tests/health.test.ts (5.644 s)
+  GET /api/health (Scaffold Health & Database Connectivity)
+    √ should return 200 and report status ok with database up (22 ms)
+    √ should return 404 with standard error envelope for undefined API routes (both /api and /api/*) (40 ms)
+    √ should return 400 VALIDATION_ERROR when request contains malformed JSON (42 ms)
+    √ should return 503 SERVICE_UNAVAILABLE when database connectivity check fails (16 ms)
+
+PASS tests/configuration.test.ts (5.88 s)
+  production configuration
+    √ rejects missing or default JWT secrets (33 ms)
+    √ rejects missing and default database URLs without exposing credentials (30 ms)
+    √ uses the configured Cloud Run port and accepts non-default production settings (2 ms)
+    √ accepts and trims a Cloud SQL Unix socket URL (2 ms)
+    √ rejects hostless Cloud SQL socket URLs (4 ms)
+  seed password configuration
+    √ requires an operator supplied password and rejects the example placeholder (7 ms)
+    √ rejects the fixed test password and weak values for production seeds (3 ms)
+    √ accepts explicit synthetic test credentials outside production (3 ms)
+
+PASS tests/unit/csv-export.test.ts (6.725 s)
+  serializeCsv
+    √ escapes RFC 4180 delimiters and preserves Unicode and empty cells (3 ms)
+    √ neutralizes formula-leading text but leaves numeric and date cells unchanged (2 ms)
+    √ neutralizes all spreadsheet formula prefixes after optional spaces and tabs (3 ms)
+    √ does not truncate long text fields (1 ms)
+    √ emits a header-only CSV as a CRLF terminated record (1 ms)
+
+PASS tests/unit/anonymous-response.policy.test.ts (5.978 s)
+  F-05 anonymous response policy
+    √ keeps the response identity separate from the duplicate claim in anonymous mode (3 ms)
+
+PASS tests/unit/rules.test.ts (5.734 s)
+  Sprint 1 Supporting Unit Tests - Rules (STS-U-01, STS-U-02)
+    √ STS-U-01: rejects a draft with zero questions with code NO_QUESTIONS (2 ms)
+    √ STS-U-02: rejects a single-choice question with fewer than two options with code TOO_FEW_OPTIONS (2 ms)
+    √ rejects single-choice options with empty or over 200 character labels with code INVALID_OPTION_LABEL (1 ms)
+    √ rejects an empty question prompt with code EMPTY_PROMPT (1 ms)
+    √ rejects a question prompt exceeding 500 characters with code PROMPT_TOO_LONG (1 ms)
+    √ rejects a single-choice question with more than 20 options with code TOO_MANY_OPTIONS (1 ms)
+    √ rejects single-choice duplicate option labels with code DUPLICATE_OPTIONS (2 ms)
+    √ accepts a valid draft structure with single-choice and short-text questions (1 ms)
+
+PASS tests/unit/f06-validators.test.ts (5.466 s)
+  F-06 validators
+    √ accepts and normalizes valid answers for every question type (4 ms)
+    √ accepts the exact Sprint 1 and F-06 text length limits (3 ms)
+    √ rejects too many multi selections (3 ms)
+    √ rejects duplicate selections (2 ms)
+    √ rejects foreign option (2 ms)
+    √ rejects short text overflow (2 ms)
+    √ rejects long text overflow (1 ms)
+    √ rejects rating below range (1 ms)
+    √ rejects fractional integer (1 ms)
+    √ rejects integer out of range (1 ms)
+    √ rejects integer above PostgreSQL Int range (2 ms)
+    √ rejects integer below PostgreSQL Int range (2 ms)
+    √ rejects invalid leap date (2 ms)
+    √ rejects timestamp date (2 ms)
+    √ returns missing required questions and treats optional blank text as unanswered (1 ms)
+    √ supports unbounded, min-only, max-only, and inclusive integer bounds (2 ms)
+    √ accepts valid F-06 configuration and rejects invalid selection/numeric bounds (2 ms)
+    √ requires canonical ordered fixed options at publish time (1 ms)
+
+PASS tests/f07-policy.test.ts (5.922 s)
+  F-07 respondent eligibility policy
+    √ allows any respondent for an empty allowlist (3 ms)
+    √ allows a listed respondent and denies an unlisted respondent (1 ms)
+    √ denies an owner and a non-respondent role (1 ms)
+  F-07 scheduled-close policy
+    √ accepts a published survey with no deadline or before a future deadline (3 ms)
+    √ stops exactly at the deadline and after it (2 ms)
+    √ does not accept draft or manually closed surveys (1 ms)
+
+Test Suites: 18 passed, 18 total
+Tests:       144 passed, 144 total
+Snapshots:   0 total
+Time:        218.57 s
+Ran all test suites.
