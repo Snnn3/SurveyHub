@@ -222,7 +222,7 @@ describe('Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #1
     });
     const published = await prisma.survey.create({
       data: {
-        title: 'Published ownership fixture',
+        title: 'PRIVATE-ANSWER-SENTINEL published',
         ownerId,
         status: SurveyStatus.PUBLISHED,
         publishedAt: new Date(),
@@ -270,7 +270,7 @@ describe('Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #1
       request(app).patch(`/api/surveys/${published.id}/close`).send({}),
       request(app).get(`/api/surveys/${draft.id}/summary`),
       request(app).get(`/api/surveys/${published.id}/eligibility`),
-      request(app).put(`/api/surveys/${published.id}/eligibility`).send({ respondentIds: [] }),
+      request(app).put(`/api/surveys/${published.id}/eligibility`).send({ respondentEmails: [] }),
       request(app).get(`/api/surveys/${published.id}/schedule`),
       request(app).patch(`/api/surveys/${published.id}/schedule`).send({ closesAt: null }),
       request(app).patch(`/api/surveys/${published.id}/metadata`).send({ title: 'Unauthorized title' }),
@@ -297,7 +297,7 @@ describe('Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #1
     // Unknown survey ID returns 404 NOT_FOUND across all post-Sprint-1 resource endpoints
     const unknownOwnerOps = [
       request(app).get(`/api/surveys/${missingSurveyId}/eligibility`),
-      request(app).put(`/api/surveys/${missingSurveyId}/eligibility`).send({ respondentIds: [] }),
+      request(app).put(`/api/surveys/${missingSurveyId}/eligibility`).send({ respondentEmails: [] }),
       request(app).get(`/api/surveys/${missingSurveyId}/schedule`),
       request(app).patch(`/api/surveys/${missingSurveyId}/schedule`).send({ closesAt: null }),
       request(app).patch(`/api/surveys/${missingSurveyId}/metadata`).send({ title: 'Missing survey' }),

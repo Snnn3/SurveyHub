@@ -1,15 +1,29 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { signIn, signOut } from './auth';
+
+async function downloadExport(page: Page, buttonName: string, expectedFilename: string): Promise<string> {
+  const downloadWait = page.waitForEvent('download');
+  await page.getByRole('button', { name: buttonName }).click();
+  const download = await downloadWait;
+  expect(download.suggestedFilename()).toBe(expectedFilename);
+  return readFile((await download.path())!, 'utf8');
+}
+
+async function publishAndGetSurveyId(page: Page): Promise<string> {
+  const createResponse = page.waitForResponse((response) =>
+    response.url().endsWith('/api/surveys') && response.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Publish Survey' }).click();
+  const created = await createResponse;
+  expect(created.status()).toBe(201);
+  const surveyId = (await created.json()).data.id as string;
+  expect(surveyId).toMatch(/^[0-9a-f-]{36}$/i);
+  return surveyId;
+}
 
 test('F-08 E2E normal: owner views charts, downloads CSV/JSON exports, and browses identified responses', async ({ page }) => {
   const title = `F-08 Identified E2E ${Date.now()}`;
-  let surveyId = '';
-  page.on('response', async (response) => {
-    if (response.url().endsWith('/api/surveys') && response.request().method() === 'POST' && response.status() === 201) {
-      surveyId = (await response.json()).data.id;
-    }
-  });
 
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
   await page.getByRole('link', { name: /New Survey/ }).click();
@@ -23,9 +37,8 @@ test('F-08 E2E normal: owner views charts, downloads CSV/JSON exports, and brows
   await page.getByPlaceholder('e.g. How satisfied are you with the course?').nth(1).fill('Optional comment');
   await page.getByLabel('Required').nth(1).uncheck();
 
-  await page.getByRole('button', { name: 'Publish Survey' }).click();
+  const surveyId = await publishAndGetSurveyId(page);
   await expect(page.getByText(title)).toBeVisible();
-  expect(surveyId).toMatch(/^[0-9a-f-]{36}$/i);
 
   // Respondent 1 submits both questions
   await signOut(page);
@@ -55,21 +68,14 @@ test('F-08 E2E normal: owner views charts, downloads CSV/JSON exports, and brows
   await expect(page.getByText('Great sprint 3 analytics')).toBeVisible();
 
   // Identified CSV download
-  const csvWait = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download identified CSV with raw answers' }).click();
-  const csvDownload = await csvWait;
-  expect(csvDownload.suggestedFilename()).toBe(`survey-${surveyId}-identified.csv`);
-  const csv = await readFile((await csvDownload.path())!, 'utf8');
+  const csv = await downloadExport(page, 'Download identified CSV with raw answers', `survey-${surveyId}-identified.csv`);
   expect(csv).toContain('resp1@survey.local');
   expect(csv).toContain('resp2@survey.local');
   expect(csv).toContain('Great sprint 3 analytics');
 
   // Identified JSON download
-  const jsonWait = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download identified JSON with raw answers' }).click();
-  const jsonDownload = await jsonWait;
-  expect(jsonDownload.suggestedFilename()).toBe(`survey-${surveyId}-identified.json`);
-  const exported = JSON.parse(await readFile((await jsonDownload.path())!, 'utf8')) as {
+  const jsonRaw = await downloadExport(page, 'Download identified JSON with raw answers', `survey-${surveyId}-identified.json`);
+  const exported = JSON.parse(jsonRaw) as {
     schemaVersion: number;
     survey: { id: string; mode: string };
     responses: Array<{ respondent: { email: string }; answers: Array<{ value: unknown }> }>;
@@ -96,12 +102,6 @@ test('F-08 E2E normal: owner views charts, downloads CSV/JSON exports, and brows
 test('F-08 E2E rejection: anonymous raw browse and non-owner export/browse are denied without private data', async ({ page }) => {
   const title = `F-08 Anonymous E2E ${Date.now()}`;
   const secretText = 'ANON-SECRET-TEXT-102';
-  let surveyId = '';
-  page.on('response', async (response) => {
-    if (response.url().endsWith('/api/surveys') && response.request().method() === 'POST' && response.status() === 201) {
-      surveyId = (await response.json()).data.id;
-    }
-  });
 
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
   await page.getByRole('link', { name: /New Survey/ }).click();
@@ -109,9 +109,9 @@ test('F-08 E2E rejection: anonymous raw browse and non-owner export/browse are d
   await page.getByLabel('Response privacy').selectOption('ANONYMOUS');
   await page.getByRole('button', { name: '+ Short Text' }).click();
   await page.locator('#prompt-0').fill('Private anonymous feedback');
-  await page.getByRole('button', { name: 'Publish Survey' }).click();
+
+  const surveyId = await publishAndGetSurveyId(page);
   await expect(page.getByText(title)).toBeVisible();
-  expect(surveyId).toMatch(/^[0-9a-f-]{36}$/i);
 
   // Respondent submits anonymous answer
   await signOut(page);
@@ -121,17 +121,18 @@ test('F-08 E2E rejection: anonymous raw browse and non-owner export/browse are d
   await page.getByRole('button', { name: 'Submit response' }).click();
   await expect(page.getByRole('heading', { name: 'Your response is recorded' })).toBeVisible();
 
-  // Owner1 summary hides Browse responses and labels exports aggregate-only
+  // Owner1 summary loads, hides Browse responses, and labels exports aggregate-only
   await signOut(page);
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
   await page.goto(`/owner/surveys/${surveyId}/summary`);
+  await expect(page.getByRole('button', { name: 'Download aggregate only JSON; raw text answers are omitted' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Browse responses' })).toHaveCount(0);
 
-  const anonJsonWait = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download aggregate only JSON; raw text answers are omitted' }).click();
-  const anonJsonDownload = await anonJsonWait;
-  expect(anonJsonDownload.suggestedFilename()).toBe(`survey-${surveyId}-aggregate.json`);
-  const anonJsonRaw = await readFile((await anonJsonDownload.path())!, 'utf8');
+  const anonJsonRaw = await downloadExport(
+    page,
+    'Download aggregate only JSON; raw text answers are omitted',
+    `survey-${surveyId}-aggregate.json`
+  );
   expect(anonJsonRaw).not.toContain(secretText);
   expect(anonJsonRaw).not.toContain('resp1@survey.local');
 
