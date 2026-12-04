@@ -74,7 +74,7 @@ The manual run can observe sequential duplicate rejection and response shapes. T
 
 ### UAT-S2-02 — all expanded question types and value boundaries
 
-- **Requirements / AC:** F-06 AC-F06-01..10 and AC-F06-12; the user-visible validation, duplicate, closed-survey, and retained-answer portions of AC-F06-11 are steps 2, 6, and 7. Its controlled pending/server/network-failure states remain component/engineering checks. Also verify the relevant F-05 privacy rule.
+- **Requirements / AC:** F-06 AC-F06-01..09, the save/reload and invalid-save portions of AC-F06-10, and AC-F06-12; the user-visible validation, duplicate, closed-survey, and retained-answer portions of AC-F06-11 are steps 2, 6, and 7. AC-F06-10's server/network-failure and confirm-before-reload states, AC-F06-11's controlled pending/server/network-failure states, and exact no-write assertions remain component/integration/DB evidence. Also verify the relevant F-05 privacy rule.
 - **Roles:** Owner-1 and Resp-1.
 - **Preconditions:** Fresh accounts and a fresh survey; use only the candidate's approved test environment.
 - **Synthetic inputs:** One draft with MULTI_CHOICE (3 options, min 1/max 2), LONG_TEXT, YES_NO, LIKERT, RATING, INTEGER (bounds 2..8), and DATE questions. Use a valid 10,000-character long-text answer and a valid leap date `2024-02-29` in the successful submission.
