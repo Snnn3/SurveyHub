@@ -140,6 +140,7 @@ test('F-08 E2E rejection: anonymous raw browse and non-owner export/browse are d
   await page.goto(`/owner/surveys/${surveyId}/responses`);
   await expect(page.getByRole('heading', { name: 'Individual responses disabled' })).toBeVisible();
   await expect(page.getByText(secretText)).toHaveCount(0);
+  await expect(page.getByText('resp1@survey.local')).toHaveCount(0);
 
   // Non-owner (owner2) is denied on response browser UI and export API
   await signOut(page);
@@ -147,6 +148,8 @@ test('F-08 E2E rejection: anonymous raw browse and non-owner export/browse are d
   await page.goto(`/owner/surveys/${surveyId}/responses`);
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
   await expect(page.getByText(secretText)).toHaveCount(0);
+  await expect(page.getByText(title)).toHaveCount(0);
+  await expect(page.getByText('resp1@survey.local')).toHaveCount(0);
 
   const owner2Token = await page.evaluate(() => localStorage.getItem('token'));
   for (const format of ['csv', 'json'] as const) {
@@ -158,5 +161,6 @@ test('F-08 E2E rejection: anonymous raw browse and non-owner export/browse are d
     expect(body).toContain('FORBIDDEN_OWNERSHIP');
     expect(body).not.toContain(secretText);
     expect(body).not.toContain(title);
+    expect(body).not.toContain('resp1@survey.local');
   }
 });

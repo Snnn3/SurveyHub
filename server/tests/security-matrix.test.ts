@@ -11,6 +11,21 @@ import { TABLES_IN_DEPENDENCY_ORDER, truncateTestDatabase } from './setup';
 
 const missingSurveyId = '00000000-0000-4000-a000-000000000099';
 const password = 'Password123!';
+const respondentOnlyRoutes = new Set([
+  'get /api/surveys/active',
+  `get /api/surveys/${missingSurveyId}/form`,
+  `post /api/surveys/${missingSurveyId}/responses`,
+  `get /api/surveys/${missingSurveyId}/responses/${missingSurveyId}`,
+]);
+const privateDataSamples = [
+  'PRIVATE-ANSWER-SENTINEL',
+  'Private answer fixture',
+  'Private anonymous prompt',
+  'Private option',
+  'owner1@survey.local',
+  'resp1@survey.local',
+  'resp2@survey.local',
+];
 
 interface ApiRoute {
   method: string;
@@ -112,15 +127,25 @@ async function snapshotDatabase(): Promise<string> {
   return JSON.stringify(tables);
 }
 
-function expectPrivateDataAbsent(response: { body: Record<string, unknown> }): void {
+function expectPrivateDataAbsent(
+  response: { body: Record<string, unknown> },
+  additionalPrivateValues: string[] = [],
+): void {
   expect(response.body).not.toHaveProperty('data');
-  expect(JSON.stringify(response.body)).not.toContain('PRIVATE-ANSWER-SENTINEL');
+  const serialized = JSON.stringify(response.body);
+  for (const value of [...privateDataSamples, ...additionalPrivateValues]) {
+    expect(serialized).not.toContain(value);
+  }
 }
 
-function expectForbidden(response: { status: number; body: Record<string, any> }, code: string): void {
+function expectForbidden(
+  response: { status: number; body: Record<string, any> },
+  code: string,
+  additionalPrivateValues: string[] = [],
+): void {
   expect(response.status).toBe(403);
   expect(response.body.error.code).toBe(code);
-  expectPrivateDataAbsent(response);
+  expectPrivateDataAbsent(response, additionalPrivateValues);
 }
 
 describe('Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #102)', () => {
@@ -208,9 +233,13 @@ describe('Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #1
         callRoute(route, ownerToken),
         callRoute(route, respondentToken),
       ]);
-      const forbidden = [ownerResponse, respondentResponse].filter((response) => response.status === 403);
-      expect(forbidden).toHaveLength(1);
-      expectForbidden(forbidden[0], 'FORBIDDEN_ROLE');
+      const isRespondentRoute = respondentOnlyRoutes.has(`${route.method} ${route.path}`);
+      const allowedRoleResponse = isRespondentRoute ? respondentResponse : ownerResponse;
+      const wrongRoleResponse = isRespondentRoute ? ownerResponse : respondentResponse;
+
+      expect(allowedRoleResponse.status).not.toBe(401);
+      expect(allowedRoleResponse.status).not.toBe(403);
+      expectForbidden(wrongRoleResponse, 'FORBIDDEN_ROLE');
     }
 
     expect(await snapshotDatabase()).toBe(before);
@@ -292,7 +321,7 @@ describe('Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #1
     const crossReceipt = await request(app)
       .get(`/api/surveys/${published.id}/responses/${receipt.body.data.responseId}`)
       .set('Authorization', `Bearer ${otherRespondentToken}`);
-    expectForbidden(crossReceipt, 'FORBIDDEN_CROSS_RESPONSE_ACCESS');
+    expectForbidden(crossReceipt, 'FORBIDDEN_CROSS_RESPONSE_ACCESS', [receipt.body.data.responseId]);
 
     // Unknown survey ID returns 404 NOT_FOUND across all post-Sprint-1 resource endpoints
     const unknownOwnerOps = [
