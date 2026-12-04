@@ -1,6 +1,6 @@
 # Final independent UAT plan and defect/debt register — Issue #103
 
-**Version:** 1.1
+**Version:** 1.2
 **Prepared:** 5 December 2026
 **Product:** SurveyHub (TH-019)
 **Status:** Plan and historical register prepared; final-candidate independent UAT is not run and no final acceptance is claimed.
@@ -38,6 +38,37 @@ Use only seeded or course-approved synthetic accounts and synthetic survey title
 
 Freeze deployments during the run. If release engineering deploys another build, record the new SHA/revision and restart affected cases. Record expected and actual outcomes, PASS/FAIL/BLOCKED, and evidence IDs for every case. A blocked case also records its reason, owner, and next action. Keep developer CI, automated regression, database inspection, deployment, and benchmark results in their engineering evidence; they do not substitute for this independent run.
 
+### Same-origin API helper for API-only checks
+
+The Lab 6 handoff refers to a separate API reference that is not checked into this repository. Use this helper from the candidate app's same-origin DevTools console for the API-only checks below and any optional API supplement in the linked Lab 6 plan. Sign in with a synthetic test account first. It reads the current token into a local variable only for the request and never returns or prints it. Returned `data` contains only the synthetic test response; sanitize it before saving evidence.
+
+```js
+async function uatRequest(path, method = 'GET', body, tokenOverride) {
+  const token = tokenOverride ?? localStorage.getItem('token');
+  if (!token) throw new Error('Sign in with a synthetic test account first.');
+
+  const apiPath = path.startsWith('/api/')
+    ? path
+    : `/api${path.startsWith('/') ? path : `/${path}`}`;
+  const headers = { Authorization: `Bearer ${token}` };
+  const options = { method, headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(apiPath, options);
+  const result = await response.json().catch(() => null);
+  return {
+    status: response.status,
+    code: result?.error?.code ?? null,
+    data: result?.data ?? null,
+  };
+}
+```
+
+For UAT-05's logout-revocation check, replace the linked plan's missing companion-reference snippet with `const replay = await uatRequest('/api/auth/me', 'GET', undefined, window.__uatOldToken); ({ status: replay.status, code: replay.code }); delete window.__uatOldToken;`. This prints only the status/code, not the stored token or response identity.
+
 ## 3. Reused Sprint 1 cases
 
 Run UAT-01 through UAT-07 from the linked Lab 6 plan on the #104 candidate. Preserve that plan's numbered steps and expected outcomes; use the following mapping and evidence IDs in this run log. These mappings are taken from the plan itself.
@@ -58,17 +89,18 @@ Use a unique `<RUN>` suffix per execution. All listed evidence IDs are reserved;
 
 ### UAT-S2-01 — anonymous mode and identified compatibility
 
-- **Requirements / AC:** FR-09, FR-11, BR-05, BR-10, NFR-PRIV-01; F-05 AC-F05-01/02/03/06/07/10.
+- **Requirements / AC:** FR-09, FR-11, BR-05, BR-10, NFR-PRIV-01; F-05 AC-F05-01/02/03/06/07 and the sequential duplicate-prevention portion of AC-F05-10.
 - **Roles:** Owner-1, Owner-2, Resp-1, Resp-2.
 - **Preconditions:** Candidate is live; synthetic accounts work; no test account has submitted to the new surveys.
 - **Synthetic inputs:** Two new surveys named `UAT-<RUN>-identified` and `UAT-<RUN>-anonymous`, each with one required single-choice and one short-text question; use synthetic answer `Synthetic answer <RUN>`.
 - **Steps and expected results:**
-  1. As Owner-1, create an identified draft without selecting a mode and save/reopen it. It remains identified by default.
-  2. Set the second draft to anonymous, save, reload, and verify the mode and privacy notice. Publish both surveys.
-  3. As Resp-1, submit one synthetic response to each and reload each receipt. The identified receipt retains its answers. The anonymous receipt shows only the contracted confirmation metadata with `answers: []`, and gives no respondent/answer link.
-  4. Retry the anonymous survey as Resp-1. It is rejected as a duplicate and the owner count remains one. As Owner-1, compare the identified and anonymous summaries; neither summary exposes respondent identity or response-to-person linkage.
-  5. As Resp-2 and Owner-2, attempt only the contract-defined restricted reads against Owner-1's test data. Denials contain no protected survey/answer data. Do not copy the anonymous receipt reference into a public artifact.
-- **Evidence:** `EVID-UAT-S2-01-01` mode default/save/reload; `-02` privacy notice and identified receipt; `-03` anonymous metadata-only receipt after reload; `-04` duplicate and count unchanged; `-05` owner summary and denial checks.
+  1. As Owner-1, create an identified draft without selecting a mode. Use `uatRequest` to GET its detail and the owner survey list; both show `IDENTIFIED`. Replay a valid synthetic `PUT /api/surveys/${identifiedSurveyId}` update with `mode` omitted; detail and list still show `IDENTIFIED`. Reopen the draft; it remains identified by default.
+  2. Set the second draft to anonymous, save, reload, and verify the mode and privacy notice. Its owner detail/list responses show `ANONYMOUS`.
+  3. Use the §2 `uatRequest` helper for the F-05 mode-permission cases. Reuse a valid synthetic update payload captured from the normal owner UI request and change only its `mode`: as Resp-1, try `PUT /api/surveys/${identifiedSurveyId}` with `mode: ANONYMOUS` (403 `FORBIDDEN_ROLE`); as Owner-2, try the same update (403 `FORBIDDEN_OWNERSHIP`); as Owner-1, try `PUT` on that draft with an unsupported mode (400 `VALIDATION_ERROR`) and read it back unchanged. Publish the identified survey, then as Owner-1 try changing its mode with `PUT` (400 `SURVEY_NOT_EDITABLE`); read it back and confirm it remains IDENTIFIED. Publish the anonymous survey. Every rejected request leaves the survey/mode unchanged.
+  4. As Resp-1, submit one synthetic response to each and reload each receipt. The identified receipt retains its answers. The anonymous receipt shows only the contracted confirmation metadata with `answers: []`, and gives no respondent/answer link.
+  5. Retry the anonymous survey as Resp-1. It is rejected as a duplicate and the owner count remains one. As Owner-1, compare the identified and anonymous summaries in the UI and via `GET /api/surveys/${surveyId}/summary`; the anonymous output has no respondent identity, response ID, claim ID, or response-to-person linkage. Aggregates and unlinked text answers may be present. The anonymous receipt still has `answers: []` and only the contracted metadata.
+  6. With `uatRequest`, as Resp-2 try `GET /api/surveys/${identifiedSurveyId}/responses/${resp1ResponseId}`; it returns 403 `FORBIDDEN_CROSS_RESPONSE_ACCESS` without answers. As Owner-2, call `GET /api/surveys/${identifiedSurveyId}/summary`; it returns 403 `FORBIDDEN_OWNERSHIP` without summary data. As Resp-2, call `GET /api/surveys/${anonymousSurveyId}/responses/${anonymousResponseId}` using the synthetic opaque receipt reference; it returns 200 with only responseId, surveyId, submittedAt, mode, and `answers: []`, as specified. Do not copy the anonymous receipt reference into a public artifact.
+- **Evidence:** `EVID-UAT-S2-01-01` identified default, detail/list, and update-omission preservation; `-02` anonymous mode and privacy notice after reload; `EVID-UAT-S2-01-03` role/ownership/invalid-mode/published-mode denials and unchanged mode; `-04` identified receipt; `-05` anonymous metadata-only receipt after reload; `-06` duplicate and count unchanged; `-07` summary privacy, identified cross-access denials, and allowed anonymous receipt read.
 
 The manual run can observe sequential duplicate rejection and response shapes. The claim/response database separation, null anonymous respondent link, and concurrent duplicate transaction assertions in AC-F05-04/08/10 remain engineering checks under the F-05/#72 evidence; do not mark those internal checks as independently verified by screenshots or this UI/API run.
 
@@ -80,28 +112,30 @@ The manual run can observe sequential duplicate rejection and response shapes. T
 - **Synthetic inputs:** One draft with each of the seven expanded types plus a second optional MULTI_CHOICE question (3 options, min 1/max 2) to provide an option ID owned by a different question. Use a valid 10,000-character long-text answer and a valid leap date `2024-02-29` in the successful submission.
 - **Steps and expected results:**
   1. As Owner-1 author the seven types and the second multi-choice fixture, save and reload the draft, and record its survey ID. Question order, type configuration, option order, and numeric bounds remain unchanged. Try a contradictory multi-choice bound; the UI/server rejects it with safe feedback, retains the editor values, and leaves the last saved draft unchanged. If the UI prevents the invalid state before save, record that client validation and leave the server rejection to engineering checks.
-  2. Check UI-reachable validation: leave required multi-choice empty, select three options when the maximum is two, submit whitespace-only required long text, and paste 10,001 characters into LONG_TEXT. The UI blocks invalid inputs and retains answers; the LONG_TEXT control caps input at 10,000 characters. Then use the Lab 6 `uatRequest` helper for API-only boundary attempts, one invalid payload per request: duplicate/foreign multi-choice IDs, 10,001-character text, non-canonical Yes/No or Likert option IDs, rating 0/6/fraction/string, integer 1/9/fraction outside the 2..8 bounds, invalid calendar date `2025-02-29`, and timestamp `2026-11-20T00:00:00Z` in place of a date. Each API attempt returns `400 INVALID_ANSWER`; owner response count remains zero. Do not capture tokens, request headers, or payloads containing credentials.
+  2. Check UI-reachable validation: leave required multi-choice empty, select three options when the maximum is two, submit whitespace-only required long text, and paste 10,001 characters into LONG_TEXT. The UI blocks invalid inputs and retains answers; the LONG_TEXT control caps input at 10,000 characters. Then use the §2 `uatRequest` helper for API-only boundary attempts, one invalid payload per request: duplicate/foreign multi-choice IDs, 10,001-character text, non-canonical Yes/No or Likert option IDs, rating 0/6/fraction/string, integer 1/9/fraction outside the 2..8 bounds, invalid calendar date `2025-02-29`, and timestamp `2026-11-20T00:00:00Z` in place of a date. Each API attempt returns `400 INVALID_ANSWER`; owner response count remains zero. Do not capture tokens, request headers, or payloads containing credentials.
   3. Publish and submit valid boundary values: two distinct allowed options for the required multi-choice question, 10,000 characters, one canonical Yes/No option, one canonical Likert label, rating 1 or 5, integer 2 or 8, and `2024-02-29`. Leave the optional foreign-option fixture unanswered.
   4. Reload the own receipt and the owner summary. Typed values and the calendar date remain unchanged; counts/percentages and numeric/date summaries match the one submitted response; text is unlinked and no respondent identity appears in the summary.
-  5. As Resp-1, navigate to the owner summary route. The protected route redirects to `/surveys`. Then use `uatRequest` to call `GET /api/surveys/${surveyId}/summary`; it returns `403 FORBIDDEN_ROLE` with no summary data. Network/server failures that require controlled fault injection, and exact no-write checks, remain component/integration/DB evidence rather than claims from manual UAT.
+  5. As Resp-1, navigate to `/owner/surveys/${surveyId}/summary`. The protected route redirects to `/surveys`. Then use the §2 `uatRequest` helper to call `GET /api/surveys/${surveyId}/summary`; it returns `403 FORBIDDEN_ROLE` with no summary data. Network/server failures that require controlled fault injection, and exact no-write checks, remain component/integration/DB evidence rather than claims from manual UAT.
   6. As Resp-1, reopen the completed survey and attempt a different answer set. The UI displays the duplicate-submission message, retains the attempted values, does not replace the receipt, and leaves the count at one.
   7. As Owner-1, create and publish a second synthetic survey with the same seven types. As Resp-1, open its accepting form, enter valid answers, and leave the form open. Owner-1 closes the survey in a separate session; Resp-1 then submits the already-open form. The UI shows the closed-survey message, retains entered answers, and does not transition to a receipt or change the count.
 - **Evidence:** `EVID-UAT-S2-02-01` saved configuration, invalid-bound feedback, and reload; `-02` UI/API boundary rejections with no response; `-03` successful typed receipt after reload; `-04` summary matches answers without identity; `-05` duplicate denial with retained values/count; `-06` closed-survey denial with retained values/count; `EVID-UAT-S2-02-07` wrong-role route redirect and API denial without summary data.
 
 ### UAT-S2-03 — eligibility allowlist and scheduled close
 
-- **Requirements / AC:** F-07 eligibility STS-S2-03-01..07 / AC-S2-03-01..06; scheduled close AC-S2-04-01..06. Submit-time exact-boundary/no-write assertions remain an engineering check under #72 and are not claimed by this manual case.
+- **Requirements / AC:** Manual coverage: F-07 eligibility AC-S2-03-01/02/03/05 and the accessible loading/success/validation/access-denied states in AC-S2-03-06; scheduled close AC-S2-04-01/02/03/05 and the accessible loading/success/validation/denial/respondent-disabled states in AC-S2-04-06. Also cover the user-observable API/UI portions of STS-S2-03-01/02/04/05/06 and STS-S2-04-01/02/04/05. Pure-helper checks (AC-S2-03-04, STS-S2-03-03, AC-S2-04-04), database-only assertions, server-error fault injection, and submission-transaction/no-write checks (AC-S2-03-07, STS-S2-03-07, AC-S2-04-07, STS-S2-04-06) remain engineering checks and are not claimed by this UAT.
 - **Roles:** Owner-1, Owner-2, Resp-1, Resp-2.
-- **Preconditions:** A new published survey, two synthetic respondent accounts, sufficient time to observe the scheduled deadline, and a candidate environment safe for test data.
-- **Synthetic inputs:** Allowlist containing only Resp-1; a scheduled closing time at least several minutes in the future; one synthetic survey question.
+- **Preconditions:** A fresh draft survey with one synthetic question; two synthetic respondent accounts; enough time to wait for a future deadline; a candidate environment safe for test data.
+- **Synthetic inputs:** Resp-1's email as the selected respondent; a malformed email, a duplicate normalized email, a unique unknown email, and Owner-2's owner-role email for rejected-list checks; future, past, and timezone-free schedule values.
 - **Steps and expected results:**
-  1. Owner-1 sets the allowlist to Resp-1 and a future close time. Save/reload both settings and record the exact timestamp and displayed timezone.
-  2. Resp-1 sees and opens the survey. Resp-2 does not see it in the active list; direct form access returns the contract's `NOT_ELIGIBLE` response without question data. Record the owner count before/after the denied attempt; it is unchanged.
-  3. Owner-1 replaces the allowlist with an empty list. Resp-2 can now see/open the still-accepting survey. Re-populating the allowlist excludes Resp-2 again.
-  4. As Owner-2 try to read/change Owner-1's allowlist. The view/API denies access without exposing the survey or account list. Observe the accessible loading, success, validation, and access-denied states while saving and reloading settings; server-error fault injection remains an engineering/component check.
-  5. Try to save a past deadline. The server rejects it with the contract validation error and preserves the last valid setting.
-  6. At/after the saved deadline, reload the respondent list and form. The survey remains visible if specified by the contract, but is not accepting responses; the form is rejected with `SURVEY_NOT_ACCEPTING_RESPONSES` before eligibility and returns no question data. The response count is unchanged. A still-published survey may be rescheduled/cleared by its owner; manual `CLOSED` remains terminal.
-- **Evidence:** `EVID-UAT-S2-03-01` saved schedule/timezone; `-02` allowlisted access; `-03` unlisted denial and unchanged count; `-04` empty-list behavior; `-05` other-owner settings denial and accessible UI states; `-06` past-date rejection with unchanged setting; `-07` expired form denial/no new response.
+  1. As Owner-1, open the draft's eligibility settings in the UI. Add Resp-1, save, reload, remove the final entry and save, then add Resp-1 again. The UI shows accessible loading and success feedback, reloads the selected account, and an empty list can be saved. Use only synthetic account data.
+  2. While the survey is a draft, set a future close time in the schedule UI. Observe accessible pending/loading and success feedback while saving, reloading, and clearing. Record the entered local date/time and displayed IANA timezone, then compare the UI value with `GET /api/surveys/${surveyId}/schedule` through the §2 `uatRequest` helper; the returned `closesAt` represents the same instant. Clear the schedule, reload, and verify `closesAt: null`. While still a draft, as Resp-2 use the helper to GET `/api/surveys/${surveyId}/form`; it returns `400 SURVEY_NOT_ACCEPTING_RESPONSES` without question data, before eligibility is checked. Publish the survey.
+  3. While published, use the UI and helper to set a future schedule, change it to a later future time, and verify accessible pending/success feedback, the saved value, reload, and timezone. In the eligibility UI, try a malformed address and observe accessible validation feedback with the saved list unchanged. Through `uatRequest`, save the prior `GET /api/surveys/${surveyId}/eligibility` result, then separately try `PUT /api/surveys/${surveyId}/eligibility` with a malformed address, duplicate normalized addresses (for example `resp1@survey.local` and ` RESP1@SURVEY.LOCAL `), a unique unknown address, Owner-2's address, and a mixed malformed plus unknown address. Malformed/duplicate inputs return `400 VALIDATION_ERROR`; unknown/owner-role accounts return generic `400 INVALID_ELIGIBILITY`; the mixed request returns `400 VALIDATION_ERROR` because syntax validation precedes account lookup. A final GET returns the same selected list as before the rejected updates.
+  4. With `uatRequest`, as Resp-1 try GET/PUT on the eligibility route and GET/PATCH on the schedule route (403 `FORBIDDEN_ROLE`); as Owner-2 try the same routes for Owner-1's survey (403 `FORBIDDEN_OWNERSHIP`); and as Owner-1 try those routes on an unused UUID-shaped survey ID (404 `NOT_FOUND`). Each denial returns no survey, account, or schedule data. In the UI, Owner-2 opening Owner-1's eligibility and schedule settings sees an accessible generic denial without private details. Do not capture tokens or authorization headers.
+  5. As Resp-1, confirm the published survey appears in the active list and its form opens. As Resp-2, confirm it is absent; use the helper to GET `/api/surveys/${surveyId}/form`, which returns `403 NOT_ELIGIBLE` with no question data. Owner-1 clears the allowlist; Resp-2 can now see/open the survey. Restore the Resp-1-only list; Resp-2 is excluded again, and the management GET returns only Resp-1.
+  6. As Owner-1, submit a past deadline and a timezone-free future timestamp through the schedule API. Each returns `400 VALIDATION_ERROR`; a subsequent GET retains the last valid deadline. The UI also gives accessible validation feedback for an invalid date. Keep exact-boundary comparisons to the engineering checks listed above.
+  7. Wait until after the saved deadline. As eligible Resp-1, verify the survey remains visible with `acceptingResponses: false` and the Start action disabled; use the helper to GET the form and verify `400 SURVEY_NOT_ACCEPTING_RESPONSES` without questions. As ineligible Resp-2, the same API request returns the availability error before eligibility, also without questions. The owner response count is unchanged. While it is still `PUBLISHED`, Owner-1 clears the deadline; verify `closesAt: null` and that the eligible survey can be opened again.
+  8. Owner-1 manually closes the survey, then tries to change its allowlist and set a future schedule. Both changes return `400 SURVEY_NOT_EDITABLE`; GETs confirm the saved eligibility list and null schedule are unchanged. A scheduled deadline alone does not manually close the survey.
+- **Evidence:** `EVID-UAT-S2-03-01` draft allowlist UI, add/remove/clear and accessible loading/success states; `-02` draft schedule timezone, instant round-trip, and clear; `-03` published schedule change and rejected dates; `-04` malformed/duplicate/unknown/wrong-role account validation and unchanged list; `-05` wrong-role/non-owner/unknown-survey denials without data; `-06` listed/unlisted and empty-list behavior; `-07` expired deadline availability precedence and unchanged count; `-08` manual-close rejection and unchanged settings.
 
 ### UAT-S3-01 — charts, response browser, and CSV/JSON exports
 
@@ -111,7 +145,7 @@ The manual run can observe sequential duplicate rejection and response shapes. T
 - **Synthetic values:** Include Unicode, commas, quotes, and line breaks in safe synthetic labels/text. For CSV formula escaping, use one synthetic text beginning `=1+1`; inspect the downloaded bytes as plain text and do not open that file in a spreadsheet program.
 - **Steps and expected results:**
   1. As Owner-1 open the identified summary. Charts show the correct type, deterministic bucket order, answered count, total responses, and two-decimal percentages; zero-count buckets remain visible; text is not charted; empty states have no NaN/infinite values.
-  2. In the UI, verify response rows and Next/Previous when the survey has more than 25 synthetic responses (the UI page size is fixed at 25). To make cursor traversal reproducible with the two-or-more responses in this case, as Owner-1 use the Lab 6 `uatRequest` helper for `GET /api/surveys/${surveyId}/responses?limit=1`, pass the returned `nextCursor` unchanged on the next request, and compare page order and typed answers. The owner sees respondent details only for their identified survey. The equal-timestamp tie-break boundary remains the contract's `STS-S3-07` engineering/API check.
+  2. In the UI, verify response rows and Next/Previous when the survey has more than 25 synthetic responses (the UI page size is fixed at 25). To make cursor traversal reproducible with the two-or-more responses in this case, as Owner-1 use the §2 `uatRequest` helper for `GET /api/surveys/${surveyId}/responses?limit=1`, pass the returned `nextCursor` unchanged on the next request, and compare page order and typed answers. The owner sees respondent details only for their identified survey. The equal-timestamp tie-break boundary remains the contract's `STS-S3-07` engineering/API check.
   3. As Owner-2 and Resp-1, try the identified browser/export routes. They are denied without private data. As Owner-1, try the raw browser for the anonymous survey; it is denied with the contract error and no row/identity/answer details.
   4. Download identified CSV and JSON and compare response/question ordering, typed values, Unicode and escaping with the synthetic inputs. CSV text is safely escaped/formula-neutralized without changing saved survey data.
   5. Download anonymous CSV and JSON. They are aggregate-only: no respondent identity, response/user/claim IDs, raw text, or answer-to-person linkage. For the anonymous summary, follow its contract separately; F-05 permits unlinked text in the owner summary, whereas F-08 anonymous exports omit raw text.
@@ -207,3 +241,4 @@ Copy one block per case and fill it only from observations during the run.
 |---|---|---|---|
 | 1.0 | 5 Dec 2026 | Re-read Final Delivery requirements; reused Lab 6 SurveyHub cases; added S2/S3 independent UAT cases, candidate run form, historical finding register, provenance caveat, and debt/exclusion list. | Plan prepared; final-candidate run and independent acceptance pending. |
 | 1.1 | 5 Dec 2026 | Removed the proposed tester/team for the next UAT run; left the assignment open until the #104 candidate is ready. | Independent UAT still pending. |
+| 1.2 | 5 Dec 2026 | Addressed PR review feedback: added the same-origin API helper, clarified UI/API-only checks and evidence IDs, aligned F-05/F-07 coverage mappings and executable cases, and clarified F-05's anonymous summary criterion to match its documented behavior. | Review fixes prepared; independent UAT remains pending. |
