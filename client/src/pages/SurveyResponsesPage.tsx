@@ -4,10 +4,11 @@ import api, { getApiErrorStatus, parseApiError } from '../api';
 import {
   SurveyResponsesView,
   advancePagination,
+  createEmptyPageData,
   createPaginationState,
+  getActivePageData,
   getActivePagination,
   rewindPagination,
-  type IdentifiedResponseItem,
   type IdentifiedResponsePage,
   type ResponseBrowserError,
 } from '../components/SurveyResponsesView';
@@ -15,26 +16,26 @@ import {
 export function SurveyResponsesPage() {
   const { id = '' } = useParams<{ id: string }>();
   const [pagination, setPagination] = useState(() => createPaginationState(id));
-  const [items, setItems] = useState<IdentifiedResponseItem[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [pageData, setPageData] = useState(() => createEmptyPageData(id));
   const [loading, setLoading] = useState(true);
-  const [errorState, setErrorState] = useState<ResponseBrowserError | null>(null);
   const activeIdRef = useRef(id);
 
   const activePagination = getActivePagination(pagination, id);
+  const activePageData = getActivePageData(pageData, id);
+  const isRoutePending = pageData.surveyId !== id;
+  const activeLoading = loading || isRoutePending;
   const currentCursor = activePagination.cursorHistory[activePagination.pageIndex] ?? null;
 
   useEffect(() => {
     activeIdRef.current = id;
     setPagination((prev) => (prev.surveyId === id ? prev : createPaginationState(id)));
-    setItems([]);
-    setNextCursor(null);
+    setPageData((prev) => (prev.surveyId === id ? prev : createEmptyPageData(id)));
   }, [id]);
 
   useEffect(() => {
     let isCurrent = true;
     setLoading(true);
-    setErrorState(null);
+    setPageData((prev) => (prev.surveyId === id ? { ...prev, errorState: null } : createEmptyPageData(id)));
 
     const params: Record<string, string | number> = { limit: 25 };
     if (currentCursor) params.cursor = currentCursor;
@@ -42,25 +43,29 @@ export function SurveyResponsesPage() {
     api.get<{ success: boolean; data: IdentifiedResponsePage }>(`/surveys/${id}/responses`, { params })
       .then((res) => {
         if (!isCurrent || activeIdRef.current !== id) return;
-        setItems(res.data.data.items);
-        setNextCursor(res.data.data.nextCursor);
+        setPageData({
+          surveyId: id,
+          items: res.data.data.items,
+          nextCursor: res.data.data.nextCursor,
+          errorState: null,
+        });
       })
       .catch((err: unknown) => {
         if (!isCurrent || activeIdRef.current !== id) return;
-        // Clear protected content on any denial or failure (F-08 §6)
-        setItems([]);
-        setNextCursor(null);
         const status = getApiErrorStatus(err);
         const parsed = parseApiError(err, 'Failed to load survey responses.');
+        let errorState: ResponseBrowserError;
         if (status === 403 && parsed.code === 'ANONYMOUS_RAW_RESPONSES_DISABLED') {
-          setErrorState({ kind: 'anonymous_disabled' });
+          errorState = { kind: 'anonymous_disabled' };
         } else if (status === 403) {
-          setErrorState({ kind: 'forbidden' });
+          errorState = { kind: 'forbidden' };
         } else if (status === 404) {
-          setErrorState({ kind: 'not_found' });
+          errorState = { kind: 'not_found' };
         } else {
-          setErrorState({ kind: 'generic', message: parsed.message });
+          errorState = { kind: 'generic', message: parsed.message };
         }
+        // Clear protected content on any denial or failure (F-08 §6)
+        setPageData({ surveyId: id, items: [], nextCursor: null, errorState });
       })
       .finally(() => {
         if (isCurrent && activeIdRef.current === id) setLoading(false);
@@ -72,13 +77,13 @@ export function SurveyResponsesPage() {
   }, [id, currentCursor]);
 
   const handleNext = () => {
-    if (loading || !nextCursor) return;
+    if (activeLoading || !activePageData.nextCursor) return;
     setLoading(true);
-    setPagination((prev) => advancePagination(prev, id, nextCursor, false));
+    setPagination((prev) => advancePagination(prev, id, activePageData.nextCursor, false));
   };
 
   const handlePrevious = () => {
-    if (loading || activePagination.pageIndex <= 0) return;
+    if (activeLoading || activePagination.pageIndex <= 0) return;
     setLoading(true);
     setPagination((prev) => rewindPagination(prev, id, false));
   };
@@ -86,11 +91,11 @@ export function SurveyResponsesPage() {
   return (
     <SurveyResponsesView
       surveyId={id}
-      items={items}
-      nextCursor={nextCursor}
+      items={activePageData.items}
+      nextCursor={activePageData.nextCursor}
       pageNumber={activePagination.pageIndex + 1}
-      loading={loading}
-      errorState={errorState}
+      loading={activeLoading}
+      errorState={activePageData.errorState}
       onPrevious={handlePrevious}
       onNext={handleNext}
     />

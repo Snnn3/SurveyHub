@@ -49,6 +49,21 @@ export interface ResponsePaginationState {
   pageIndex: number;
 }
 
+export interface ResponsePageData {
+  surveyId: string;
+  items: IdentifiedResponseItem[];
+  nextCursor: string | null;
+  errorState: ResponseBrowserError | null;
+}
+
+export function createEmptyPageData(surveyId: string): ResponsePageData {
+  return { surveyId, items: [], nextCursor: null, errorState: null };
+}
+
+export function getActivePageData(data: ResponsePageData, surveyId: string): ResponsePageData {
+  return data.surveyId === surveyId ? data : createEmptyPageData(surveyId);
+}
+
 export function createPaginationState(surveyId: string): ResponsePaginationState {
   return { surveyId, cursorHistory: [null], pageIndex: 0 };
 }

@@ -5,8 +5,10 @@ import { MemoryRouter } from 'react-router-dom';
 import {
   SurveyResponsesView,
   advancePagination,
+  createEmptyPageData,
   createPaginationState,
   formatResponseAnswerValue,
+  getActivePageData,
   getActivePagination,
   rewindPagination,
   type IdentifiedResponseItem,
@@ -109,4 +111,31 @@ test('pagination state preserves exact cursors across Next/Previous, ignores dou
   // Switching to a different survey resets immediately to page 1 with null cursor
   const switched = getActivePagination(page2, 'survey-2');
   assert.deepEqual(switched, { surveyId: 'survey-2', cursorHistory: [null], pageIndex: 0 });
+});
+
+test('route switch immediately hides previous survey items before effects run', () => {
+  const surveyAData = {
+    surveyId: 'survey-1',
+    items: [sampleItem],
+    nextCursor: 'cursor-from-survey-1',
+    errorState: null,
+  };
+
+  // Same survey retains loaded items
+  assert.equal(getActivePageData(surveyAData, 'survey-1').items.length, 1);
+
+  // Navigating to survey-2 immediately yields empty page data and renders loading without Survey A data
+  const activeForB = getActivePageData(surveyAData, 'survey-2');
+  assert.deepEqual(activeForB, createEmptyPageData('survey-2'));
+
+  const html = renderView({
+    surveyId: 'survey-2',
+    items: activeForB.items,
+    nextCursor: activeForB.nextCursor,
+    loading: true,
+    errorState: activeForB.errorState,
+  });
+  assert.match(html, /Loading responses/);
+  assert.doesNotMatch(html, /Student Respondent One/);
+  assert.doesNotMatch(html, /resp1@survey\.local/);
 });
