@@ -20,8 +20,8 @@ All Sprint 3 dependencies were reviewed by teammates and merged into `sprint-3-s
 
 ## Environment and Database Isolation
 
-- Windows; Node.js `v24.14.1`; npm `11.19.1`; Playwright `1.65.1`; Docker Engine `29.8.0`.
-- All DB-backed checks ran against an isolated temporary PostgreSQL 18 cluster (`surveyhub_test` on `127.0.0.1:54524`), leaving any local development database untouched. The temporary cluster was stopped and removed immediately after the run ([`test-db-cleanup.txt`](../../evidence/issue-104/test-db-cleanup.txt)).
+- Windows host; Node.js/npm, Playwright, and Docker Engine were used. Exact runtime-version command output was not preserved in the committed artifacts.
+- The migration check ran against an isolated temporary PostgreSQL cluster (`surveyhub_test` on `127.0.0.1:54524`). Its transcript records this endpoint, and the cleanup transcript records shutdown/removal ([`test-db-cleanup.txt`](../../evidence/issue-104/test-db-cleanup.txt)). The Jest and E2E transcripts show `.env` loading but do not record their database target, so these artifacts do not independently establish that those suites used the same isolated cluster. The PostgreSQL server version was not captured.
 
 ## Staging Verification Results (`6fe1bbd094cc78a74252260d9980d07737350266`)
 
@@ -39,6 +39,7 @@ All Sprint 3 dependencies were reviewed by teammates and merged into `sprint-3-s
 ### Disclosed Warnings & Limitations
 
 - Prisma emits a non-blocking warning that `package.json#prisma` is deprecated ahead of Prisma 7.
+- The component-test transcript emits React Router `useLayoutEffect does nothing on the server` warnings while rendering components for tests; all 20 component checks passed.
 - Windows Store `bash`/`python3` launcher aliases are access-denied on this host; installed Git Bash (`C:\Program Files\Git\bin\bash.exe`) and Python (`C:\Python314\python.exe`) executed the equivalent deploy safety checks.
 - Four opt-in `e2e/d2-demo-evidence.spec.ts` screenshot capture cases are skipped by default during standard `npm run test:e2e`; all 10 required regression specs passed.
 
