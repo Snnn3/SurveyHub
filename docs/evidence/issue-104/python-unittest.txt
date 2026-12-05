@@ -1,0 +1,20 @@
+Candidate: 6fe1bbd094cc78a74252260d9980d07737350266
+Command: python -m unittest discover -s deploy/tests -v
+
+python.exe : test_checks_health_ui_and_unauthenticated_api 
+(test_smoke_test.SmokeTest.test_checks_health_ui_and_unauthenticated_api) ... ok
+At line:80 char:11
++   $out = (& 'C:\Python314\python.exe' -m unittest discover -s deploy/ ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_checks_hea...ted_api) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_rejects_non_http_service_url (test_smoke_test.SmokeTest.test_rejects_non_http_service_url) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+PASS database health
+PASS UI
+PASS protected API rejects unauthenticated access

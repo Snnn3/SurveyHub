@@ -1,0 +1,100 @@
+Candidate: 6fe1bbd094cc78a74252260d9980d07737350266
+Command: npm run test:components --prefix client
+
+
+> surveyhub-client@0.1.0 test:components
+> node ./scripts/run-component-tests.mjs
+
+✔ MULTI_CHOICE renders question-owned checkboxes, current selection and bounds (11.498ms)
+✔ LONG_TEXT renders its 10,000-character limit and answer counter (1.6609ms)
+✔ YES_NO renders ordered question options as required radios (1.0145ms)
+✔ LIKERT renders its ordered option labels as radios (1.3864ms)
+✔ RATING renders exactly five labeled radio values and preserves the selected value (1.2266ms)
+✔ INTEGER renders a whole-number input with inclusive bounds (0.7908ms)
+✔ DATE renders a native date input and preserves its calendar-date value (0.7235ms)
+✔ scheduled-close local input preserves the same instant including milliseconds (2.0874ms)
+✔ expired published surveys disable Start and announce that responses are closed (1.3697ms)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
+    at div
+    at section
+    at SurveyResponsesView (file:///C:/KMUTT/Y3T1/CPE334/SEProject/tmp/survey-responses-page.test.mjs:45:3)
+    at Router (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
+    at div
+    at section
+    at SurveyResponsesView (file:///C:/KMUTT/Y3T1/CPE334/SEProject/tmp/survey-responses-page.test.mjs:45:3)
+    at Router (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
+    at div
+    at section
+    at SurveyResponsesView (file:///C:/KMUTT/Y3T1/CPE334/SEProject/tmp/survey-responses-page.test.mjs:45:3)
+    at Router (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
+    at div
+    at SurveyResponsesView (file:///C:/KMUTT/Y3T1/CPE334/SEProject/tmp/survey-responses-page.test.mjs:45:3)
+    at Router (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
+    at div
+    at SurveyResponsesView (file:///C:/KMUTT/Y3T1/CPE334/SEProject/tmp/survey-responses-page.test.mjs:45:3)
+    at Router (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
+    at div
+    at SurveyResponsesView (file:///C:/KMUTT/Y3T1/CPE334/SEProject/tmp/survey-responses-page.test.mjs:45:3)
+    at Router (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+✔ formatResponseAnswerValue formats all typed answer shapes and null (1.5183ms)
+✔ shows respondent details, typed answers, and Next button when nextCursor is present (60.7449ms)
+✔ hides Next button when nextCursor is null (2.6353ms)
+✔ renders empty state when there are no responses (1.6464ms)
+✔ denial, anonymous-disabled, and generic error views omit protected response content even if stale items are passed (3.5003ms)
+✔ pagination state preserves exact cursors across Next/Previous, ignores double-click while loading, and resets on survey change (1.9895ms)
+✔ route switch immediately hides previous survey items before effects run (1.6609ms)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router-dom\dist\umd\react-router-dom.development.js:807:9)
+    at div
+    at SummaryExportControls (file:///C:/KMUTT/Y3T1/CPE334/SEProject/tmp/survey-summary-page.test.mjs:114:34)
+    at Router (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1203:17)
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (C:\KMUTT\Y3T1\CPE334\SEProject\node_modules\react-router\dist\umd\react-router.development.js:1097:7)
+✔ renders each question type with deterministic buckets and no text chart (28.778ms)
+✔ shows zero-answer state, keeps configured buckets, and avoids invalid percentages (3.8203ms)
+✔ shows export controls for both formats with anonymous privacy labels and identified-only browsing (9.0208ms)
+✔ reports download-in-progress and safe export errors (1.0669ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 775.4566
