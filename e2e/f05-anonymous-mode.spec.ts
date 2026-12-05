@@ -91,5 +91,5 @@ test('STS-F05-09: owner publishes anonymous survey and respondent submits/reload
   await signOut(page);
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
   await page.goto(`/owner/surveys/${surveyId}/summary`);
-  await expect(page.getByText('Total responses').locator('..')).toContainText('1');
+  await expect(page.getByText('Total responses', { exact: true }).locator('..')).toContainText('1');
 });

@@ -518,6 +518,7 @@ Rules:
 | `FORBIDDEN_OWNERSHIP` | 403 | Record belongs to another owner |
 | `FORBIDDEN_CROSS_RESPONSE_ACCESS` | 403 | Respondent requests another respondent's receipt |
 | `NOT_ELIGIBLE` | 403 | Respondent is not on the allowlist (Sprint 2) |
+| `ANONYMOUS_RAW_RESPONSES_DISABLED` | 403 | Owner requests individual response browsing on an anonymous survey (F-08) |
 | `INVALID_ELIGIBILITY` | 400 | Allowlist contains an unknown or non-respondent account; no account details are returned |
 | `NOT_FOUND` | 404 | Unknown id |
 | `DUPLICATE_SUBMISSION` | 409 | Claim already exists or unique violation |
