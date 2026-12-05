@@ -43,12 +43,12 @@ All Sprint 3 dependencies were reviewed by teammates and merged into `sprint-3-s
 - Windows Store `bash`/`python3` launcher aliases are access-denied on this host; installed Git Bash (`C:\Program Files\Git\bin\bash.exe`) and Python (`C:\Python314\python.exe`) executed the equivalent deploy safety checks.
 - Four opt-in `e2e/d2-demo-evidence.spec.ts` screenshot capture cases are skipped by default during standard `npm run test:e2e`; all 10 required regression specs passed.
 
-## Release Gates & Sequencing Still Pending
+## Release Gates & Sequencing
 
 Per Issue #104's sequencing clarification for Issue #103:
 
-1. **Merge this verification PR** (`feature/104-sprint3-release-verification` → `sprint-3-staging`) after teammate review.
-2. **Pre-release candidate handoff for Issue #103:** Deploy the selected `sprint-3-staging` candidate to the designated pre-release environment (running `${TEAM_PREFIX}-migrate --wait` before updating the service image, `--update-env-vars` only, secrets in Secret Manager) and record its exact SHA, URL, Cloud Run revision, and safe access details so an independent UAT tester/team can execute [`docs/evidence/issue-103-uat-and-register.md`](../../evidence/issue-103-uat-and-register.md).
-3. **Defect disposition (AC5):** Fix any accepted critical/major UAT findings through reviewed PRs into `sprint-3-staging` with independent retest (or explicitly record blockers).
-4. **Final release PR & tag (AC2):** Open and merge an approved release PR from `sprint-3-staging` → `main` and tag the merged commit `v1.0.0-final`.
-5. **Final deployment, smoke checks, and durable-data verification (AC3–AC4):** Deploy `v1.0.0-final` via `Deploy SurveyHub`, run post-deployment smoke checks, verify previously persisted data remains retrievable after redeploy/restart, and record full commit SHA, Artifact Registry image digest, Cloud Run revision, traffic, public URL, and Actions run.
+1. **Completed — staging verification review:** PR #115 (`feature/104-sprint3-release-verification` → `sprint-3-staging`) merged at `ec512ef1642cda1a5d4d026f09f015a551f7d724`. The recorded build/regression/E2E evidence is for code SHA `6fe1bbd094cc78a74252260d9980d07737350266`; the later commits through `ec512ef` update Issue #104 evidence documentation only. Issue #104 AC1 is complete.
+2. **Pending — pre-release candidate handoff for Issue #103:** No candidate has been deployed. Deploy the selected `sprint-3-staging` code to the designated pre-release environment (run `${TEAM_PREFIX}-migrate --wait` before updating the service image, use `--update-env-vars` only, and keep secrets in Secret Manager), then record the exact deployed SHA, URL, Cloud Run revision, and safe access details for the independent UAT run in [`docs/evidence/issue-103-uat-and-register.md`](../../evidence/issue-103-uat-and-register.md).
+3. **Pending — defect disposition (AC5):** Fix accepted critical/major UAT findings through reviewed PRs into `sprint-3-staging` and record the independent retest, or explicitly record blockers.
+4. **Pending — final release PR & tag (AC2):** The release PR from `release/104-final-delivery` to `main` is for teammate review and remains a draft until Issue #103's independent UAT and finding disposition are complete. Before release, obtain teammate approval, merge the reviewed release PR, and tag the exact merged commit `v1.0.0-final`.
+5. **Pending — final deployment, smoke checks, and durable-data verification (AC3–AC4):** After the release gates above, deploy `v1.0.0-final` via `Deploy SurveyHub`, run post-deployment smoke checks, verify previously persisted data remains retrievable after redeploy/restart, and record full commit SHA, Artifact Registry image digest, Cloud Run revision, traffic, public URL, and Actions run.
