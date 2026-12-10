@@ -4,6 +4,7 @@
 - UAT record and defect register: #103
 - Candidate and release handoff: #104
 - Version: 1.0
+
 **Status:** Blank execution packet. No candidate run or acceptance is claimed.
 
 Use this packet with the [canonical Issue #103 plan and register](../../evidence/issue-103-uat-and-register.md). The canonical plan contains the full numbered test steps, API-only checks, expected outcomes and evidence IDs. This file is the tester's run record: fill it only with observations from the supplied candidate. If any instruction here conflicts with the canonical plan or an approved contract, stop and record a blocker instead of guessing.
@@ -54,20 +55,20 @@ If any required item is unavailable, mark affected cases `BLOCKED`; record the b
 
 Run the numbered steps and detailed expected results in the [canonical plan](../../evidence/issue-103-uat-and-register.md). This matrix identifies the scope, roles, setup, expected outcome and reserved evidence IDs; it does not replace those steps.
 
-| Case | Requirements / contracts | Roles and starting conditions | Expected result and evidence IDs |
+| Case | Requirements / AC IDs | Roles and starting conditions | Expected result and evidence IDs |
 |---|---|---|---|
-| UAT-01 — normal journey, receipts and aggregate calculation | F-01, F-02, F-03, F-04 | Owner-1, Resp-1, Resp-2; fresh synthetic survey and accounts ready | Publish, submit, retrieve receipts, and verify owner counts without identity leakage. `EVID-UAT-01-*` |
-| UAT-02 — draft authoring and lifecycle | F-02, F-03 | Owner-1; fresh draft; logged-out/Resp-1 browser for closed-form check | Saved edits survive reload; invalid transitions and closed-form submission are rejected. `EVID-UAT-02-*` |
-| UAT-03 — required answers, duplicates and closed survey | F-02, F-03 | Owner-1 and Resp-1; fresh survey with required questions | Invalid/duplicate submissions do not add responses; valid data persists; closed survey rejects submission. `EVID-UAT-03-*` |
-| UAT-04 — role, ownership and receipt privacy | F-01, F-02, F-03, F-04 | Owner-1, Owner-2, Resp-1, Resp-2; IDs from this synthetic run | Cross-role/owner/respondent access reveals no protected data and does not change state. Include backend/API denial evidence. `EVID-UAT-04-*` |
-| UAT-05 — logout and persisted history | F-01, F-03, F-04 | Resp-1 then Owner-1; UAT-01 response/receipt exists | Logout revokes access; fresh navigation retrieves only the respondent's own receipt; owner summary remains correct. `EVID-UAT-05-*` |
-| UAT-06 — zero-response summary and optional answers | F-03, F-04 | Owner-1 and Resp-2; fresh zero-response survey | Empty/optional states and zero counts remain correct after reload. `EVID-UAT-06-*` |
-| UAT-07 — invalid login and unauthenticated access | F-01 | Logged-out browser and synthetic invalid credentials | Errors are safe; unauthenticated routes disclose no protected data. `EVID-UAT-07-*` |
-| UAT-S2-01 — anonymous mode and identified compatibility | F-05; FR-09/11, BR-05/10, NFR-PRIV-01 | Owner-1, Owner-2, Resp-1, Resp-2; fresh identified and anonymous surveys | Mode defaults and permissions are correct; identified receipt persists, anonymous receipt exposes no answers/identity link, duplicate/access rules hold. `EVID-UAT-S2-01-01..07` |
-| UAT-S2-02 — expanded question types and boundaries | F-06; FR-12, BR-06, NFR-DATA-01 | Owner-1, Resp-1; fresh survey using all seven types and synthetic boundary values | Valid typed values persist and render correctly; invalid values are rejected without writes; summaries match typed answers. `EVID-UAT-S2-02-01..07` |
-| UAT-S2-03 — eligibility and scheduled close | F-07; FR-13/14, BR-07/08, NFR-SEC-01 | Owner-1, Owner-2, Resp-1, Resp-2; fresh survey and synthetic accounts | Allowlist, schedule/timezone, expiry precedence and manual close behave as specified; denied requests reveal no private data. `EVID-UAT-S2-03-01..08` |
-| UAT-S3-01 — charts, response browser and CSV/JSON exports | F-08; FR-10/13/16, BR-11, F-05/F-06 privacy/type rules | Owner-1, Owner-2, Resp-1, Resp-2; identified, anonymous and empty surveys with synthetic responses | Charts, paging, ownership restrictions and typed exports match the contracts; anonymous exports contain aggregates only. `EVID-UAT-S3-01-01..07` |
-| UAT-S3-02 — durable data after restart/redeployment | Final Delivery §3.4; NFR-DATA-01; F-03/F-08 | Independent tester observes; approved release operator performs the planned pre-release operation | The same synthetic survey, receipt and summary remain retrievable after the expected restart/redeployment; record before/after revisions. `EVID-UAT-S3-02-01..03` |
+| UAT-01 — normal journey, receipts and aggregate calculation | F-01 AC-F01-01/03; F-02 AC-F02-01/02/06; F-03 AC-F03-01..03/10; F-04 AC-F04-01 | Owner-1, Resp-1, Resp-2; fresh synthetic survey and accounts ready | Publish, submit, retrieve receipts, and verify owner counts without identity leakage. `EVID-UAT-01-*` |
+| UAT-02 — draft authoring and lifecycle | F-02 AC-F02-02..08/10/11; F-03 AC-F03-05 | Owner-1; fresh draft; logged-out/Resp-1 browser for closed-form check | Saved edits survive reload; invalid transitions and closed-form submission are rejected. `EVID-UAT-02-*` |
+| UAT-03 — required answers, duplicates and closed survey | F-03 AC-F03-02..07; F-02 AC-F02-08 | Owner-1 and Resp-1; fresh survey with required questions | Invalid/duplicate submissions do not add responses; valid data persists; closed survey rejects submission. `EVID-UAT-03-*` |
+| UAT-04 — role, ownership and receipt privacy | F-01 AC-F01-08/09; F-02 AC-F02-09; F-03 AC-F03-08/09; F-04 AC-F04-02/03 | Owner-1, Owner-2, Resp-1, Resp-2; IDs from this synthetic run | Cross-role/owner/respondent access reveals no protected data and does not change state. Include backend/API denial evidence. `EVID-UAT-04-*` |
+| UAT-05 — logout and persisted history | F-01 AC-F01-04/05; F-03 AC-F03-10; F-04 AC-F04-01 | Resp-1 then Owner-1; UAT-01 response/receipt exists | Logout revokes access; fresh navigation retrieves only the respondent's own receipt; owner summary remains correct. `EVID-UAT-05-*` |
+| UAT-06 — zero-response summary and optional answers | F-04 AC-F04-01/04; F-03 AC-F03-03/06 | Owner-1 and Resp-2; fresh zero-response survey | Empty/optional states and zero counts remain correct after reload. `EVID-UAT-06-*` |
+| UAT-07 — invalid login and unauthenticated access | F-01 AC-F01-01/02/06/07/08 | Logged-out browser and synthetic invalid credentials | Errors are safe; unauthenticated routes disclose no protected data. `EVID-UAT-07-*` |
+| UAT-S2-01 — anonymous mode and identified compatibility | F-05 AC-F05-01/02/03/06/07; sequential duplicate portion of AC-F05-10; FR-09/11, BR-05/10, NFR-PRIV-01 | Owner-1, Owner-2, Resp-1, Resp-2; fresh identified and anonymous surveys | Mode defaults and permissions are correct; identified receipt persists, anonymous receipt exposes no answers/identity link, duplicate/access rules hold. `EVID-UAT-S2-01-01..07` |
+| UAT-S2-02 — expanded question types and boundaries | F-06 AC-F06-01..09/12 and manual portions of AC-F06-10/11; F-05 AC-F05-06 (summary privacy); FR-11/12, BR-03/10, NFR-DATA-01, NFR-PRIV-01 | Owner-1, Resp-1; fresh survey using all seven types and synthetic boundary values | Valid typed values persist and render correctly; invalid values are rejected without writes; summaries match typed answers without respondent identity. `EVID-UAT-S2-02-01..07` |
+| UAT-S2-03 — eligibility and scheduled close | F-07 AC-S2-03-01/02/03/05 and accessible-state portion of AC-S2-03-06; AC-S2-04-01/02/03/05 and accessible-state portion of AC-S2-04-06; user-visible STS-S2-03-01/02/04/05/06 and STS-S2-04-01/02/04/05; FR-14/15, BR-02/08, NFR-SEC-02 | Owner-1, Owner-2, Resp-1, Resp-2; fresh survey and synthetic accounts | Allowlist, schedule/timezone, expiry precedence and manual close behave as specified; denied requests reveal no private data. `EVID-UAT-S2-03-01..08` |
+| UAT-S3-01 — charts, response browser and CSV/JSON exports | F-08 AC-S3-01..10 (UAT-visible portions); F-05 privacy (FR-11/BR-10/NFR-PRIV-01); F-06 typed values (FR-12/BR-03); FR-10/13/16, BR-11 | Owner-1, Owner-2, Resp-1, Resp-2; identified, anonymous and empty surveys with synthetic responses | Charts, paging, ownership restrictions and typed exports match the contracts; anonymous exports contain aggregates only. `EVID-UAT-S3-01-01..07` |
+| UAT-S3-02 — durable data after restart/redeployment | Final Delivery §3.4; Issue #104 persistence criterion; NFR-DATA-01; F-03 AC-F03-10; F-08 AC-S3-10 as applicable | Independent tester observes; approved release operator performs the planned pre-release operation | The same synthetic survey, receipt and summary remain retrievable after the expected restart/redeployment; record before/after revisions. `EVID-UAT-S3-02-01..03` |
 
 Use the applicable contract as the expected-result authority: [F-01](../sprint-1/f-01.md), [F-02](../sprint-1/f-02.md), [F-03](../sprint-1/f-03.md), [F-04](../sprint-1/f-04.md), [F-05](../sprint-2/f-05.md), [F-06](../sprint-2/f-06.md), [F-07 eligibility](../sprint-2/f-07-eligibility.md), [F-07 scheduled close](../sprint-2/f-07-scheduled-close.md), and [F-08](f-08.md).
 
@@ -75,20 +76,20 @@ Use the applicable contract as the expected-result authority: [F-01](../sprint-1
 
 Use `PASS`, `FAIL`, `BLOCKED`, or `SKIPPED`. For a blocked/skipped case, state why, the responsible owner and the next action. For a failure, create a finding row in §5. Use the exact expected outcome from the canonical plan; summarize both expectation and observation here.
 
-| Case | Expected result (from plan) | Actual result observed | Status | Evidence IDs/links | Finding or blocker owner / next action |
-|---|---|---|---|---|---|
-| UAT-01 |  |  |  |  |  |
-| UAT-02 |  |  |  |  |  |
-| UAT-03 |  |  |  |  |  |
-| UAT-04 |  |  |  |  |  |
-| UAT-05 |  |  |  |  |  |
-| UAT-06 |  |  |  |  |  |
-| UAT-07 |  |  |  |  |  |
-| UAT-S2-01 |  |  |  |  |  |
-| UAT-S2-02 |  |  |  |  |  |
-| UAT-S2-03 |  |  |  |  |  |
-| UAT-S3-01 |  |  |  |  |  |
-| UAT-S3-02 |  |  |  |  |  |
+| Case | Tested version (SHA/revision) | Expected result (from plan) | Actual result observed | Status | Evidence IDs/links | Notes | Finding or blocker owner / next action |
+|---|---|---|---|---|---|---|---|
+| UAT-01 |  |  |  |  |  |  |  |
+| UAT-02 |  |  |  |  |  |  |  |
+| UAT-03 |  |  |  |  |  |  |  |
+| UAT-04 |  |  |  |  |  |  |  |
+| UAT-05 |  |  |  |  |  |  |  |
+| UAT-06 |  |  |  |  |  |  |  |
+| UAT-07 |  |  |  |  |  |  |  |
+| UAT-S2-01 |  |  |  |  |  |  |  |
+| UAT-S2-02 |  |  |  |  |  |  |  |
+| UAT-S2-03 |  |  |  |  |  |  |  |
+| UAT-S3-01 |  |  |  |  |  |  |  |
+| UAT-S3-02 |  |  |  |  |  |  |  |
 
 For partial execution, add a row per step or evidence ID in a copy of this table; never summarize unrun steps as passed.
 
@@ -121,9 +122,13 @@ For API-only checks, use the same-origin `uatRequest` helper in §2 of the [cano
 
 Do not label unfinished required behavior as technical debt. For each observed finding, record severity rationale, affected behavior, user impact, reproduction steps, owner, linked issue/PR, disposition and evidence. Separate product defects from technical debt, explicit exclusions, and evidence/provenance gaps. If all cases pass, record the actual coverage and the approved controlled exercise or TA blocker required by #103; do not claim “no findings” before the complete run.
 
+### Finding records
+
 | Finding ID | Severity and rationale | Affected behavior / user impact | Reproduction and expected/actual | Owner | Linked issue/PR and disposition | Fix/release SHA | Evidence IDs / status |
 |---|---|---|---|---|---|---|---|
 |  |  |  |  |  |  |  |  |
+
+### Independent retest records
 
 | Finding ID | Retest case/steps | Independent retester and date/time | Fix/release SHA and serving revision | Expected/actual | PASS/FAIL/BLOCKED | Evidence IDs |
 |---|---|---|---|---|---|---|
@@ -175,6 +180,6 @@ The tester supplies only the tester-owned fields below. Engineering and release 
 
 ## Sources
 
-- Final Delivery v1, §3.4, §4.1–4.2 and submission checklist (local source: `materials/project_final_delivery_v1.pdf`).
+- Final Delivery v1 course-supplied PDF, §3.4, §4.1–4.2 and submission checklist; the [Issue #118 source requirements](https://github.com/Snnn3/SurveyHub/issues/118) summarize the applicable criteria. The PDF is not stored in this repository.
 - [Issue #103](https://github.com/Snnn3/SurveyHub/issues/103), [Issue #104](https://github.com/Snnn3/SurveyHub/issues/104), and [Issue #118](https://github.com/Snnn3/SurveyHub/issues/118).
 - [Canonical UAT plan, results form and defect/debt register](../../evidence/issue-103-uat-and-register.md).
