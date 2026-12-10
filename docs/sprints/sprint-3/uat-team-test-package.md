@@ -1,9 +1,9 @@
 # Sprint 3 Final Candidate — Independent UAT Test Packet
 
-**Packet issue:** #118  
-**UAT record and defect register:** #103  
-**Candidate and release handoff:** #104  
-**Version:** 1.0  
+- Packet issue: #118
+- UAT record and defect register: #103
+- Candidate and release handoff: #104
+- Version: 1.0
 **Status:** Blank execution packet. No candidate run or acceptance is claimed.
 
 Use this packet with the [canonical Issue #103 plan and register](../../evidence/issue-103-uat-and-register.md). The canonical plan contains the full numbered test steps, API-only checks, expected outcomes and evidence IDs. This file is the tester's run record: fill it only with observations from the supplied candidate. If any instruction here conflicts with the canonical plan or an approved contract, stop and record a blocker instead of guessing.
