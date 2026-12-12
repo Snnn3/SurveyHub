@@ -6,6 +6,7 @@ DEPLOY_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
+REAL_PYTHON="$(command -v python3)"
 STUB_BIN="$TMP_DIR/bin"
 STUB_LOG="$TMP_DIR/calls.log"
 mkdir -p "$STUB_BIN"
@@ -13,12 +14,54 @@ mkdir -p "$STUB_BIN"
 cat >"$STUB_BIN/gcloud" <<'EOF'
 #!/usr/bin/env bash
 printf 'gcloud %s\n' "$*" >>"$STUB_LOG"
+if [[ "$*" == *"run services describe"*--format=json* && -n "${CANDIDATE_CASE:-}" ]]; then
+  python3 - <<'PY_STUB'
+import json, os
+from pathlib import Path
+
+env = os.environ
+case = env["CANDIDATE_CASE"]
+prefix = env["TEAM_PREFIX"]
+old = prefix + "-old"
+revision_file = Path(env["STUB_LOG"] + ".revision")
+new = revision_file.read_text() if revision_file.exists() else ""
+traffic = [{"revisionName": old, "percent": 100, "tag": "live"}]
+if new or case == "tag-in-use":
+    traffic.append({
+        "tag": env["CANDIDATE_TAG"],
+        "revisionName": "" if case == "missing-revision" else new or old,
+        "url": "" if case == "missing-url" else "https://candidate.example",
+    })
+if new and case in {"nonzero", "changed-traffic"}:
+    traffic[0]["percent"] = 90
+    if case == "nonzero":
+        traffic.append({"revisionName": new, "percent": 10})
+    else:
+        traffic.append({"revisionName": prefix + "-other", "percent": 10, "tag": "canary"})
+print(json.dumps({
+    "status": {"latestReadyRevisionName": new or ("" if case == "missing-old" else old), "traffic": traffic},
+    "portal": [f'{env["PROJECT_ID"]}:{env["REGION"]}:{prefix}-pg',
+               f'{prefix}-runner@{env["PROJECT_ID"]}.iam.gserviceaccount.com'],
+}))
+PY_STUB
+  exit
+fi
 case "$*" in
   *"artifacts docker images describe"*)
     echo "${REGION}-docker.pkg.dev/${PROJECT_ID}/${ARTIFACT_REPOSITORY}/${IMAGE_NAME}@sha256:$(printf 'a%.0s' {1..64})"
     ;;
   *"status.url,status.latestReadyRevisionName"*)
     printf 'https://%s.a.run.app\t%s-00001-abc\n' "$SERVICE_NAME" "$SERVICE_NAME"
+    ;;
+  *"run services update "*--no-traffic*)
+    while [[ "$1" != --revision-suffix ]]; do shift; done
+    printf '%s-%s' "$SERVICE_NAME" "$2" > "$STUB_LOG.revision"
+    ;;
+  *"run revisions describe"*)
+    [[ "${CANDIDATE_CASE:-}" != describe-error ]] || exit 1
+    digit=a
+    [[ "${CANDIDATE_CASE:-}" != wrong-image ]] || digit=b
+    printf '%s-docker.pkg.dev/%s/%s/%s@sha256:%s\n' "$REGION" "$PROJECT_ID" "$ARTIFACT_REPOSITORY" "$IMAGE_NAME" "$(printf '%064d' 0 | tr 0 "$digit")"
     ;;
   *"run jobs describe"*|*"run services describe"*)
     if [[ "${STUB_MISSING_CLOUDSQL:-0}" == "1" ]]; then
@@ -44,6 +87,9 @@ EOF
 
 cat >"$STUB_BIN/python3" <<'EOF'
 #!/usr/bin/env bash
+if [[ "${1:-}" == - || "${1:-}" == -c ]]; then
+  exec "$REAL_PYTHON" "$@"
+fi
 printf 'python3 %s\n' "$*" >>"$STUB_LOG"
 EOF
 
@@ -68,6 +114,7 @@ grep -Eq '^[[:space:]]*TEAM_PREFIX:[[:space:]]*\$\{\{[[:space:]]*vars\.TEAM_PREF
 BASE_ENV=(
   "PATH=$STUB_BIN:$PATH"
   "STUB_LOG=$STUB_LOG"
+  "REAL_PYTHON=$REAL_PYTHON"
   "PROJECT_ID=cpe-se-course-2026"
   "REGION=asia-southeast1"
   "TEAM_PREFIX=s7c512824"
@@ -195,5 +242,39 @@ grep -q "run jobs update s7c512824-migrate" "$STUB_LOG"
 ! grep -q -- "--add-cloudsql-instances" "$STUB_LOG"
 ! grep -q -- "--set-cloudsql-instances" "$STUB_LOG"
 grep -q "python3 .*deploy/smoke_test.py" "$STUB_LOG"
+
+candidate_env=("${BASE_ENV[@]}" "IMAGE_TAG=$HEAD_SHA" "CANDIDATE_TAG=uat-new" "GITHUB_ENV=$GITHUB_ENV_FILE")
+: >"$STUB_LOG"
+assert_fails "invalid candidate tag" env "${candidate_env[@]}" CANDIDATE_TAG=Bad bash "$REPO_COPY/deploy/release.sh"
+assert_fails "candidate with rollback" env "${candidate_env[@]}" ROLLBACK=true bash "$REPO_COPY/deploy/release.sh"
+[[ ! -s "$STUB_LOG" ]]
+for scenario in tag-in-use missing-old; do
+  assert_fails "$scenario" env "${candidate_env[@]}" CANDIDATE_CASE="$scenario" bash "$REPO_COPY/deploy/release.sh"
+done
+! grep -q 'run services update' "$STUB_LOG"
+
+for scenario in success missing-revision missing-url changed-traffic nonzero wrong-image describe-error; do
+  rm -f "$STUB_LOG.revision"
+  : >"$STUB_LOG"
+  : >"$GITHUB_ENV_FILE"
+  if [[ "$scenario" == success ]]; then
+    env "${candidate_env[@]}" CANDIDATE_CASE="$scenario" bash "$REPO_COPY/deploy/release.sh" >/dev/null
+    grep -q '^SERVICE_URL=https://candidate.example$' "$GITHUB_ENV_FILE"
+    grep -q '^CANDIDATE_PERCENT=0$' "$GITHUB_ENV_FILE"
+  else
+    assert_fails "$scenario" env "${candidate_env[@]}" CANDIDATE_CASE="$scenario" bash "$REPO_COPY/deploy/release.sh"
+  fi
+  grep -Eq 'run services update .*--revision-suffix uat-.* --no-traffic --tag uat-new' "$STUB_LOG"
+  ! grep -Eq 'run jobs|update-traffic|^docker' "$STUB_LOG"
+  if [[ "$scenario" == missing-revision || "$scenario" == missing-url ]]; then
+    ! grep -q 'run revisions describe' "$STUB_LOG"
+    [[ ! -s "$GITHUB_ENV_FILE" ]]
+  fi
+done
+
+: >"$STUB_LOG"
+preview="$(env "${candidate_env[@]}" DRY_RUN=1 bash "$REPO_COPY/deploy/release.sh")"
+[[ ! -s "$STUB_LOG" ]]
+grep -q -- '--no-traffic --tag uat-new' <<<"$preview"
 
 echo "PASS deploy safety tests"

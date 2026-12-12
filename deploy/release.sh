@@ -100,6 +100,38 @@ release_main() {
   fi
 }
 
+candidate_traffic() {
+  python3 -c '
+import json, sys
+
+service = json.load(sys.stdin)
+status = service["status"]
+traffic = status.get("traffic", [])
+tag = sys.argv[1]
+latest = status.get("latestReadyRevisionName") or ""
+allocation = {}
+for target in traffic:
+    percent = target.get("percent", 0) or 0
+    if percent:
+        revision = target.get("revisionName") or (latest if target.get("latestRevision") else "")
+        if not revision:
+            sys.exit("Could not identify a revision receiving main traffic.")
+        allocation[revision] = allocation.get(revision, 0) + percent
+if sum(allocation.values()) != 100:
+    sys.exit("Cloud Run did not report a complete main traffic allocation.")
+candidate = next((target for target in traffic if target.get("tag") == tag), {})
+tag_in_use = bool(candidate) or any(
+    target.get("tag") == tag for target in service.get("spec", {}).get("traffic", [])
+)
+revision = candidate.get("revisionName") or ""
+print(chr(31).join((
+    latest, json.dumps(allocation, sort_keys=True, separators=(",", ":")),
+    str(tag_in_use).lower(), revision, candidate.get("url") or "",
+    str(allocation.get(revision, 0)),
+)))
+' "$CANDIDATE_TAG"
+}
+
 redeploy_candidate() {
   : "${PROJECT_ID:?Required}" "${REGION:?Required}" "${TEAM_PREFIX:?Required}" "${IMAGE_TAG:?Required}" "${CANDIDATE_TAG:?Required}"
   [[ "$DRY_RUN" == 0 || "$DRY_RUN" == 1 ]] || { echo 'DRY_RUN must be 0 or 1.' >&2; return 1; }
@@ -135,25 +167,8 @@ redeploy_candidate() {
 
     SERVICE_BEFORE="$(gcloud run services describe "$SERVICE_NAME" --project "$PROJECT_ID" --region "$REGION" --format=json)"
     assert_portal_config services "$SERVICE_NAME" "$SERVICE_BEFORE"
-    BEFORE_DATA="$(printf '%s' "$SERVICE_BEFORE" | python3 -c '
-import json, sys
-service = json.load(sys.stdin)
-status = service.get("status", {})
-tag = sys.argv[1]
-traffic = status.get("traffic", [])
-targets = []
-for target in traffic:
-    if target.get("tag"):
-        continue
-    revision = target.get("revisionName")
-    if not revision and target.get("latestRevision"):
-        revision = status.get("latestReadyRevisionName")
-    targets.append({"revision": revision, "percent": target.get("percent", 0) or 0})
-targets.sort(key=lambda item: (item["revision"] or "", item["percent"]))
-tag_exists = any(target.get("tag") == tag for target in traffic)
-print(chr(9).join((status.get("latestReadyRevisionName", ""), json.dumps(targets, separators=(",", ":")), str(tag_exists).lower())))
-' "$CANDIDATE_TAG")"
-    IFS=$'\t' read -r OLD_REVISION MAIN_TRAFFIC_BEFORE TAG_IN_USE <<< "$BEFORE_DATA"
+    BEFORE_DATA="$(candidate_traffic <<< "$SERVICE_BEFORE")"
+    IFS=$'\x1f' read -r OLD_REVISION MAIN_TRAFFIC_BEFORE TAG_IN_USE _ <<< "$BEFORE_DATA"
     [[ -n "$OLD_REVISION" ]] || { echo 'Cloud Run has no ready revision to record before redeploy.' >&2; return 1; }
     [[ "$TAG_IN_USE" == false ]] || { echo "Candidate tag '$CANDIDATE_TAG' is already assigned on this service; choose a new tag." >&2; return 1; }
 
@@ -164,33 +179,15 @@ print(chr(9).join((status.get("latestReadyRevisionName", ""), json.dumps(targets
 
     SERVICE_AFTER="$(gcloud run services describe "$SERVICE_NAME" --project "$PROJECT_ID" --region "$REGION" --format=json)"
     assert_portal_config services "$SERVICE_NAME" "$SERVICE_AFTER"
-    AFTER_DATA="$(printf '%s' "$SERVICE_AFTER" | python3 -c '
-import json, sys
-service = json.load(sys.stdin)
-status = service.get("status", {})
-tag = sys.argv[1]
-traffic = status.get("traffic", [])
-targets = []
-for target in traffic:
-    if target.get("tag"):
-        continue
-    revision = target.get("revisionName")
-    if not revision and target.get("latestRevision"):
-        revision = status.get("latestReadyRevisionName")
-    targets.append({"revision": revision, "percent": target.get("percent", 0) or 0})
-targets.sort(key=lambda item: (item["revision"] or "", item["percent"]))
-candidate = next((target for target in traffic if target.get("tag") == tag), {})
-print(chr(9).join((candidate.get("revisionName", ""), candidate.get("url", ""), str(candidate.get("percent", 0) or 0), json.dumps(targets, separators=(",", ":")))))
-' "$CANDIDATE_TAG")"
-    IFS=$'\t' read -r DEPLOYED_REVISION SERVICE_URL CANDIDATE_PERCENT MAIN_TRAFFIC_AFTER <<< "$AFTER_DATA"
+    AFTER_DATA="$(candidate_traffic <<< "$SERVICE_AFTER")"
+    IFS=$'\x1f' read -r READY_REVISION MAIN_TRAFFIC_AFTER TAG_IN_USE DEPLOYED_REVISION SERVICE_URL CANDIDATE_PERCENT <<< "$AFTER_DATA"
+    [[ -n "$DEPLOYED_REVISION" && "$SERVICE_URL" == https://* ]] || { echo 'Cloud Run did not return the tagged candidate revision and URL.' >&2; return 1; }
+    [[ "$DEPLOYED_REVISION" == "$SERVICE_NAME-$REVISION_SUFFIX" && "$DEPLOYED_REVISION" == "$READY_REVISION" ]] || {
+      echo 'Cloud Run did not report the expected new ready revision.' >&2
+      return 1
+    }
     DEPLOYED_AT_UTC="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-    REVISION_CONFIG="$(gcloud run revisions describe "$DEPLOYED_REVISION" --project "$PROJECT_ID" --region "$REGION" --format=json || true)"
-    DEPLOYED_REVISION_IMAGE="$(printf '%s' "$REVISION_CONFIG" | python3 -c '
-import json, sys
-revision = json.load(sys.stdin)
-containers = revision.get("spec", {}).get("containers") or revision.get("containers") or revision.get("template", {}).get("containers") or revision.get("spec", {}).get("template", {}).get("spec", {}).get("containers") or []
-print(containers[0].get("image", "") if containers else "")
-' || true)"
+    DEPLOYED_REVISION_IMAGE="$(gcloud run revisions describe "$DEPLOYED_REVISION" --project "$PROJECT_ID" --region "$REGION" --format='value(spec.containers[0].image)')"
 
     if [[ -n "${GITHUB_ENV:-}" ]]; then
       {
@@ -208,8 +205,6 @@ print(containers[0].get("image", "") if containers else "")
       } >> "$GITHUB_ENV"
     fi
 
-    [[ -n "$DEPLOYED_REVISION" && -n "$SERVICE_URL" ]] || { echo 'Cloud Run did not return the tagged candidate revision and URL.' >&2; return 1; }
-    [[ "$DEPLOYED_REVISION" != "$OLD_REVISION" ]] || { echo 'Cloud Run did not create a new revision.' >&2; return 1; }
     [[ "$DEPLOYED_REVISION_IMAGE" == "$DIGEST_IMAGE" ]] || { echo 'New revision image does not match the selected immutable image digest.' >&2; return 1; }
     [[ "$CANDIDATE_PERCENT" == 0 ]] || { echo "Candidate tag reports $CANDIDATE_PERCENT% traffic; expected 0%." >&2; return 1; }
     [[ "$MAIN_TRAFFIC_BEFORE" == "$MAIN_TRAFFIC_AFTER" ]] || {

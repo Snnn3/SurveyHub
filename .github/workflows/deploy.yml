@@ -64,11 +64,12 @@ on:
         description: 'Choose a normal release, rollback, or no-traffic UAT candidate redeploy.'
         type: choice
         options:
+          - auto
           - release
           - rollback
           - candidate_redeploy
         required: true
-        default: release
+        default: auto
       image_tag:
         description: 'Rollback/candidate: full commit SHA of an existing image. Leave empty for a normal release.'
         type: string
@@ -96,7 +97,7 @@ jobs:
   # image already published by this workflow.
   # ----------------------------------------------------------------------------
   test:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deployment_mode == 'release')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deployment_mode == 'release' || (inputs.deployment_mode == 'auto' && inputs.image_tag == ''))
     uses: ./.github/workflows/ci-docker.yml
     with:
       source_ref: ${{ github.sha }}
@@ -135,9 +136,9 @@ jobs:
       # Image tag = current commit SHA or existing rollback/candidate SHA.
       IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
       INPUT_IMAGE_TAG: ${{ inputs.image_tag }}
-      DEPLOYMENT_MODE: ${{ inputs.deployment_mode || 'release' }}
+      DEPLOYMENT_MODE: ${{ (inputs.deployment_mode == 'auto' && inputs.image_tag != '' && 'rollback') || (inputs.deployment_mode == 'auto' && 'release') || inputs.deployment_mode || 'release' }}
       CANDIDATE_TAG: ${{ inputs.candidate_tag }}
-      ROLLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.deployment_mode == 'rollback' }}
+      ROLLBACK: ${{ github.event_name == 'workflow_dispatch' && (inputs.deployment_mode == 'rollback' || (inputs.deployment_mode == 'auto' && inputs.image_tag != '')) }}
     steps:
       # ------------------------------------------------------------------------
       # 1. Get the source code (no git credentials kept on the runner)
@@ -164,9 +165,6 @@ jobs:
               ;;
             *) echo 'Invalid deployment_mode.'; exit 1 ;;
           esac
-          if [[ "$DEPLOYMENT_MODE" != release ]]; then
-            IMAGE_TAG="$INPUT_IMAGE_TAG"
-          fi
           [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo 'Image tag must be a full 40-character commit SHA.'; exit 1; }
 
       # ------------------------------------------------------------------------
