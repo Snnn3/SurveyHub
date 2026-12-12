@@ -132,7 +132,18 @@ Before changing either Cloud Run resource, `deploy/release.sh` reads its configu
 
 Before running **Deploy SurveyHub** on `main`, restrict the GitHub `demo` environment to deployments from `main` only. Also confirm the `DATABASE_URL` secret and `s7c512824-app-secret-1` each have an accessible latest version; the workflow does not create secret versions.
 
-For a manual rollback, run **Deploy SurveyHub** from `main` with `image_tag` set to the full SHA of an image published by this workflow. CI and build are skipped because that image's commit passed CI when published. The rollback checks the current Cloud Run service configuration, then switches only the service image and traffic; it does not inspect or execute the migration job or change runtime settings.
+For a manual rollback, run **Deploy SurveyHub** from `main`, choose `rollback`, and set `image_tag` to the full SHA of an image published by this workflow. CI and build are skipped because that image's commit passed CI when published. The rollback checks the current Cloud Run service configuration, then switches only the service image and traffic; it does not inspect or execute the migration job or change runtime settings.
+
+### UAT candidate redeploy without main traffic (Issue #120)
+
+Use this mode only when an authorized release operator has approved a redeploy in the assigned pre-release environment for UAT-S3-02. It creates a fresh revision from an image that is already in the team Artifact Registry; a generated revision suffix ensures a new revision even when the image is unchanged. It does not build or push an image, inspect or run the migration job, or shift the service's main traffic. The `--no-traffic` deployment pins any current `LATEST` traffic to the revision it was using before the redeploy; the candidate is reachable through its separate tagged URL. See Google's [Cloud Run revision guidance](https://docs.cloud.google.com/run/docs/managing/revisions) and [`gcloud run services update` flags](https://docs.cloud.google.com/sdk/gcloud/reference/run/services/update).
+
+1. Before the operation, the independent tester records the exact SHA/revision and confirms the synthetic survey, receipt and summary are available in the UAT-S3-02 before/after form in the [UAT tester packet](../../sprints/sprint-3/uat-team-test-package.md). Keep candidate deployments frozen during the test.
+2. In GitHub Actions, open **Deploy SurveyHub** from `main`; choose `candidate_redeploy`; enter the same full 40-character image SHA recorded before the operation and a new lowercase traffic tag (for example, `uat-s3-02-d59bf963-20261212`). The tag must not already be assigned on the service. Do not select `release` or `rollback` for this operation.
+3. Review the workflow summary. It must show the prior and new revision, SHA and immutable image digest, UTC operation time, tagged candidate URL, candidate tag allocation of 0%, and identical main-traffic allocations before and after. Stop and investigate if the job or smoke check fails, the tag is missing, the traffic changed, or any field is absent. Do not manually call `update-traffic` to correct a mismatch during this UAT operation.
+4. Hand the observed candidate URL, new revision, image SHA/digest and workflow run to the independent tester. The tester records the operation evidence, reopens the same synthetic survey, receipt and summary, compares values/counts, and records PASS/FAIL/BLOCKED with evidence IDs. The redeploy workflow alone does not prove persistence or constitute UAT acceptance.
+
+This mode is separate from the first candidate release in Issue #104, which has its own release/migration sequence. Do not use this path for production or another team's service. No candidate redeployment is performed by opening or merging a code PR.
 
 ## Cloud Run deployment evidence (Issue #22)
 
