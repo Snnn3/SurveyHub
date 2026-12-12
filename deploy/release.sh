@@ -184,7 +184,13 @@ print(chr(9).join((candidate.get("revisionName", ""), candidate.get("url", ""), 
 ' "$CANDIDATE_TAG")"
     IFS=$'\t' read -r DEPLOYED_REVISION SERVICE_URL CANDIDATE_PERCENT MAIN_TRAFFIC_AFTER <<< "$AFTER_DATA"
     DEPLOYED_AT_UTC="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-    DEPLOYED_REVISION_IMAGE="$(gcloud run revisions describe "$DEPLOYED_REVISION" --project "$PROJECT_ID" --region "$REGION" --format='value(spec.containers[0].image)')"
+    REVISION_CONFIG="$(gcloud run revisions describe "$DEPLOYED_REVISION" --project "$PROJECT_ID" --region "$REGION" --format=json || true)"
+    DEPLOYED_REVISION_IMAGE="$(printf '%s' "$REVISION_CONFIG" | python3 -c '
+import json, sys
+revision = json.load(sys.stdin)
+containers = revision.get("spec", {}).get("containers") or revision.get("containers") or revision.get("template", {}).get("containers") or revision.get("spec", {}).get("template", {}).get("spec", {}).get("containers") or []
+print(containers[0].get("image", "") if containers else "")
+' || true)"
 
     if [[ -n "${GITHUB_ENV:-}" ]]; then
       {
