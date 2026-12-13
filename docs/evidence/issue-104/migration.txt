@@ -12,7 +12,7 @@ Command: npm run db:migrate:deploy
 node.exe : warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please 
 migrate to a Prisma config file (e.g., `prisma.config.ts`).
 At line:1 char:1
-+ & "C:\Program Files\nodejs/node.exe" "C:\Users\lchan\AppData\Roaming\ ...
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\<REDACTED>\AppData\Roaming\ ...
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (warn The config...ma.config.ts`).:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError

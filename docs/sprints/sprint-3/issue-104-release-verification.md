@@ -17,6 +17,11 @@ All Sprint 3 dependencies were reviewed by teammates and merged into `sprint-3-s
 - **PR #112** (Issue #101 — F-08 type-aware summary charts & export controls) — merged at `6b5d5cc`
 - **PR #113** (Issue #102 — post-Sprint-1 security matrix & F-08 E2E journeys) — merged at `97c6d5b`
 - **PR #114** (Issue #103 — versioned independent UAT plan & defect/debt register v1.2) — merged at `6fe1bbd`
+- **PR #115** (Issue #104 — Sprint 3 staging verification record on `6fe1bbd`) — merged at `ec512ef`
+- **PR #117** (Issue #104 — release review fixes: path redaction, shared export aggregation, CI trigger) — merged at `1d9ea7e`
+- **PR #119** (Issue #118 — independent UAT tester packet) — merged at `d59bf96`
+- **PR #121** (Issue #120 — no-traffic candidate redeploy path for `UAT-S3-02`) — merged at `6a7b20c`
+- **PR #122** (Issue #104/#106 — Sprint 3 final delivery evidence package & `Deliverable_3_draft.pdf`) — merged at `ae308fd`
 
 ## Environment and Database Isolation
 
@@ -43,12 +48,12 @@ All Sprint 3 dependencies were reviewed by teammates and merged into `sprint-3-s
 - Windows Store `bash`/`python3` launcher aliases are access-denied on this host; installed Git Bash (`C:\Program Files\Git\bin\bash.exe`) and Python (`C:\Python314\python.exe`) executed the equivalent deploy safety checks.
 - Four opt-in `e2e/d2-demo-evidence.spec.ts` screenshot capture cases are skipped by default during standard `npm run test:e2e`; all 10 required regression specs passed.
 
-## Release Gates & Sequencing
+## Release Gates & Sequencing (Reconciled 13 Dec 2026)
 
 Per Issue #104's sequencing clarification for Issue #103:
 
-1. **Completed — staging verification review:** PR #115 (`feature/104-sprint3-release-verification` → `sprint-3-staging`) merged at `ec512ef1642cda1a5d4d026f09f015a551f7d724`. The recorded build/regression/E2E evidence is for code SHA `6fe1bbd094cc78a74252260d9980d07737350266`; the later commits through `ec512ef` update Issue #104 evidence documentation only. Issue #104 AC1 is complete.
-2. **Pending — pre-release candidate handoff for Issue #103:** No candidate has been deployed. Deploy the selected `sprint-3-staging` code to the designated pre-release environment (run `${TEAM_PREFIX}-migrate --wait` before updating the service image, use `--update-env-vars` only, and keep secrets in Secret Manager), then record the exact deployed SHA, URL, Cloud Run revision, and safe access details for the independent UAT run in [`docs/evidence/issue-103-uat-and-register.md`](../../evidence/issue-103-uat-and-register.md).
-3. **Pending — defect disposition (AC5):** Fix accepted critical/major UAT findings through reviewed PRs into `sprint-3-staging` and record the independent retest, or explicitly record blockers.
-4. **Pending — final release PR & tag (AC2):** The release PR from `release/104-final-delivery` to `main` is for teammate review and remains a draft until Issue #103's independent UAT and finding disposition are complete. Before release, obtain teammate approval, merge the reviewed release PR, and tag the exact merged commit `v1.0.0-final`.
-5. **Pending — final deployment, smoke checks, and durable-data verification (AC3–AC4):** After the release gates above, deploy `v1.0.0-final` via `Deploy SurveyHub`, run post-deployment smoke checks, verify previously persisted data remains retrievable after redeploy/restart, and record full commit SHA, Artifact Registry image digest, Cloud Run revision, traffic, public URL, and Actions run.
+1. **Completed — staging verification review (AC1):** PR #115 (`feature/104-sprint3-release-verification` → `sprint-3-staging`) merged at `ec512ef1642cda1a5d4d026f09f015a551f7d724` (recording `6fe1bbd`), followed by reviewed PRs #117, #119, #121, and #122 through `sprint-3-staging` `ae308fd22780efc10f65e3ddd7f1feeac0451f65`.
+2. **Completed — pre-release candidate UAT (#103):** TH-044 tested deployed candidate commit `d59bf963abea40a15b573be0d0fd675ce5e04a70` (`s7c512824-00023-hoj` → `s7c512824-uat-261212125051-14878` on 12 Dec 2026) and recorded **12 PASS, 0 FAIL, 0 BLOCKED, 0 SKIPPED** with **ACCEPT WITH RECORDED LIMITATIONS**. Issue #103 is closed. Candidate acceptance does not substitute for final-release deployment or durability evidence.
+3. **Completed — defect disposition (AC5):** On 13 Dec 2026, TH-019 accepted both Minor findings (`TH044-F01` and `TH044-F02`) as documented limitations for this course submission; zero critical or major findings remain unaddressed.
+4. **In review — final release PR & tag (AC2):** Release PR #116 (`release/104-final-delivery` → `main`) is synced with `sprint-3-staging` (`ae308fd`) for teammate approval and CI verification on the exact release commit. After approval and merge, create immutable tag `v1.0.0-final` on the merged `main` commit.
+5. **Pending — final deployment, smoke checks, and durable-data verification (AC3–AC4):** Deploy `v1.0.0-final` via `Deploy SurveyHub` (`${TEAM_PREFIX}-migrate --wait` before service update, `--update-env-vars` only, secrets in Secret Manager), run post-deployment smoke checks, verify newly created synthetic records remain retrievable after a final-release Cloud Run restart/redeployment, and record full commit SHA, Artifact Registry image digest, Cloud Run revision, traffic, public URL, and Actions run.

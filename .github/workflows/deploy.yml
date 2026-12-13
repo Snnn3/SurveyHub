@@ -2,7 +2,7 @@
 # Deploy SurveyHub to Google Cloud Run
 # ##############################################################################
 # WHAT THIS WORKFLOW DOES
-#   On every push to `main` (or a manual run) it:
+#   On every push to `main` or a manual `release` run it:
 #     1) runs the CI workflow (ci-docker.yml, job `test-and-docker`) first,
 #     2) authenticates to Google Cloud WITHOUT a key file (Workload Identity
 #        Federation),
@@ -10,9 +10,14 @@
 #     4) runs deploy/release.sh (verify image -> migrate -> update service),
 #     5) smoke-tests the public URL (deploy/smoke_test.py),
 #     6) writes a deployment summary.
-#   MANUAL ROLLBACK: run the workflow by hand and enter `image_tag` = the full
+#   MANUAL ROLLBACK: choose `rollback` and enter `image_tag` = the full
 #   40-character commit SHA of an image already published by this workflow.
-#   CI/build/migrations are skipped; the service switches to that image only.
+#   CI/build/migrations are skipped; the service switches to that image.
+#   CANDIDATE REDEPLOY: choose `candidate_redeploy`, enter an existing image SHA
+#   and a new Cloud Run traffic tag. It creates a tagged revision with no main
+#   service traffic and does not run migrations.
+#   Manual rollback and candidate runs skip CI/build; only candidate mode uses
+#   the tagged URL and it preserves the main traffic allocation.
 #
 # ⚠️ DO NOT RENAME (the lab guide refers to these names):
 #   - job `test-and-docker` (defined in ci-docker.yml, called by `test` below)
@@ -48,15 +53,30 @@ name: Deploy SurveyHub
 # ------------------------------------------------------------------------------
 # Triggers
 #   push to main      : automatic deploy
-#   workflow_dispatch : manual run; `image_tag` = rollback target (optional)
+#   workflow_dispatch : manual release, rollback, or candidate redeploy
 # ------------------------------------------------------------------------------
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
+      deployment_mode:
+        description: 'Choose a normal release, rollback, or no-traffic UAT candidate redeploy.'
+        type: choice
+        options:
+          - auto
+          - release
+          - rollback
+          - candidate_redeploy
+        required: true
+        default: auto
       image_tag:
-        description: 'Rollback: full commit SHA of an existing image. Empty deploys current main after CI.'
+        description: 'Rollback/candidate: full commit SHA of an existing image. Leave empty for a normal release.'
+        type: string
+        required: false
+        default: ''
+      candidate_tag:
+        description: 'Candidate redeploy only: a new lowercase Cloud Run traffic tag (for example uat-s3-02-d59bf963-20261212).'
         type: string
         required: false
         default: ''
@@ -73,18 +93,17 @@ concurrency:
 jobs:
   # ----------------------------------------------------------------------------
   # Job 1: run the existing CI workflow (including `test-and-docker`).
-  # It runs only for normal `main` deployments. Rollback targets an image that
-  # passed this CI when it was originally built.
+  # It runs only for normal `main` releases. Rollback/candidate modes use an
+  # image already published by this workflow.
   # ----------------------------------------------------------------------------
   test:
-    if: github.ref == 'refs/heads/main' && inputs.image_tag == ''
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deployment_mode == 'release' || (inputs.deployment_mode == 'auto' && inputs.image_tag == ''))
     uses: ./.github/workflows/ci-docker.yml
     with:
       source_ref: ${{ github.sha }}
 
   # ----------------------------------------------------------------------------
-  # Job 2: build, migrate, deploy, smoke-test.
-  # ⭐ IMPORTANT: only runs after CI passes.
+  # Job 2: build/migrate/release, roll back, or redeploy a no-traffic candidate.
   # ----------------------------------------------------------------------------
   deploy:
     needs: test
@@ -93,7 +112,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       (needs.test.result == 'success' ||
        (github.event_name == 'workflow_dispatch' &&
-        inputs.image_tag != '' &&
+        inputs.deployment_mode != 'release' &&
         needs.test.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -114,9 +133,12 @@ jobs:
       JWT_SECRET_NAME: ${{ vars.JWT_SECRET_NAME }}
       WIF_PROVIDER: ${{ vars.WIF_PROVIDER }}
       WIF_SERVICE_ACCOUNT: ${{ vars.WIF_SERVICE_ACCOUNT }}
-      # Image tag = commit SHA (or the rollback SHA that was typed in).
+      # Image tag = current commit SHA or existing rollback/candidate SHA.
       IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
-      ROLLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.image_tag != '' }}
+      INPUT_IMAGE_TAG: ${{ inputs.image_tag }}
+      DEPLOYMENT_MODE: ${{ (inputs.deployment_mode == 'auto' && inputs.image_tag != '' && 'rollback') || (inputs.deployment_mode == 'auto' && 'release') || inputs.deployment_mode || 'release' }}
+      CANDIDATE_TAG: ${{ inputs.candidate_tag }}
+      ROLLBACK: ${{ github.event_name == 'workflow_dispatch' && (inputs.deployment_mode == 'rollback' || (inputs.deployment_mode == 'auto' && inputs.image_tag != '')) }}
     steps:
       # ------------------------------------------------------------------------
       # 1. Get the source code (no git credentials kept on the runner)
@@ -131,6 +153,18 @@ jobs:
         run: |
           test -n "$WIF_PROVIDER" && test -n "$WIF_SERVICE_ACCOUNT"
           source deploy/validate-resources.sh
+          case "$DEPLOYMENT_MODE" in
+            release)
+              [[ -z "$INPUT_IMAGE_TAG" && -z "$CANDIDATE_TAG" ]] || { echo 'Release mode does not accept image_tag or candidate_tag.'; exit 1; }
+              ;;
+            rollback)
+              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "$INPUT_IMAGE_TAG" && -z "$CANDIDATE_TAG" ]] || { echo 'Rollback mode requires image_tag and does not accept candidate_tag.'; exit 1; }
+              ;;
+            candidate_redeploy)
+              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "$INPUT_IMAGE_TAG" && -n "$CANDIDATE_TAG" ]] || { echo 'Candidate redeploy requires image_tag and candidate_tag.'; exit 1; }
+              ;;
+            *) echo 'Invalid deployment_mode.'; exit 1 ;;
+          esac
           [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo 'Image tag must be a full 40-character commit SHA.'; exit 1; }
 
       # ------------------------------------------------------------------------
@@ -145,10 +179,10 @@ jobs:
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
       # ------------------------------------------------------------------------
-      # 4. Build and push the SurveyHub image from the root Dockerfile.
+      # 4. Build and push the SurveyHub image for a normal release only.
       # ------------------------------------------------------------------------
       - name: Build and push image
-        if: env.ROLLBACK != 'true'
+        if: env.DEPLOYMENT_MODE == 'release'
         run: |
           source deploy/validate-resources.sh
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
@@ -158,30 +192,55 @@ jobs:
           docker push "$IMAGE"
 
       # ------------------------------------------------------------------------
-      # 5. Verify image -> run migration job -> update the Cloud Run service
-      #    (all logic lives in deploy/release.sh). Exports SERVICE_URL and
-      #    DEPLOYED_IMAGE for the next steps.
+      # 5. The shared script validates the image and performs the selected mode.
+      #    Candidate redeploy skips migrations and traffic changes.
       # ------------------------------------------------------------------------
-      - name: Verify image, migrate and deploy
+      - name: Verify image and deploy selected mode
         run: bash deploy/release.sh
 
       # ------------------------------------------------------------------------
-      # 6. Smoke test the live URL (Python standard library only).
+      # 6. Smoke test the selected public URL (Python standard library only).
       # ------------------------------------------------------------------------
-      - name: Smoke test public URL
-        run: python3 deploy/smoke_test.py "$SERVICE_URL"
+      - name: Smoke test deployed URL
+        run: |
+          python3 deploy/smoke_test.py "$SERVICE_URL"
+          echo 'SMOKE_TEST_RESULT=passed' >> "$GITHUB_ENV"
 
       # ------------------------------------------------------------------------
       # 7. Deployment summary shown on the workflow run page
       # ------------------------------------------------------------------------
       - name: Record deployment
+        if: >-
+          always() &&
+          ((env.DEPLOYMENT_MODE == 'candidate_redeploy' && env.DEPLOYED_REVISION != '') ||
+           (env.DEPLOYMENT_MODE != 'candidate_redeploy' && success()))
         run: |
-          {
-            echo '### SurveyHub deployment'
-            echo "- Commit image tag: \`$IMAGE_TAG\`"
-            echo "- Digest: \`$DEPLOYED_IMAGE\`"
-            echo "- Rollback: $ROLLBACK"
-            echo "- Revision: $DEPLOYED_REVISION"
-            echo "- URL: $SERVICE_URL"
-            echo '- Smoke test: passed (database health, UI, unauthenticated API guard).'
-          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$DEPLOYMENT_MODE" == candidate_redeploy ]]; then
+            {
+              echo '### SurveyHub UAT candidate redeployment'
+              echo "- Operation time (UTC): $DEPLOYED_AT_UTC"
+              echo "- Image commit SHA: \`$IMAGE_TAG\`"
+              echo "- Resolved image digest: \`$DEPLOYED_IMAGE\`"
+              echo "- Previous ready revision: \`$OLD_REVISION\`"
+              echo "- New candidate revision: \`$DEPLOYED_REVISION\`"
+              echo "- Revision image: \`$DEPLOYED_REVISION_IMAGE\`"
+              echo "- Candidate tag: \`$CANDIDATE_TAG\`"
+              echo "- Candidate URL: $SERVICE_URL"
+              echo "- Main traffic before: \`$MAIN_TRAFFIC_BEFORE\`"
+              echo "- Main traffic after: \`$MAIN_TRAFFIC_AFTER\`"
+              echo "- Candidate tag allocation: ${CANDIDATE_PERCENT}% (expected 0%)."
+              echo '- The deployment command used --no-traffic and did not call update-traffic.'
+              echo '- Migration job: not run; image was already published.'
+              echo "- Candidate URL smoke test: ${SMOKE_TEST_RESULT:-not completed}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo '### SurveyHub deployment'
+              echo "- Commit image tag: \`$IMAGE_TAG\`"
+              echo "- Digest: \`$DEPLOYED_IMAGE\`"
+              echo "- Rollback: $ROLLBACK"
+              echo "- Revision: $DEPLOYED_REVISION"
+              echo "- URL: $SERVICE_URL"
+              echo '- Smoke test: passed (database health, UI, unauthenticated API guard).'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

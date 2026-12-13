@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-11T10:09:11.570Z",
+  "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70",
+  "scopeNote": "Isolated local Docker PostgreSQL 16 + Node production server check; Cloud Run production restart/redeploy check remains pending final release and GCP billing restoration.",
+  "surveyId": "9c73ea74-8c0d-4cec-b66e-93c52bc5c36b",
+  "responseId": "e6023619-3518-459f-bb3c-d9903c090914",
+  "beforeRestart": {
+    "status": 200,
+    "sha256": "804a64bb81b08ac92586a26c509a757ca1308061f05280bab1c8db16ebea2cbe"
+  },
+  "afterApiRestart": {
+    "status": 200,
+    "sha256": "804a64bb81b08ac92586a26c509a757ca1308061f05280bab1c8db16ebea2cbe"
+  },
+  "afterDbAndApiRestart": {
+    "status": 200,
+    "sha256": "804a64bb81b08ac92586a26c509a757ca1308061f05280bab1c8db16ebea2cbe"
+  },
+  "allSha256Match": true
+}

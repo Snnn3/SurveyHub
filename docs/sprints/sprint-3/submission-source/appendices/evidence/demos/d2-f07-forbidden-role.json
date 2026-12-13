@@ -1,0 +1,8 @@
+{
+  "request": "GET /api/surveys/b12835e9-183e-4d51-a8aa-ce71bf402e71/summary",
+  "callerRole": "RESPONDENT",
+  "status": 403,
+  "errorCode": "FORBIDDEN_ROLE",
+  "responseContainsSurveyData": false,
+  "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+}

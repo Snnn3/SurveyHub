@@ -1,0 +1,97 @@
+{
+  "assessedSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70",
+  "environment": "Isolated local production build + Docker PostgreSQL 16 (surveyhub)",
+  "checks": [
+    {
+      "name": "Unauthenticated identified response browser",
+      "request": "GET /api/surveys/9c73ea74-8c0d-4cec-b66e-93c52bc5c36b/responses",
+      "status": 401,
+      "body": {
+        "success": false,
+        "error": {
+          "code": "TOKEN_REQUIRED",
+          "message": "Authentication token is required."
+        }
+      }
+    },
+    {
+      "name": "Respondent requesting owner summary",
+      "request": "GET /api/surveys/9c73ea74-8c0d-4cec-b66e-93c52bc5c36b/summary",
+      "callerRole": "RESPONDENT",
+      "status": 403,
+      "body": {
+        "success": false,
+        "error": {
+          "code": "FORBIDDEN_ROLE",
+          "message": "Your role does not allow this operation."
+        }
+      }
+    },
+    {
+      "name": "Non-owner requesting JSON export",
+      "request": "GET /api/surveys/9c73ea74-8c0d-4cec-b66e-93c52bc5c36b/export?format=json",
+      "callerRole": "SURVEY_OWNER (owner2)",
+      "status": 403,
+      "body": {
+        "success": false,
+        "error": {
+          "code": "FORBIDDEN_OWNERSHIP",
+          "message": "You do not own this survey."
+        }
+      }
+    },
+    {
+      "name": "Non-owner requesting identified response browser",
+      "request": "GET /api/surveys/9c73ea74-8c0d-4cec-b66e-93c52bc5c36b/responses",
+      "callerRole": "SURVEY_OWNER (owner2)",
+      "status": 403,
+      "body": {
+        "success": false,
+        "error": {
+          "code": "FORBIDDEN_OWNERSHIP",
+          "message": "You do not own this survey."
+        }
+      }
+    },
+    {
+      "name": "Owner requesting anonymous raw response browser",
+      "request": "GET /api/surveys/f75c0765-e849-469d-bc0c-0d875bf3b8f9/responses",
+      "callerRole": "SURVEY_OWNER (owner1)",
+      "status": 403,
+      "body": {
+        "success": false,
+        "error": {
+          "code": "ANONYMOUS_RAW_RESPONSES_DISABLED",
+          "message": "Individual response browsing is disabled for anonymous surveys."
+        }
+      }
+    },
+    {
+      "name": "Missing required answers rule rejection (unanswered required questions)",
+      "request": "POST /api/surveys/9c73ea74-8c0d-4cec-b66e-93c52bc5c36b/responses",
+      "callerRole": "RESPONDENT (resp1)",
+      "status": 400,
+      "body": {
+        "success": false,
+        "error": {
+          "code": "MISSING_REQUIRED_QUESTIONS",
+          "message": "Required questions must be answered.",
+          "details": {
+            "questionIds": [
+              "5b7b859f-e333-4904-a468-181a363532b4",
+              "031bcee2-7126-4af2-ac0a-fa6fd45a27d4"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Anonymous JSON export omits raw text and identity",
+      "request": "GET /api/surveys/f75c0765-e849-469d-bc0c-0d875bf3b8f9/export?format=json",
+      "callerRole": "SURVEY_OWNER (owner1)",
+      "status": 200,
+      "containsSentinelText": false,
+      "containsRespondentEmail": false
+    }
+  ]
+}

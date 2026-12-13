@@ -11,7 +11,7 @@ Command: npm test
 
 node.exe : PASS tests/survey-lifecycle.test.ts (37.382 s)
 At line:1 char:1
-+ & "C:\Program Files\nodejs/node.exe" "C:\Users\lchan\AppData\Roaming\ ...
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\<REDACTED>\AppData\Roaming\ ...
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (PASS tests/surv...t.ts (37.382 s):String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError

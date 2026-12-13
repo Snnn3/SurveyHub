@@ -101,6 +101,54 @@ function numericStats(values: number[]) {
   };
 }
 
+type AggregateAnswer = {
+  textValue: string | null;
+  numberValue: number | null;
+  dateValue: Date | null;
+  selectedOptions: Array<{ optionId: string }>;
+};
+
+function getNumericValues(answers: Array<Pick<AggregateAnswer, 'numberValue'>>) {
+  return answers
+    .map((answer) => answer.numberValue)
+    .filter((value): value is number => value !== null && Number.isInteger(value));
+}
+
+function countNumericValues(values: number[]) {
+  const counts = new Map<number, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return counts;
+}
+
+function countNonEmptyTextAnswers(answers: Array<Pick<AggregateAnswer, 'textValue'>>) {
+  return answers.filter((answer) => typeof answer.textValue === 'string' && answer.textValue.trim().length > 0).length;
+}
+
+function countOptionAnswers(
+  answers: Array<Pick<AggregateAnswer, 'selectedOptions'>>,
+  options: Array<{ id: string }>
+) {
+  const counts = new Map<string, number>(options.map(({ id }) => [id, 0] as const));
+  let answeredCount = 0;
+  for (const answer of answers) {
+    if (answer.selectedOptions.length > 0) answeredCount += 1;
+    for (const { optionId } of answer.selectedOptions) {
+      if (counts.has(optionId)) counts.set(optionId, (counts.get(optionId) ?? 0) + 1);
+    }
+  }
+  return { answeredCount, counts };
+}
+
+function countDateAnswers(answers: Array<Pick<AggregateAnswer, 'dateValue'>>) {
+  const counts = new Map<string, number>();
+  for (const answer of answers) {
+    if (!answer.dateValue) continue;
+    const date = answer.dateValue.toISOString().slice(0, 10);
+    counts.set(date, (counts.get(date) ?? 0) + 1);
+  }
+  return [...counts].sort(([left], [right]) => left.localeCompare(right));
+}
+
 function aggregateRow(
   survey: { id: string; title: string; totalResponses: number },
   question: { id: string; orderIndex: number; prompt: string; questionType: QuestionType },
@@ -175,16 +223,15 @@ async function aggregateCsv(surveyId: string): Promise<string> {
   for (const question of survey.questions) {
     const isOptionQuestion = optionQuestionTypes.has(question.questionType);
     const isTextQuestion = textQuestionTypes.has(question.questionType);
-    const numericValues = question.answers
-      .map((answer) => answer.numberValue)
-      .filter((value): value is number => value !== null && Number.isInteger(value));
+    const numericValues = getNumericValues(question.answers);
+    const numericCounts = countNumericValues(numericValues);
     const stats = question.questionType === QuestionType.INTEGER || question.questionType === QuestionType.RATING
       ? numericStats(numericValues)
       : { average: '', minimum: '', maximum: '' };
 
     if (question.questionType === QuestionType.RATING) {
       for (const rating of [1, 2, 3, 4, 5]) {
-        const count = numericValues.filter((value) => value === rating).length;
+        const count = numericCounts.get(rating) ?? 0;
         const percentage = numericValues.length ? Number(((count / numericValues.length) * 100).toFixed(2)) : '';
         rows.push(aggregateRow(surveySummary, question, 'count', rating, count, numericValues.length, percentage, stats));
       }
@@ -192,11 +239,9 @@ async function aggregateCsv(surveyId: string): Promise<string> {
     }
 
     if (isOptionQuestion) {
-      const answeredCount = question.answers.filter((answer) => answer.selectedOptions.length > 0).length;
+      const { answeredCount, counts } = countOptionAnswers(question.answers, question.options);
       for (const option of question.options) {
-        const count = question.answers.filter((answer) =>
-          answer.selectedOptions.some((selected) => selected.optionId === option.id)
-        ).length;
+        const count = counts.get(option.id) ?? 0;
         const percentage = answeredCount ? Number(((count / answeredCount) * 100).toFixed(2)) : '';
         rows.push(aggregateRow(surveySummary, question, 'count', option.label, count, answeredCount, percentage, stats));
       }
@@ -204,17 +249,13 @@ async function aggregateCsv(surveyId: string): Promise<string> {
     }
 
     if (isTextQuestion) {
-      const answeredCount = question.answers.filter(
-        (answer) => typeof answer.textValue === 'string' && answer.textValue.trim().length > 0
-      ).length;
+      const answeredCount = countNonEmptyTextAnswers(question.answers);
       rows.push(aggregateRow(surveySummary, question, 'answered_count', '', answeredCount, answeredCount, '', stats));
       continue;
     }
 
     if (question.questionType === QuestionType.INTEGER) {
-      const counts = new Map<number, number>();
-      for (const value of numericValues) counts.set(value, (counts.get(value) ?? 0) + 1);
-      const buckets = counts.size ? [...counts].sort(([left], [right]) => left - right) : [[null, 0] as const];
+      const buckets = numericCounts.size ? [...numericCounts].sort(([left], [right]) => left - right) : [[null, 0] as const];
       for (const [value, count] of buckets) {
         rows.push(aggregateRow(surveySummary, question, 'count', value, count, numericValues.length, '', stats));
       }
@@ -222,13 +263,8 @@ async function aggregateCsv(surveyId: string): Promise<string> {
     }
 
     if (question.questionType === QuestionType.DATE) {
-      const counts = new Map<string, number>();
-      for (const answer of question.answers) {
-        if (!answer.dateValue) continue;
-        const date = answer.dateValue.toISOString().slice(0, 10);
-        counts.set(date, (counts.get(date) ?? 0) + 1);
-      }
-      const buckets = counts.size ? [...counts].sort(([left], [right]) => left.localeCompare(right)) : [[null, 0] as const];
+      const dateCounts = countDateAnswers(question.answers);
+      const buckets: Array<[string | null, number]> = dateCounts.length ? dateCounts : [[null, 0]];
       for (const [date, count] of buckets) {
         rows.push(aggregateRow(
           surveySummary,
@@ -236,7 +272,7 @@ async function aggregateCsv(surveyId: string): Promise<string> {
           'count',
           date === null ? '' : { value: date, text: false },
           count,
-          [...counts.values()].reduce((sum, value) => sum + value, 0),
+          dateCounts.reduce((sum, [, dateCount]) => sum + dateCount, 0),
           '',
           stats
         ));
@@ -362,15 +398,12 @@ async function aggregateJson(surveyId: string) {
     };
 
     if (optionQuestionTypes.has(question.questionType)) {
-      const validAnswers = question.answers.filter((answer) => answer.selectedOptions.length > 0);
-      const answeredCount = validAnswers.length;
+      const { answeredCount, counts } = countOptionAnswers(question.answers, question.options);
       return {
         ...base,
         answeredCount,
         options: question.options.map((option) => {
-          const count = validAnswers.filter((answer) =>
-            answer.selectedOptions.some((selected) => selected.optionId === option.id)
-          ).length;
+          const count = counts.get(option.id) ?? 0;
           return {
             label: option.label,
             count,
@@ -383,16 +416,13 @@ async function aggregateJson(surveyId: string) {
     if (textQuestionTypes.has(question.questionType)) {
       return {
         ...base,
-        answeredCount: question.answers.filter(
-          (answer) => typeof answer.textValue === 'string' && answer.textValue.trim().length > 0
-        ).length,
+        answeredCount: countNonEmptyTextAnswers(question.answers),
       };
     }
 
     if (question.questionType === QuestionType.RATING || question.questionType === QuestionType.INTEGER) {
-      const values = question.answers
-        .map((answer) => answer.numberValue)
-        .filter((value): value is number => value !== null && Number.isInteger(value));
+      const values = getNumericValues(question.answers);
+      const counts = countNumericValues(values);
       const numberStats = values.length ? getNumberStats(values) : null;
       if (question.questionType === QuestionType.RATING) {
         return {
@@ -400,14 +430,12 @@ async function aggregateJson(surveyId: string) {
           answeredCount: values.length,
           ratingDistribution: [1, 2, 3, 4, 5].map((value) => ({
             value,
-            count: values.filter((answer) => answer === value).length,
+            count: counts.get(value) ?? 0,
           })),
           numberStats,
         };
       }
 
-      const counts = new Map<number, number>();
-      for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
       return {
         ...base,
         answeredCount: values.length,
@@ -417,15 +445,7 @@ async function aggregateJson(surveyId: string) {
     }
 
     if (question.questionType === QuestionType.DATE) {
-      const counts = new Map<string, number>();
-      for (const answer of question.answers) {
-        if (!answer.dateValue) continue;
-        const date = answer.dateValue.toISOString().slice(0, 10);
-        counts.set(date, (counts.get(date) ?? 0) + 1);
-      }
-      const dateCounts = [...counts]
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([date, count]) => ({ date, count }));
+      const dateCounts = countDateAnswers(question.answers).map(([date, count]) => ({ date, count }));
       return {
         ...base,
         answeredCount: dateCounts.reduce((sum, { count }) => sum + count, 0),
