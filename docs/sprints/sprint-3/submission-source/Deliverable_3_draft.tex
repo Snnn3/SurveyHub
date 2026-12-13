@@ -471,7 +471,7 @@ Read-only smoke checks passed on 10 December, and TH-044 confirmed unchanged sav
 Requirements/contracts before implementation & SRS, contracts and reviewed Issue/PR history are embedded and aligned with \texttt{v1.0.0-final}. & Complete \\
 Required features implemented & F-01--F-08 and Lab 7 are merged in \texttt{main} at \texttt{v1.0.0-final} (\texttt{2fb799b}). & Complete \\
 Automated regression and meaningful assertions & CI \#49091334330 (144/144 Jest, 11/15 E2E with 4 opt-in D2 specs skipped), 20/20 client components, 21-route security matrix (4/4), and \texttt{NFR-PERF-01} (\texttt{p95} 20.327~ms) all passed on \texttt{2fb799b}. & Complete \\
-Teammate reviews and staging integration & All Sprint 1--3 feature PRs and release PR \#116 reviewed by teammate; Issue \#105 PR \#123 opened for review. & Complete \\
+Teammate reviews and staging integration & All Sprint 1--3 feature PRs, release PR \#116, and Issue \#105 PR \#123 reviewed and merged by teammate. & Complete \\
 Independent acceptance and retests & TH-044 recorded 12 PASS / 0 FAIL / 0 BLOCKED and \emph{ACCEPT WITH RECORDED LIMITATIONS} on candidate \texttt{d59bf963}; three historical defects retested PASS. \texttt{TH044-F01} and \texttt{TH044-F02} accepted by TH-019 as unfixed Minor limitations on 13 Dec 2026. & Candidate accepted with limitations \\
 Final release on main and immutable tag & PR \#116 approved by \texttt{@YummieGG} and merged to \texttt{main} at \texttt{2fb799b605061ea2948ff6892d3fc4933280a94a}; immutable tag \texttt{v1.0.0-final} pushed; Issue \#104 closed. & Complete \\
 Deployment of exact final release & Deployed \texttt{v1.0.0-final} via \texttt{Deploy SurveyHub} (\#49091334330, \texttt{s7c512824-00023-77j}) and redeployed (\#49094719172, \texttt{s7c512824-00024-vdw}, 100\% traffic) to \url{https://s7c512824-4d7hbszvwq-as.a.run.app}; smoke checks passed. & Complete \\
@@ -608,7 +608,7 @@ The following source documents are embedded so the assessed PDF can be read with
 
 \section{Appendix G: Sprint 3 F-08 Contract and STS}
 \label{app:sprint3}
-\noindent\textbf{Status note.} AC-S3-11 in the source contract records Issue \#63's original CSV-only scope. Later Issues \#99, \#100 and \#101 added JSON export, response browsing and charts; those PRs are integrated on the current staging candidate and covered by the d59 CI run and TH-044 UAT-S3-01. TH-044 accepted the candidate with recorded limitations; this does not establish a final \texttt{main} release.
+\noindent\textbf{Status note.} AC-S3-11 in the source contract records Issue \#63's original CSV-only scope and subsequent Issues \#99, \#100, \#101, and \#102 (JSON export, response browsing, charts, and security/E2E), all reviewed, merged, and released in \texttt{v1.0.0-final} (\texttt{2fb799b6}, PR \#116). TH-044's candidate UAT acceptance on \texttt{d59bf963} with recorded limitations remains disclosed separately.
 \lstinputlisting[style=source,caption={F-08 final feature contract, acceptance criteria and STS}]{appendices/specifications/sprint3-f-08.md}
 
 \section{Appendix H: Reproducible Setup and Current README}
@@ -617,7 +617,7 @@ The following source documents are embedded so the assessed PDF can be read with
 
 \section{Appendix I: Independent UAT Plan and Tester Packet}
 \label{app:uat}
-\noindent The Issue \#103 plan/register is updated through version 1.4 with the completed candidate run, TH-044's independent acceptance, and TH-019's disposition of both Minor findings. The original blank tester packet is retained as a historical handoff form; Appendix M contains the results and acceptance decision supplied by TH-044. Final-release acceptance remains outstanding.
+\noindent The Issue \#103 plan/register is updated through version 1.4 with the completed candidate run, TH-044's independent acceptance, and TH-019's disposition of both Minor findings. The original blank tester packet is retained as a historical handoff form; Appendix M contains the results and acceptance decision supplied by TH-044. Candidate UAT on \texttt{d59bf963} is preserved separately from the final \texttt{v1.0.0-final} release and Cloud Run durability verification in Part D and Appendix L.
 
 \lstinputlisting[style=source,caption={Issue \#103 UAT plan, test cases and finding/debt register}]{appendices/specifications/issue-103-uat-plan-and-register.md}
 \lstinputlisting[style=source,caption={Original blank UAT tester packet; preserved as the pre-run handoff template}]{appendices/specifications/uat-team-test-package.md}
@@ -636,7 +636,7 @@ The following source documents are embedded so the assessed PDF can be read with
 \section{Appendix L: Current Candidate, CI and Release-Gate Evidence}
 \label{app:current-evidence}
 \lstinputlisting[style=source,caption={Current-status and candidate-deployment addendum, updated 13 December 2026}]{appendices/evidence/current-status-addendum.md}
-\lstinputlisting[style=output,caption={Measured NFR-PERF-01 benchmark on candidate SHA d59bf963 (11 December 2026)}]{appendices/evidence/nfr-perf-01.json}
+\lstinputlisting[style=output,caption={Measured NFR-PERF-01 benchmark on final tag v1.0.0-final SHA 2fb799b605061ea2948ff6892d3fc4933280a94a (13 December 2026, p95 = 20.327 ms)}]{appendices/evidence/nfr-perf-01.json}
 \lstinputlisting[style=output,caption={Isolated Docker PostgreSQL + API NFR-DATA-01 restart check on SHA d59bf963 (11 December 2026)}]{appendices/evidence/nfr-data-01-local-restart.json}
 \lstinputlisting[style=output,caption={Candidate SHA d59bf963 backend API access-boundary and rule-rejection responses}]{appendices/evidence/d3-f08-access-and-rule-denials.json}
 \lstinputlisting[style=output,caption={Supplemental F-08 UI paging verification with 26 synthetic responses (13 December 2026; engineering evidence, not independent UAT)}]{appendices/evidence/engineering-supplement-2026-12-13/pagination-over-25-ui.json}
