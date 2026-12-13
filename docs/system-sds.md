@@ -2,14 +2,13 @@
 
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
-**Deliverable:** Project Deliverable 1 — Part C (15 points)
-**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.
-**Related documents:** Part A (requirements), Part B (traceability), Part E (feature contracts)
+**Deliverable:** Final Delivery — Part C (baseline originally authored for Deliverable 1 — Part C)
+**Document status:** Final release v7 aligned with `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`, merged via PR #116 on 13 December 2026). Reflects Sprint 1 (F-01..F-04), Lab 7 F-02 metadata correction (`lab-7`, PR #94), Sprint 2 (F-05..F-07 + F-08 CSV export, `v0.2.0-sprint2`, PR #97), and Sprint 3 (F-08 JSON export, identified response browser with keyset pagination, type-aware summary charts with `integerCounts`, and 21-route security matrix).
+**Related documents:** [SRS](srs.md), [feature inventory](features.md), [traceability](traceability.md), [verification](verification.md), [F-08 contract](sprints/sprint-3/f-08.md)
 
-> Status note: this is a design document. The Lab 7 F-02 metadata amendment was implemented and
-> tested on lab-7-staging; its execution evidence is recorded under Issue #86. Its main release
-> (PR #94, `48a38fd`), `lab-7` tag, Cloud Run deployment, and post-deployment checks were completed
-> under Issue #87.
+> Status note: this document describes the released architecture, data model, API boundaries, and
+> privacy design for `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`). Verification
+> outcomes are recorded in [traceability.md](traceability.md) and [verification.md](verification.md).
 
 ---
 
@@ -770,7 +769,7 @@ This section exists now because the schema must not need a breaking migration la
 
 - `Survey.mode = ANONYMOUS`.
 - `SurveyResponse.respondentId = NULL`.
-- `ResponseClaim` stores `(surveyId, userId)` only in Prisma and application code. It has no `responseId`, response foreign key, timestamp field, or reverse response lookup. During the Sprint 2 expand-and-contract rollout, the physical `response_claims.created_at` column stays present but is scrubbed and locked to constant epoch `1970-01-01 00:00:00` via default and `BEFORE INSERT OR UPDATE` trigger so image/traffic-only rollback to `main` (`48a38fd`) continues to succeed without recording timing data; Sprint 3 drops the trigger, function, and column.
+- `ResponseClaim` stores `(surveyId, userId)` only in Prisma and application code. It has no `responseId`, response foreign key, timestamp field, or reverse response lookup. Under migration `20261126160000_scrub_response_claim_timestamp`, the physical `response_claims.created_at` column stays present in `v1.0.0-final` but is scrubbed and locked to constant epoch `1970-01-01 00:00:00` via default and `BEFORE INSERT OR UPDATE` trigger so image/traffic-only rollback compatibility is preserved without recording timing data; dropping the legacy trigger, function, and column is recorded as post-release technical debt.
 - The system knows **that** a user submitted, not **which** response is theirs.
 - No IP address, user agent or other request metadata is stored with a response.
 - The response id is a random UUID and is not derivable from the user id.
@@ -827,3 +826,4 @@ exist on the assessed commit.
 |---|---|---|---|
 | v5 | 6 Nov 2026 | Accepted Sprint 1 SDS baseline, including the health endpoint and published survey lock | Baseline |
 | v6 | 28 Nov 2026 | Issue #85 defines an owner-only metadata endpoint for PUBLISHED surveys while preserving structure and response history | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Released to main by PR #94 and deployment-verified under Issue #87. |
+| v7 | 13 Dec 2026 | Issue #105 aligns SDS status and `response_claims.created_at` contract-phase note with released `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`), including Sprint 3 F-08 endpoints (`GET /api/surveys/:id/responses`, `GET /api/surveys/:id/export?format=csv|json`, `integerCounts` in summary) | Released in `v1.0.0-final`; mapped to final verification matrix in `docs/traceability.md`. |

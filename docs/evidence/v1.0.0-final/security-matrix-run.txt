@@ -1,0 +1,22 @@
+
+> surveyhub-server@0.1.0 test
+> jest --runInBand --detectOpenHandles --forceExit tests/security-matrix.test.ts --verbose
+
+node.exe : PASS tests/security-matrix.test.ts (23.965 s)
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\lchan\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/secu...t.ts (23.965 s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #102)
+    √ keeps only login and health public and enumerates every protected Sprint 1-3 endpoint (1323 ms)
+    √ rejects missing, malformed, expired, and revoked tokens on every protected route without returning data (3390 ms)
+    √ rejects each wrong role on every survey route without changing the database (1872 ms)
+    √ denies non-owner survey operations and cross-respondent receipts without data or database changes (1873 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        24.697 s
+Ran all test suites matching /tests\\security-matrix.test.ts/i.

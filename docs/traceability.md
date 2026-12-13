@@ -1,90 +1,85 @@
-# Part B (continued): Requirements Traceability
+# Part B (continued): Requirements Traceability and Final Verification Matrix
 
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)\
 **Course:** CPE 334 Software Engineering, Semester 1/2026\
-**Deliverable:** Project Deliverable 1 — Part B (10 points across `features.md` and this document)\
-**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Lab 7 was implemented on `lab-7-staging` under PR #91. Sprint 2 release verification is recorded under Issue #64; Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.\
-**Related documents:** [SRS](srs.md), [feature inventory](features.md), [system design](system-sds.md), [Sprint 1 contracts](sprints/sprint-1/README.md), [F-05 contract](sprints/sprint-2/f-05.md), [F-06 contract](sprints/sprint-2/f-06.md), [F-07 eligibility contract](sprints/sprint-2/f-07-eligibility.md), [F-07 scheduled-close contract](sprints/sprint-2/f-07-scheduled-close.md), [F-08 contract](sprints/sprint-3/f-08.md), [Lab 7 contract review](labs/lab-07/issue-85-contract-review.md), [verification plan](verification.md)
+**Deliverable:** Final Delivery — Part C (baseline originally authored for Deliverable 1 — Part B)\
+**Document status:** Final release v6 aligned with `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`, merged via PR #116 on 13 December 2026). Maps all 16 functional requirements, 11 business rules, and 7 non-functional requirements across Sprints 1–3 and Lab 7 to actual verification evidence on `v1.0.0-final`, including live Cloud Run deployment (`s7c512824-00023-77j`) and post-redeploy durability verification (`s7c512824-00024-vdw`, 100% traffic).\
+**Related documents:** [SRS](srs.md), [feature inventory](features.md), [system design](system-sds.md), [Sprint 1 contracts](sprints/sprint-1/README.md), [F-05 contract](sprints/sprint-2/f-05.md), [F-06 contract](sprints/sprint-2/f-06.md), [F-07 eligibility contract](sprints/sprint-2/f-07-eligibility.md), [F-07 scheduled-close contract](sprints/sprint-2/f-07-scheduled-close.md), [F-08 contract](sprints/sprint-3/f-08.md), [Lab 7 contract review](labs/lab-07/issue-85-contract-review.md), [verification record](verification.md)
 
-> Status note: baseline requirement rows retain the status for the Deliverable 1 assessed commit.
-> Lab 7 acceptance criteria were implemented and verified on `lab-7-staging` under Issue #86 / PR
-> #91; see the evidence record linked above. Its main release (PR #94, `48a38fd`), `lab-7` tag,
-> Cloud Run deployment, and post-deployment checks were completed under Issue #87.
+> Status note: every `PASS` cell below cites actual automated test execution on `v1.0.0-final`
+> (`2fb799b605061ea2948ff6892d3fc4933280a94a`) in [CI run #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330)
+> (`18/18` Jest suites / `144/144` tests; `11/15` Playwright E2E passed with `4` opt-in D2 screenshot specs skipped;
+> deploy-safety checks passed) plus local `v1.0.0-final` runs recorded under [`docs/evidence/v1.0.0-final/`](evidence/v1.0.0-final/)
+> (`20/20` client component tests, `4/4` 21-route security matrix tests, and `NFR-PERF-01` benchmark).
+> Independent UAT by TH-044 (`12 PASS / 0 FAIL / 0 BLOCKED`, `ACCEPT WITH RECORDED LIMITATIONS`) was executed on
+> staging candidate `d59bf963abea40a15b573be0d0fd675ce5e04a70` and is **not** claimed as final-release UAT or final-release durability evidence.
 
-## 2. Traceability Matrix
+## 2. Final Requirement-to-Verification Matrix (`v1.0.0-final`)
 
-Status values: **PLANNED** (designed, not implemented), **IMPLEMENTED** (code exists, not verified),
-**VERIFIED** (real test run recorded), **FAILED**, **SKIPPED**, **DEFERRED** (later sprint).
+Status values: **PASS** (actual automated/measured check passed on `v1.0.0-final` `2fb799b605061ea2948ff6892d3fc4933280a94a`),
+**PARTIAL** (automated subset passed; one or more release/operational checks remain incomplete or partial),
+**FAIL**, **SKIPPED**, **INCOMPLETE** (required final-release verification not yet completed).
 
 ### 2.1 Functional requirements
 
-| Requirement | Summary | Feature | Sprint | Acceptance criteria | Planned verification | Status |
-|---|---|---|---|---|---|---|
-| **FR-01** | Login, logout and token revocation | F-01 | 1 | AC-F01-01..05 | STS-F01-01..05 | PLANNED |
-| **FR-02** | Current user and role, no password hash exposure | F-01 | 1 | AC-F01-03, AC-F01-06 | STS-F01-03, STS-F01-06 | PLANNED |
-| **FR-03** | Manage survey drafts | F-02 | 1 | AC-F02-01..03, AC-F02-05 | STS-F02-01..03, STS-F02-05 | PLANNED |
-| **FR-04** | Author draft questions and correct published metadata | F-02 | 1 / Lab 7 | AC-F02-04, AC-F02-10, LAB7-AC-01..04 | STS-F02-04, STS-F02-10, STS-LAB7-01..06 | PLANNED |
-| **FR-05** | Publish survey | F-02 | 1 | AC-F02-06, AC-F02-07 | STS-F02-06, STS-F02-07 | PLANNED |
-| **FR-06** | Close survey | F-02 | 1 | AC-F02-08, AC-F02-11 | STS-F02-08, STS-F02-11 | PLANNED |
-| **FR-07** | Browse published surveys and load a survey form | F-03 | 1 | AC-F03-01, AC-F03-02 | STS-F03-01, STS-F03-02 | PLANNED |
-| **FR-08** | Take and submit survey | F-03 | 1 | AC-F03-03..07, AC-F03-09 | STS-F03-03..07, STS-F03-09 | PLANNED |
-| **FR-09** | Persisted identified receipt and anonymous confirmation | F-03, F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60), [Issue #107](https://github.com/Snnn3/SurveyHub/issues/107) | 1, 2 | AC-F03-03, AC-F03-10, AC-F05-06..07 | STS-F03-03, STS-F03-10, STS-F05-06, STS-F05-09 | PLANNED |
-| **FR-10** | Aggregate summary, F-06 formats, and F-08 chart presentation | F-04, F-06, F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 1, 2, 3 | AC-F04-01..04, AC-F06-09, AC-S3-08 | STS-F04-01..04, STS-F06-09..11, STS-S3-09 ([F-08 contract](sprints/sprint-3/f-08.md)) | PLANNED |
-| **FR-11** | Anonymous responses | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60), [Issue #107](https://github.com/Snnn3/SurveyHub/issues/107) | 2 | AC-F05-01..10 | STS-F05-01..10 | PLANNED |
-| **FR-12** | Expanded question types and type-aware summary | F-06, [Issue #9](https://github.com/Snnn3/SurveyHub/issues/9) | 2 | AC-F06-01..12 | STS-F06-01..20 ([F-06 contract](sprints/sprint-2/f-06.md)) | PLANNED |
-| **FR-13** | CSV/JSON export | F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 3 | AC-S3-01..05, AC-S3-09..11 | STS-S3-01..06, STS-S3-08, STS-S3-10..12 ([F-08 contract](sprints/sprint-3/f-08.md)) | DEFERRED |
-| **FR-14** | Eligibility allowlist | F-07, [Issue #61](https://github.com/Snnn3/SurveyHub/issues/61) | 2 | AC-S2-03-01..07 | STS-S2-03-01..07 ([F-07 eligibility contract](sprints/sprint-2/f-07-eligibility.md)) | PLANNED |
-| **FR-15** | Scheduled close | F-07, [Issue #61](https://github.com/Snnn3/SurveyHub/issues/61) | 2 | AC-S2-04-01..07 | STS-S2-04-01..06 ([F-07 scheduled-close contract](sprints/sprint-2/f-07-scheduled-close.md)) | PLANNED |
-| **FR-16** | Browse individual responses | F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 3 | AC-S3-06..07 | STS-S3-06..08, STS-S3-11 ([F-08 contract](sprints/sprint-3/f-08.md)) | DEFERRED |
+| Requirement | Summary | Feature | Sprint | Acceptance criteria | Planned verification | Actual test file / evidence on `v1.0.0-final` | Result | Final commit |
+|---|---|---|---|---|---|---|---|---|
+| **FR-01** | Login, logout and token revocation | F-01 | 1 | AC-F01-01..05 | STS-F01-01..05 | `server/tests/auth.test.ts`, `server/tests/security-matrix.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-02** | Current user and role, no password hash exposure | F-01 | 1 | AC-F01-03, AC-F01-06 | STS-F01-03, STS-F01-06 | `server/tests/auth.test.ts`, `server/tests/security-matrix.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-03** | Manage survey drafts | F-02 | 1 | AC-F02-01..03, AC-F02-05 | STS-F02-01..03, STS-F02-05 | `server/tests/survey-lifecycle.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-04** | Author draft questions and correct published metadata | F-02 | 1 / Lab 7 | AC-F02-04, AC-F02-10, LAB7-AC-01..04 | STS-F02-04, STS-F02-10, STS-LAB7-01..06 | `server/tests/survey-lifecycle.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (`STS-LAB7-06`, CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-05** | Publish survey | F-02 | 1 | AC-F02-06, AC-F02-07 | STS-F02-06, STS-F02-07 | `server/tests/survey-lifecycle.test.ts`, `server/tests/unit/rules.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-06** | Close survey | F-02 | 1 | AC-F02-08, AC-F02-11 | STS-F02-08, STS-F02-11 | `server/tests/survey-lifecycle.test.ts`, `e2e/f07-policy.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-07** | Browse published surveys and load a survey form | F-03 | 1 | AC-F03-01, AC-F03-02 | STS-F03-01, STS-F03-02 | `server/tests/response-submission.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-08** | Take and submit survey | F-03 | 1 | AC-F03-03..07, AC-F03-09 | STS-F03-03..07, STS-F03-09 | `server/tests/response-submission.test.ts`, `server/tests/response-submission-sprint2.integration.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-09** | Persisted identified receipt and anonymous confirmation | F-03, F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60), [Issue #107](https://github.com/Snnn3/SurveyHub/issues/107) | 1, 2 | AC-F03-03, AC-F03-10, AC-F05-06..07 | STS-F03-03, STS-F03-10, STS-F05-06, STS-F05-09 | `server/tests/response-submission.test.ts`, `server/tests/f05-anonymous-mode.test.ts`, `e2e/sprint1-survey-flow.spec.ts`, `e2e/f05-anonymous-mode.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-10** | Aggregate summary, F-06 formats, and F-08 chart presentation | F-04, F-06, F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 1, 2, 3 | AC-F04-01..04, AC-F06-09, AC-S3-08 | STS-F04-01..04, STS-F06-09..11, STS-S3-09 ([F-08 contract](sprints/sprint-3/f-08.md)) | `server/tests/survey-summary.test.ts`, `client` component tests (`20/20`, `docs/evidence/v1.0.0-final/client-components.txt`), `e2e/f08-analytics-export-browser.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-11** | Anonymous responses | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60), [Issue #107](https://github.com/Snnn3/SurveyHub/issues/107) | 2 | AC-F05-01..10 | STS-F05-01..10 | `server/tests/f05-anonymous-mode.test.ts`, `server/tests/unit/anonymous-response.policy.test.ts`, `e2e/f05-anonymous-mode.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-12** | Expanded question types and type-aware summary | F-06, [Issue #9](https://github.com/Snnn3/SurveyHub/issues/9) | 2 | AC-F06-01..12 | STS-F06-01..20 ([F-06 contract](sprints/sprint-2/f-06.md)) | `server/tests/unit/f06-validators.test.ts`, `server/tests/response-submission-sprint2.integration.test.ts`, `server/tests/survey-summary.test.ts`, `e2e/f06-question-types.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-13** | CSV/JSON export | F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63), [Issue #99](https://github.com/Snnn3/SurveyHub/issues/99) | 3 | AC-S3-01..05, AC-S3-09..11 | STS-S3-01..06, STS-S3-08, STS-S3-10..12 ([F-08 contract](sprints/sprint-3/f-08.md)) | `server/tests/survey-export.test.ts`, `server/tests/unit/csv-export.test.ts`, `e2e/f08-analytics-export-browser.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-14** | Eligibility allowlist | F-07, [Issue #61](https://github.com/Snnn3/SurveyHub/issues/61) | 2 | AC-S2-03-01..07 | STS-S2-03-01..07 ([F-07 eligibility contract](sprints/sprint-2/f-07-eligibility.md)) | `server/tests/f07-eligibility.test.ts`, `server/tests/f07-policy.test.ts`, `e2e/f07-policy.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-15** | Scheduled close | F-07, [Issue #61](https://github.com/Snnn3/SurveyHub/issues/61) | 2 | AC-S2-04-01..07 | STS-S2-04-01..06 ([F-07 scheduled-close contract](sprints/sprint-2/f-07-scheduled-close.md)) | `server/tests/f07-scheduled-close.test.ts`, `server/tests/f07-policy.test.ts`, `e2e/f07-policy.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **FR-16** | Browse individual responses | F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63), [Issue #100](https://github.com/Snnn3/SurveyHub/issues/100) | 3 | AC-S3-06..07 | STS-S3-06..08, STS-S3-11 ([F-08 contract](sprints/sprint-3/f-08.md)) | `server/tests/survey-responses-browser.test.ts`, `e2e/f08-analytics-export-browser.spec.ts`, `e2e/f08-pagination-volume.spec.ts` (26-row UI paging is engineering check only, not independent UAT; CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
 
 ### 2.2 Business rules
 
-| Rule | Summary | Feature | Sprint | Acceptance criteria | Planned verification | Status |
-|---|---|---|---|---|---|---|
-| **BR-01** | One response per respondent per survey, including concurrency | F-03 | 1 | AC-F03-04 | STS-F03-04 (TDD) | PLANNED |
-| **BR-02** | Only PUBLISHED and before `closesAt` accepts responses | F-03, F-07, #72 | 1, 2 | AC-F03-05, AC-S2-04-04..07 | STS-F03-05, STS-S2-04-03..06 | PLANNED |
-| **BR-03** | Required/type/option/text validation | F-03 | 1 | AC-F03-06, AC-F03-07 | STS-F03-06, STS-F03-07 | PLANNED |
-| **BR-04** | Survey ownership boundary, including published metadata | F-02, F-04 | 1 / Lab 7 | AC-F02-09, AC-F04-03, LAB7-AC-01, LAB7-AC-04 | STS-F02-09, STS-F04-03, STS-LAB7-01, STS-LAB7-04, STS-LAB7-06 | PLANNED |
-| **BR-05** | Cross-response privacy, including anonymous receipt rules | F-03, F-04, F-05 | 1, 2 | AC-F03-08, AC-F04-02, AC-F05-06..07 | STS-F03-08, STS-F04-02, STS-F05-06..07 | PLANNED |
-| **BR-06** | Publish structure requirements | F-02 | 1 | AC-F02-07 | STS-F02-07 | PLANNED |
-| **BR-07** | Immutable published structure; metadata correction only while PUBLISHED | F-02 | 1 / Lab 7 | AC-F02-10, LAB7-AC-02..04 | STS-F02-10, STS-LAB7-01..05 | PLANNED |
-| **BR-08** | Role and eligibility guard for submission | F-03, F-07, #72 | 1, 2 | AC-F03-09, AC-S2-03-03..07 | STS-F03-09, STS-S2-03-03..07 | PLANNED |
-| **BR-09** | CLOSED is terminal; invalid transitions rejected | F-02 | 1 | AC-F02-11 | STS-F02-11 | PLANNED |
-| **BR-10** | Anonymous identity/answer separation | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 2 | AC-F05-04..10 | STS-F05-04..10 | PLANNED |
-| **BR-11** | No identity in aggregates or anonymous exports; identified raw access is owner-only | F-04, F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 1, 3 | AC-F04-01, AC-S3-03, AC-S3-05..07 | STS-F04-01, STS-S3-03, STS-S3-05..08 ([F-08 contract](sprints/sprint-3/f-08.md)) | PLANNED |
+| Rule | Summary | Feature | Sprint | Acceptance criteria | Planned verification | Actual test file / evidence on `v1.0.0-final` | Result | Final commit |
+|---|---|---|---|---|---|---|---|---|
+| **BR-01** | One response per respondent per survey, including concurrency | F-03 | 1 | AC-F03-04 | STS-F03-04 (TDD) | `server/tests/response-submission.test.ts`, `server/tests/response-submission-sprint2.integration.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-02** | Only PUBLISHED and before `closesAt` accepts responses | F-03, F-07, #72 | 1, 2 | AC-F03-05, AC-S2-04-04..07 | STS-F03-05, STS-S2-04-03..06 | `server/tests/response-submission.test.ts`, `server/tests/f07-scheduled-close.test.ts`, `server/tests/response-submission-sprint2.integration.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-03** | Required/type/option/text validation | F-03, F-06 | 1, 2 | AC-F03-06, AC-F03-07, AC-F06-01..08 | STS-F03-06, STS-F03-07, STS-F06-01..16 | `server/tests/unit/rules.test.ts`, `server/tests/unit/f06-validators.test.ts`, `server/tests/response-submission.test.ts`, `server/tests/response-submission-sprint2.integration.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-04** | Survey ownership boundary, including published metadata | F-02, F-04, F-08 | 1 / Lab 7 / 3 | AC-F02-09, AC-F04-03, LAB7-AC-01, LAB7-AC-04, AC-S3-01..07 | STS-F02-09, STS-F04-03, STS-LAB7-01, STS-LAB7-04, STS-LAB7-06, STS-SEC-02 | `server/tests/survey-lifecycle.test.ts`, `server/tests/survey-summary.test.ts`, `server/tests/security-matrix.test.ts` (`docs/evidence/v1.0.0-final/security-matrix-run.txt`, CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-05** | Cross-response privacy, including anonymous receipt rules | F-03, F-04, F-05 | 1, 2 | AC-F03-08, AC-F04-02, AC-F05-06..07 | STS-F03-08, STS-F04-02, STS-F05-06..07 | `server/tests/response-submission.test.ts`, `server/tests/f05-anonymous-mode.test.ts`, `server/tests/security-matrix.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-06** | Publish structure requirements | F-02, F-06 | 1, 2 | AC-F02-07, AC-F06-02..07 | STS-F02-07, STS-U-01, STS-U-02 | `server/tests/unit/rules.test.ts`, `server/tests/unit/f06-validators.test.ts`, `server/tests/survey-lifecycle.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-07** | Immutable published structure; metadata correction only while PUBLISHED | F-02 | 1 / Lab 7 | AC-F02-10, LAB7-AC-02..04 | STS-F02-10, STS-LAB7-01..05 | `server/tests/survey-lifecycle.test.ts` (includes close-vs-metadata lock serialization, CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-08** | Role and eligibility guard for submission | F-03, F-07, #72 | 1, 2 | AC-F03-09, AC-S2-03-03..07 | STS-F03-09, STS-S2-03-03..07 | `server/tests/f07-eligibility.test.ts`, `server/tests/security-matrix.test.ts`, `server/tests/response-submission-sprint2.integration.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-09** | CLOSED is terminal; invalid transitions rejected | F-02 | 1 | AC-F02-11 | STS-F02-11 | `server/tests/survey-lifecycle.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-10** | Anonymous identity/answer separation | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 2 | AC-F05-04..10 | STS-F05-04..10 | `server/tests/f05-anonymous-mode.test.ts`, `server/tests/unit/anonymous-response.policy.test.ts`, migration `20261126160000_scrub_response_claim_timestamp` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **BR-11** | No identity in aggregates or anonymous exports; identified raw access is owner-only | F-04, F-08, [Issue #63](https://github.com/Snnn3/SurveyHub/issues/63) | 1, 3 | AC-F04-01, AC-S3-03, AC-S3-05..07 | STS-F04-01, STS-S3-03, STS-S3-05..08 ([F-08 contract](sprints/sprint-3/f-08.md)) | `server/tests/survey-summary.test.ts`, `server/tests/survey-export.test.ts`, `server/tests/survey-responses-browser.test.ts`, `e2e/f08-analytics-export-browser.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
 
 ### 2.3 Non-functional requirements
 
-| NFR | Target | Responsible feature | Sprint | Acceptance criterion | Verification | Status |
-|---|---|---|---|---|---|---|
-| **NFR-SEC-01** | Every protected endpoint rejects missing/invalid tokens with 401 and no data | F-01, cross-cutting | 1 | AC-SEC-01 | STS-SEC-01 (parameterized route matrix) | PLANNED |
-| **NFR-SEC-02** | Every forbidden role/ownership operation returns 403 and leaves data unchanged | F-01..F-04 | 1 / Lab 7 | AC-SEC-02, LAB7-AC-04 | STS-SEC-02 plus STS-F02-09, F03-08, F03-09, F04-02, F04-03, STS-LAB7-04 | PLANNED |
-| **NFR-SEC-03** | bcrypt cost 10, no plaintext password, no hash in responses | F-01 | 1 | AC-F01-06 | STS-F01-06 | PLANNED |
-| **NFR-SEC-04** | Logout revokes existing tokens | F-01 | 1 | AC-F01-05 | STS-F01-05 | PLANNED |
-| **NFR-PERF-01** | p95 of `GET /api/surveys/:id/form` < 300 ms over 50 requests on the local development environment | F-03 | 1 | AC-PERF-01 | `server/scripts/benchmark-read.ts`; result JSON in Part F | PLANNED |
-| **NFR-DATA-01** | Foreign keys and unique constraints exist; data survives API and database restart | F-02, F-03 | 1 | AC-DATA-01 | Migration inspection, STS-F03-03, documented restart check | PLANNED |
-| **NFR-PRIV-01** | Anonymous responses have no identity link and no identity fields in output | F-05, [Issue #60](https://github.com/Snnn3/SurveyHub/issues/60) | 2 | AC-F05-04..10 | STS-F05-05..06, STS-F05-08..10 database audit and response-shape assertions | PLANNED |
-
-Sprint 2 and Sprint 3 rows use `AC-S2-*`, `STS-S2-*`, `AC-S3-*` and `STS-S3-*` contract IDs. These
-requirements are not claimed as existing Sprint 1 IDs. FR-14 and FR-15 are planned for Sprint 2;
-their contracts define the acceptance and verification cases but do not claim implementation or
-verification.
+| NFR | Target | Responsible feature | Sprint | Acceptance criterion | Verification | Actual measurement / test on `v1.0.0-final` | Result | Final commit |
+|---|---|---|---|---|---|---|---|---|
+| **NFR-SEC-01** | 100% of protected endpoints reject missing/malformed/expired/revoked tokens with 401 and no data | F-01, cross-cutting | 1–3 | AC-SEC-01 | STS-SEC-01 (parameterized route matrix) | `npm test --prefix server -- tests/security-matrix.test.ts` (all 21 protected Sprint 1–3 endpoints enumerated, 4/4 tests passed; `docs/evidence/v1.0.0-final/security-matrix-run.txt`, CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **NFR-SEC-02** | 100% of forbidden role/ownership operations return 403 and leave DB unchanged | F-01..F-08 | 1–3 / Lab 7 | AC-SEC-02, LAB7-AC-04 | STS-SEC-02 plus feature authorization suites | `server/tests/security-matrix.test.ts` (`4/4` passed, `docs/evidence/v1.0.0-final/security-matrix-run.txt`), `survey-lifecycle.test.ts`, `survey-export.test.ts`, `survey-responses-browser.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **NFR-SEC-03** | bcrypt cost 10, no plaintext password, no hash in responses | F-01 | 1 | AC-F01-06 | STS-F01-06 | `server/tests/auth.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **NFR-SEC-04** | Logout revokes existing tokens (`401 TOKEN_REVOKED`) | F-01 | 1 | AC-F01-05 | STS-F01-05 | `server/tests/auth.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (`STS-E2E-02`, CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **NFR-PERF-01** | p95 of `GET /api/surveys/:id/form` < 300 ms over 50 requests on local dev environment | F-03 | 1–3 | AC-PERF-01 | `npm run bench:read --prefix server` | `p50 = 11.41 ms`, **`p95 = 20.327 ms`** (< 300 ms target), `p99 = 158.781 ms` over 50 sequential authenticated reads on Node `v24.14.1` / PostgreSQL `18.1` (`surveyhub_test`, `2026-12-13T09:16:25.129Z`; `docs/evidence/v1.0.0-final/nfr-perf-01.json`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **NFR-DATA-01** | Foreign keys & unique constraints exist; data survives API and DB/Cloud Run restart | F-02, F-03 | 1–3 | AC-DATA-01 | Migration inspection, API + DB-server restart check, Cloud Run redeploy durability check | Migrations (`20261106072026_init_baseline`, `20261126160000_scrub_response_claim_timestamp`) applied in CI `#49091334330` and Cloud Run (`s7c512824-migrate-kdt89`, `s7c512824-migrate-lmqvq`). **API / Cloud Run redeploy (`2fb799b`, PASS):** synthetic survey `367c0cd0-432b-4fdb-b308-4ebf8261f6c5` & receipt `6fb1e446-68bd-49b5-8e42-d845ed98fda7` created on `s7c512824-00023-77j` (`#49091334330`) retrieved HTTP `200` after redeploy to `s7c512824-00024-vdw` (`#49094719172`, `100%` traffic). **DB-server restart (PARTIAL on `2fb799b`):** local API + PostgreSQL 16 `docker restart` verified receipt `e6023619-3518-459f-bb3c-d9903c090914` SHA-256 unchanged (`docs/sprints/sprint-3/submission-source/appendices/evidence/nfr-data-01-local-restart.json`) on identical-code candidate `d59bf963abea40a15b573be0d0fd675ce5e04a70` (zero product-code changes to `2fb799b`), but DB-server restart was not re-executed on `2fb799b` / Cloud SQL. Distinct from the separate `PARTIAL` DB-outage recovery probe (`ENGINEERING-FAULT-DB-01`). | **PARTIAL** | `2fb799b605061ea2948ff6892d3fc4933280a94a` (DB restart: `d59bf963`) |
+| **NFR-PRIV-01** | Anonymous responses have no identity link and no identity fields in output | F-05, F-08 | 2, 3 | AC-F05-04..10, AC-S3-05..06 | STS-F05-05..06, STS-F05-08..10, STS-S3-05..08 | `server/tests/f05-anonymous-mode.test.ts`, `server/tests/survey-export.test.ts`, `server/tests/survey-responses-browser.test.ts`, `e2e/f05-anonymous-mode.spec.ts`, `e2e/f08-analytics-export-browser.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
 
 ### 2.4 Cross-cutting test suites
 
-These supplemental suites cover criteria across more than one feature. Sprint 2 feature-specific
-acceptance and test IDs are maintained in their linked contracts; cross-cutting suites will be
-added alongside implementation where they add coverage across features.
-
-| Test ID | Scope | Linked acceptance criteria | Status |
-|---|---|---|---|
-| **STS-U-01** | Reject a draft with no questions | AC-F02-07 | PLANNED |
-| **STS-U-02** | Reject a single-choice question with one option | AC-F02-07 | PLANNED |
-| **STS-U-03** | Report an omitted required answer | AC-F03-06 | PLANNED |
-| **STS-U-04** | Reject blank required and over-limit short text | AC-F03-06, AC-F03-07 | PLANNED |
-| **STS-U-05** | Calculate response percentages and rounding | AC-F04-01 | PLANNED |
-| **STS-E2E-01** | Complete owner-to-respondent survey journey and inspect summary | AC-F02-02, AC-F02-06, AC-F03-03, AC-F04-01 | PLANNED |
-| **STS-E2E-02** | Reject duplicate submission and cross-response access; verify token revocation | AC-F01-05, AC-F03-04, AC-F03-08 | PLANNED |
+| Test ID | Scope | Linked acceptance criteria | Actual test / evidence on `v1.0.0-final` | Result | Final commit |
+|---|---|---|---|---|---|
+| **STS-U-01** | Reject a draft with no questions | AC-F02-07 | `server/tests/unit/rules.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **STS-U-02** | Reject a single-choice question with one option | AC-F02-07 | `server/tests/unit/rules.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **STS-U-03** | Report an omitted required answer | AC-F03-06 | `server/tests/unit/rules.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **STS-U-04** | Reject blank required and over-limit short text | AC-F03-06, AC-F03-07 | `server/tests/unit/rules.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **STS-U-05** | Calculate response percentages and rounding | AC-F04-01 | `server/tests/unit/rules.test.ts`, `server/tests/survey-summary.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **STS-E2E-01** | Complete owner-to-respondent survey journey and inspect summary | AC-F02-02, AC-F02-06, AC-F03-03, AC-F04-01 | `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **STS-E2E-02** | Reject duplicate submission and cross-response access; verify token revocation | AC-F01-05, AC-F03-04, AC-F03-08 | `e2e/sprint1-survey-flow.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
 
 ### 2.5 Accepted Lab 7 contract traceability (Issue #85)
 
@@ -106,25 +101,19 @@ Issue #87.
 
 ## 3. Coverage and Gap Analysis
 
-### 3.1 Coverage summary
+### 3.1 Coverage summary (`v1.0.0-final`)
 
-| Requirement group | Total | Mapped | Sprint 1 executable | Later sprint |
+| Requirement group | Total | Mapped | Verified (`PASS` on `v1.0.0-final`) | Partial (disclosed) |
 |---|---:|---:|---:|---:|
-| Functional requirements | 16 | 16 | 10 | 6 |
-| Business rules | 11 | 11 | 10 | 1 |
-| Non-functional requirements | 7 | 7 | 6 | 1 |
-| **Total** | **34** | **34** | **26** | **8** |
+| Functional requirements | 16 | 16 | 16 | 0 |
+| Business rules | 11 | 11 | 11 | 0 |
+| Non-functional requirements | 7 | 7 | 6 | 1 (`NFR-DATA-01`: Cloud Run redeploy `PASS` on `2fb799b`; DB-server restart verified locally on identical-code `d59bf963`) |
+| **Total** | **34** | **34** | **33** | **1** |
 
-- No baseline requirement is unmapped.
-- FR-11, FR-12, FR-14, FR-15, BR-10 and NFR-PRIV-01 have Sprint 2 plans and remain PLANNED;
-  FR-13 and FR-16 remain DEFERRED to Sprint 3. None is missing from the traceability matrix.
-- BR-02 (scheduled close) and BR-08 (allowlist) have a Sprint 1 portion that is verified and a
-  Sprint 2 extension planned under F-07. BR-11 (raw export) has a Sprint 1 portion that is verified;
-  its export extension remains deferred to Sprint 3. The Sprint 1 portions are included in the 26.
-- Sprint 1 has executable verification planned for every one of its 26 requirements.
-- The previous draft's uncovered items were FR-04 (no edit endpoint), BR-07 (no way to modify a
-  survey), and the eligibility behaviour required by the theme's Sprint 1 example. All three are now
-  explicitly covered.
+- Zero requirements are silently deleted or unmapped.
+- All 16 FRs, 11 BRs, and 6 of 7 NFRs have passing automated and measured verification directly on `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`).
+- `NFR-DATA-01` is marked **PARTIAL** on `2fb799b`: migrations and final-release Cloud Run redeploy durability (`s7c512824-00023-77j` → `s7c512824-00024-vdw`) passed on `2fb799b`, while the database-server restart check (`nfr-data-01-local-restart.json`) was executed locally against PostgreSQL 16 on identical-code candidate `d59bf963` and not re-run on `2fb799b` / Cloud SQL. This is kept distinct from the separate `PARTIAL` DB-outage recovery probe (`ENGINEERING-FAULT-DB-01`).
+- Candidate TH-044 UAT (`12 PASS / 0 FAIL / 0 BLOCKED`, `ACCEPT WITH RECORDED LIMITATIONS` on `d59bf963`), accepted Minor limitations (`TH044-F01`, `TH044-F02`), `PARTIAL` local DB-outage recovery (`ENGINEERING-FAULT-DB-01`), engineering-only 26-row UI paging, and unperformed non-mandatory screen-reader testing are explicitly disclosed in [verification.md](verification.md).
 
 ### 3.2 Approved baseline changes
 

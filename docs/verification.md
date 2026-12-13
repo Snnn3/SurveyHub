@@ -1,4 +1,66 @@
-# Part F: Sprint 1 Verification, Demonstration Scenarios and Engineering Process Evidence
+# Verification, Product Definition of Done, and Limitations Record
+
+**System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
+**Course:** CPE 334 Software Engineering, Semester 1/2026
+**Deliverable:** Final Delivery — Parts C & D (retaining historical Sprint 1 Part F verification below)
+**Document status:** Final release v7 aligned with `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`, merged via PR #116 on 13 December 2026)
+**Related documents:** [SRS](srs.md), [feature inventory](features.md), [system design](system-sds.md), [traceability matrix](traceability.md), [F-08 contract](sprints/sprint-3/f-08.md)
+
+---
+
+## 0. Final Release Verification (`v1.0.0-final` — 13 December 2026)
+
+- **Immutable tag & commit:** `v1.0.0-final` → `2fb799b605061ea2948ff6892d3fc4933280a94a` (merge commit for reviewed release [PR #116](https://github.com/Snnn3/SurveyHub/pull/116) from `release/104-final-delivery` into `main`).
+- **Release CI / Deploy runs:**
+  - Initial final deploy: [Deploy SurveyHub #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330) (`2026-12-13T09:41:14Z`) — `test / test-and-docker` **PASSED**, `s7c512824-migrate-kdt89` **PASSED**, deployed `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s7c512824/s7c512824@sha256:297ec0678e24adcabe0adb9a460abe1d02e2ea908eeb9137cbc89dc99cd468c4` to revision `s7c512824-00023-77j` (`100%` traffic).
+  - Final-release redeploy (durability check): [Deploy SurveyHub #49094719172](https://github.com/Snnn3/SurveyHub/actions/runs/49094719172) (`2026-12-13T09:55:15Z`) — `s7c512824-migrate-lmqvq` **PASSED**, deployed `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s7c512824/s7c512824@sha256:fd979e43914f76388d4335471053392f093d7813865ff5f1f7d1d87bba71e9c7` to active revision **`s7c512824-00024-vdw`** (`100%` traffic, `latestRevision: True`, `SMOKE_TEST_RESULT: passed`).
+- **Public URL:** `https://s7c512824-4d7hbszvwq-as.a.run.app`
+
+### 0.1 Actual checks on `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`)
+
+| Check | Command | Actual result | Evidence |
+|---|---|---|---|
+| Type-check & Prisma migrations | `npm run db:migrate:deploy && npm run typecheck` | **PASS** — both migrations applied (`20261106072026_init_baseline`, `20261126160000_scrub_response_claim_timestamp`); server & client typecheck passed | [CI #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330) |
+| Server unit & integration suite | `npm test` | **PASS** — `18` suites passed, `144` tests passed (`0` failed, `0` skipped) | [CI #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330) |
+| Client component suite | `npm run test:components --prefix client` | **PASS** — `20` passed, `0` failed, `0` skipped (`881.17 ms`) | [`docs/evidence/v1.0.0-final/client-components.txt`](evidence/v1.0.0-final/client-components.txt) |
+| Security & access matrix (`NFR-SEC-01`, `NFR-SEC-02`) | `npm test --prefix server -- tests/security-matrix.test.ts --verbose` | **PASS** — `1` suite, `4` tests passed (`24.697 s`), enumerating all `21` protected Sprint 1–3 endpoints (401 token failures, 403 wrong role, 403 non-owner & cross-respondent isolation, unchanged DB) | [`docs/evidence/v1.0.0-final/security-matrix-run.txt`](evidence/v1.0.0-final/security-matrix-run.txt) |
+| End-to-end suite (`npm run test:e2e`) | `node e2e/start-server.test.js && npm run build && playwright test` | **PASS (with 4 opt-in skipped)** — `11` passed (`26.8 s`), `0` failed, `4` skipped (opt-in D2 screenshot specs in `e2e/d2-demo-evidence.spec.ts`); includes `e2e/f08-pagination-volume.spec.ts` (26-row UI paging engineering check, not independent UAT) | [CI #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330) |
+| Deploy safety & container build | `bash deploy/tests/test_deploy_safety.sh`, Python `unittest`, Docker build | **PASS** — `PASS deploy safety tests`, `Ran 2 tests in 0.001s OK`, production image pushed (`@sha256:5bc5940b...3a3c5b90`) | [CI #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330) |
+| Read latency benchmark (`NFR-PERF-01`) | `npm run bench:read --prefix server` | **PASS** — `50` sequential authenticated form reads: `p50 = 11.41 ms`, **`p95 = 20.327 ms`** (target `< 300 ms`), `p99 = 158.781 ms` on Node `v24.14.1` / PostgreSQL `18.1` (`surveyhub_test`, `2026-12-13T09:16:25.129Z`) | [`docs/evidence/v1.0.0-final/nfr-perf-01.json`](evidence/v1.0.0-final/nfr-perf-01.json), [`nfr-perf-01-run.txt`](evidence/v1.0.0-final/nfr-perf-01-run.txt) |
+| Independent UAT (candidate only) | TH-044 run on candidate `d59bf963` (`12 Dec 2026`) | **CANDIDATE ACCEPT WITH RECORDED LIMITATIONS** — `12 PASS / 0 FAIL / 0 BLOCKED / 0 SKIPPED`; **not** final-release UAT | `docs/sprints/sprint-3/submission-source/appendices/evidence/th044-uat-s3-2026-12-12/` |
+| Controlled local DB outage (`ENGINEERING-FAULT-DB-01`) | Local Docker DB stop/restart probe on `d59bf963` | **PARTIAL** — no response written during DB outage; API returned `503` across `5` probes at `500 ms` after DB recovered; restarting API restored `200` and retry succeeded (longer same-process recovery not tested) | `docs/sprints/sprint-3/submission-source/appendices/evidence/engineering-supplement-2026-12-13/` |
+| Final Cloud Run deployment, smoke & restart durability (`NFR-DATA-01`) | `Deploy SurveyHub` + live smoke + final-release Cloud Run redeploy durability on `v1.0.0-final` + local DB-server restart check (`d59bf963`) | **PARTIAL (`Cloud Run redeploy PASS on 2fb799b`; `DB-server restart on d59bf963`)** — Deployed `s7c512824-00023-77j` (`#49091334330`, `s7c512824-migrate-kdt89`), created synthetic survey `367c0cd0-432b-4fdb-b308-4ebf8261f6c5` & response `6fb1e446-68bd-49b5-8e42-d845ed98fda7` (`2026-12-13T09:48:22.899Z`, answers `"Persisted"` / `"v1.0.0-final pre-redeploy record"`), redeployed exact `2fb799b` to **`s7c512824-00024-vdw`** (`#49094719172`, `s7c512824-migrate-lmqvq`, `100%` traffic), and verified HTTP `200` receipt retrieval & `/surveys` `Completed` state + `/owner/surveys` role guard on `s7c512824-00024-vdw`. The database-server restart portion of `NFR-DATA-01` (`docs/sprints/sprint-3/submission-source/appendices/evidence/nfr-data-01-local-restart.json`, receipt `e6023619-3518-459f-bb3c-d9903c090914` unchanged across API + PostgreSQL 16 `docker restart`) was verified locally on identical-code candidate `d59bf963` (zero product-code changes to `2fb799b`) and was not re-executed on `2fb799b` / Cloud SQL. Distinct from the separate `PARTIAL` DB-outage recovery probe (`ENGINEERING-FAULT-DB-01`) above. | [#49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330), [#49094719172](https://github.com/Snnn3/SurveyHub/actions/runs/49094719172), [Issue #104](https://github.com/Snnn3/SurveyHub/issues/104), [`nfr-data-01-local-restart.json`](sprints/sprint-3/submission-source/appendices/evidence/nfr-data-01-local-restart.json) |
+
+### 0.2 Product Definition of Done (DoD) Review (`v1.0.0-final`)
+
+| DoD criterion | Status | Evidence / gap |
+|---|---|---|
+| Requirements, contracts, and approved scope changes documented before implementation | **Complete** | `docs/srs.md`, `docs/features.md`, `docs/system-sds.md`, Sprint 1–3 contracts, and Lab 7 PR #89/#91/#94 |
+| All planned features (F-01 through F-08 + Lab 7) merged via reviewed PRs | **Complete** | Merged into `main` via PR #28 (`v0.1.0-sprint1`), PR #94 (`lab-7`), PR #97 (`v0.2.0-sprint2`), and PR #116 (`v1.0.0-final`) |
+| Automated regression, component, security-matrix, E2E, and NFR-PERF-01 checks pass on `v1.0.0-final` | **Complete** | CI `#49091334330` (`144/144` Jest, `11/15` E2E with 4 opt-in D2 specs skipped) + `docs/evidence/v1.0.0-final/` (`20/20` client, `4/4` 21-route security matrix, `p95 = 20.327 ms`) |
+| Independent UAT and defect disposition complete | **Complete (candidate)** | TH-044 recorded `12/12 PASS` (`ACCEPT WITH RECORDED LIMITATIONS`) on `d59bf963`; TH-019 accepted Minor findings `TH044-F01` and `TH044-F02` as documented limitations on 13 Dec 2026 |
+| Immutable `v1.0.0-final` tag on `main` | **Complete** | Tag `v1.0.0-final` points to `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| Exact `v1.0.0-final` deployed to Cloud Run with post-deploy smoke & restart durability verified | **Complete** | Deployed to `s7c512824-00023-77j` (`#49091334330`) and redeployed to `s7c512824-00024-vdw` (`#49094719172`, `100%` traffic); smoke (`200`/`401`) and synthetic record durability (`367c0cd0-432b-4fdb-b308-4ebf8261f6c5` / `6fb1e446-68bd-49b5-8e42-d845ed98fda7`) verified; Issue #104 closed |
+| Clean-clone setup instructions and secrets hygiene | **Complete** | Root `README.md`, `.env.example`, Secret Manager references only; zero secrets in Git |
+
+### 0.3 Known Limitations and Technical Debt
+
+| ID / Item | Category | Impact | Disposition / Next action |
+|---|---|---|---|
+| **TH044-F01** (Minor, UAT-S3-01) | Known limitation | Cosmetic/UX finding recorded by TH-044 on `d59bf963`; does not affect persistence, business rules, or access control | Accepted by TH-019 on 13 Dec 2026 as documented limitation; remains unfixed in `v1.0.0-final`; address in a post-course UX maintenance PR |
+| **TH044-F02** (Minor, UAT-S3-01) | Known limitation | Minor finding recorded by TH-044 on `d59bf963`; no data-integrity or security impact | Accepted by TH-019 on 13 Dec 2026 as documented limitation; remains unfixed in `v1.0.0-final`; address in a post-course UX maintenance PR |
+| **TD-01 — Legacy `response_claims.created_at` column/trigger** | Technical debt | Physical column remains present (locked to epoch `1970-01-01 00:00:00` by trigger in `20261126160000_scrub_response_claim_timestamp`) to keep rollback compatibility; no timing data is stored | Drop trigger, function, and column in a post-course contract-phase migration once rollback to pre-Sprint-2 images is no longer required |
+| **TD-02 — Prisma 6 `package.json#prisma` deprecation warning** | Technical debt | Non-blocking CLI warning during migrations/tests; zero runtime impact | Migrate configuration to `prisma.config.ts` when upgrading to Prisma 7 |
+| **TD-03 — No rate limiting, refresh tokens, or self-registration** | Deliberate scope / debt | Seeded accounts only; 8-hour JWT expiry requires re-login; basic input limits only without WAF/rate limiter | Documented in SRS §3.3; add Express rate limiting and account lifecycle management before any public production use |
+| **TD-04 — DB outage reconnect recovery (`ENGINEERING-FAULT-DB-01`)** | Partial check / debt | Local fault test observed `503` across 5 probes (500 ms interval) after DB restart until API restart restored `200`; longer same-process Prisma pool recovery was not tested | Tune Prisma/pg pool retry and backoff settings and add a longer same-process recovery test |
+| **TD-05 — Screen-reader accessibility testing** | Untested non-mandatory area | No assistive screen-reader pass was executed (not required by the Final Delivery handout) | Run NVDA/VoiceOver accessibility verification before production adoption |
+| **TD-06 — 26-row UI pagination evidence** | Verification scope note | `e2e/f08-pagination-volume.spec.ts` passed in CI on `v1.0.0-final` as engineering verification only, not independent UAT | Include multi-page volume case in future independent UAT cycles |
+| **TD-07 — Anonymous export inference risk** | Residual privacy limitation | Aggregate-only anonymous exports remove explicit identity fields/links, but exact counts on sparse surveys can still allow external inference (SRS Q6 / F-08 §1) | Introduce minimum cell suppression thresholds if deployed for sensitive cohorts |
+| **TD-08 — Candidate vs. final video URL/revision** | Submission disclosure | The 3:58 demo video (`https://youtu.be/X7dhwYUT4pc`) shows candidate URL/revision on `d59bf963`; code set is unchanged (`0` product-code edits after recording) | Video retained unchanged; final `v1.0.0-final` URL (`https://s7c512824-4d7hbszvwq-as.a.run.app`) and active revision (`s7c512824-00024-vdw`) are recorded separately in Part E |
+
+---
+
+# Historical Sprint 1 Record — Part F: Sprint 1 Verification, Demonstration Scenarios and Engineering Process Evidence
 
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026

@@ -2,16 +2,12 @@
 
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
-**Deliverable:** Project Deliverable 1 — Part A (10 points)
-**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.
+**Deliverable:** Final Delivery — Part C (baseline originally authored for Deliverable 1 — Part A)
+**Document status:** Final release v7 aligned with `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`, merged via PR #116 on 13 December 2026). Incorporates Sprint 1 (F-01..F-04, `v0.1.0-sprint1`), Lab 7 F-02 metadata correction (`lab-7`, PR #94), Sprint 2 (F-05..F-07 + F-08 CSV slice, `v0.2.0-sprint2`, PR #97), and Sprint 3 (F-08 JSON export, identified response browser, type-aware summary charts, security matrix & hardening, PRs #110–#122).
 **Team:** Worawut Sereethai (67070501040), Chanon Lhumsa-ard (67070501059)
 **Repository:** <https://github.com/Snnn3/SurveyHub>
 
-> Status note: this document defines requirements and design intent. The Lab 7 F-02 metadata
-> amendment was implemented and tested on lab-7-staging; its execution evidence is recorded under
-> Issue #86. Its main release (PR #94, `48a38fd`), `lab-7` tag, Cloud Run deployment, and
-> post-deployment checks were completed under Issue #87. Other verification is commit-specific and
-> recorded in Part F.
+> Status note: this document defines the released requirements and approved scope changes for `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`). Every requirement's commit-specific verification outcome, NFR measurement, and remaining disclosure is recorded in [traceability.md](traceability.md) and [verification.md](verification.md).
 
 ---
 
@@ -361,3 +357,4 @@ The course handouts disagree: the group specification and Final Delivery section
 |---|---|---|---|
 | v5 | 6 Nov 2026 | Accepted SRS baseline for the Sprint 1 lifecycle, including the original rule that published metadata could not be edited | Baseline |
 | v6 | 28 Nov 2026 | Issue #85 defines owner-only title and description edits for a published survey while keeping its question structure and response history unchanged | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Released to main by PR #94 and deployment-verified under Issue #87. |
+| v7 | 13 Dec 2026 | Issue #105 reconciles SRS status and scope records with released `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`), including Sprint 2 (`v0.2.0-sprint2`, PR #97) and Sprint 3 F-08 delivery (`v1.0.0-final`, PR #116) | Released in `v1.0.0-final`; mapped to final verification matrix in `docs/traceability.md` and `docs/verification.md`. |

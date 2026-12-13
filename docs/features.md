@@ -2,15 +2,15 @@
 
 **System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
-**Deliverable:** Project Deliverable 1 — Part B (10 points)
-**Document status:** Baseline v4 with the Lab 7 maintenance amendment accepted by PR #89 and implemented and verified on `lab-7-staging` by PR #91; main release (PR #94), deployment checks, and report were completed under Issue #87
-**Related documents:** Part A (requirements), Part C (system design), Part D (sprint plan), Part E (Sprint 1 contracts)
+**Deliverable:** Final Delivery — Part C (baseline originally authored for Deliverable 1 — Part B)
+**Document status:** Final release v5 aligned with `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`, merged via PR #116 on 13 December 2026). All eight planned features (F-01 through F-08) and the Lab 7 F-02 published-metadata maintenance amendment are implemented and merged into `main`.
+**Related documents:** [SRS](srs.md), [traceability](traceability.md), [system design](system-sds.md), [verification](verification.md), [Sprint 1 contracts](sprints/sprint-1/README.md), [Sprint 2 contracts](sprints/sprint-2/f-05.md), [F-08 contract](sprints/sprint-3/f-08.md)
 
-> Status note: this inventory records feature scope and allocation. The Lab 7 F-02 amendment is
-> implemented and verified on `lab-7-staging` under Issue #86 / PR #91, with execution evidence in
-> `docs/labs/lab-07/issue-86-implementation-evidence.md`. Its main release (PR #94, `48a38fd`),
-> `lab-7` tag, Cloud Run deployment, and post-deployment checks were completed under Issue #87.
-> Other feature verification remains tied to the commit assessed in Part F.
+> Status note: this inventory records the complete feature scope and sprint allocation delivered in
+> `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`). Sprint 1 (`v0.1.0-sprint1`),
+> Lab 7 (`lab-7`, PR #94), Sprint 2 (`v0.2.0-sprint2`, PR #97), and Sprint 3 (`v1.0.0-final`, PR #116)
+> are merged on `main`. Per-requirement verification status is maintained in [traceability.md](traceability.md)
+> and [verification.md](verification.md).
 
 ---
 
