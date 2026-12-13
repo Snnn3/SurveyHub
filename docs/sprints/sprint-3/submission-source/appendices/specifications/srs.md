@@ -1,17 +1,13 @@
 # Part A: Software Requirements Specification (SRS) and Product Scope
 
-**System:** SurveyHub - Review, Feedback, and Survey System (Theme 10)
+**System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
-**Deliverable:** Project Deliverable 1 - Part A (10 points)
-**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.
+**Deliverable:** Final Delivery — Part C (baseline originally authored for Deliverable 1 — Part A)
+**Document status:** Final release v7 aligned with `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`, merged via PR #116 on 13 December 2026). Incorporates Sprint 1 (F-01..F-04, `v0.1.0-sprint1`), Lab 7 F-02 metadata correction (`lab-7`, PR #94), Sprint 2 (F-05..F-07 + F-08 CSV slice, `v0.2.0-sprint2`, PR #97), and Sprint 3 (F-08 JSON export, identified response browser, type-aware summary charts, security matrix & hardening, PRs #110–#122).
 **Team:** Worawut Sereethai (67070501040), Chanon Lhumsa-ard (67070501059)
 **Repository:** <https://github.com/Snnn3/SurveyHub>
 
-> Status note: this document defines requirements and design intent. The Lab 7 F-02 metadata
-> amendment was implemented and tested on lab-7-staging; its execution evidence is recorded under
-> Issue #86. Its main release (PR #94, `48a38fd`), `lab-7` tag, Cloud Run deployment, and
-> post-deployment checks were completed under Issue #87. Other verification is commit-specific and
-> recorded in Part F.
+> Status note: this document defines the released requirements and approved scope changes for `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`). Every requirement's commit-specific verification outcome, NFR measurement, and remaining disclosure is recorded in [traceability.md](traceability.md) and [verification.md](verification.md).
 
 ---
 
@@ -77,10 +73,10 @@ to open a survey form but forbidden to submit it.
 
 1. Authentication with login, logout, current-user identity and server-side token revocation.
 2. Two roles with backend-enforced permissions and per-record ownership.
-3. Survey lifecycle: `DRAFT -> PUBLISHED -> CLOSED`. `CLOSED` is terminal.
+3. Survey lifecycle: `DRAFT → PUBLISHED → CLOSED`. `CLOSED` is terminal.
 4. Survey authoring: title, description, ordered questions, required flags and type-specific options.
 5. Question types: single-choice and short text in Sprint 1; multi-choice, long text, yes/no, five-point
-   Likert, 1-5 rating, bounded integer and date questions in Sprint 2.
+   Likert, 1–5 rating, bounded integer and date questions in Sprint 2.
 6. Response collection with validation, duplicate prevention and concurrency protection.
 7. Identified responses in Sprint 1; anonymous responses with identity/answer separation in Sprint 2.
 8. Response eligibility: all authenticated respondents in Sprint 1; an explicit allowlist in Sprint 2.
@@ -130,7 +126,7 @@ breaking migration. This baseline records the following approved changes:
 | Added `User.tokenVersion` and server-side logout | Logout must invalidate the token, not just clear browser state |
 | Added `GET /api/health` | Required for container and cloud health checks |
 | Replaced the unmeasured performance claim with a defined benchmark | The previous "24 tests in 2.65 s" figure was not a latency measurement |
-| Added a Docker Compose application and PostgreSQL stack to Sprint 1 | Team decision: reproducible local setup from the first scaffold; CI/CD and GCP remain Lab 5 work | Part C Section 6.3; Part D; GitHub Issue [#2](https://github.com/Snnn3/SurveyHub/issues/2) |
+| Added a Docker Compose application and PostgreSQL stack to Sprint 1 | Team decision: reproducible local setup from the first scaffold; CI/CD and GCP remain Lab 5 work | Part C §6.3; Part D; GitHub Issue [#2](https://github.com/Snnn3/SurveyHub/issues/2) |
 | Keep authored deliverable documents in the tracked `docs/` tree | Team workflow decision; only local reference material under `docs/materials/` is ignored | GitHub Issue [#1](https://github.com/Snnn3/SurveyHub/issues/1) |
 | Proposed F-05 amendment: define anonymous receipts as opaque metadata-only confirmations and remove claim timestamps | Resolve the FR-09 receipt and BR-10 unlinkability conflict without a respondent-to-response link | Draft F-05 contract; GitHub Issue [#60](https://github.com/Snnn3/SurveyHub/issues/60) |
 
@@ -150,7 +146,7 @@ BR-11 have a Sprint 1 portion and a later extension; they are counted once in th
 
 ## 4. Functional Requirements
 
-Stable IDs are used in Parts B-F. "Sprint" is the planned delivery sprint.
+Stable IDs are used in Parts B–F. "Sprint" is the planned delivery sprint.
 
 | ID | Requirement | Observable behavior | Sprint |
 |---|---|---|---|
@@ -165,7 +161,7 @@ Stable IDs are used in Parts B-F. "Sprint" is the planned delivery sprint.
 | **FR-09** | Persisted confirmation | A successful identified submission is stored in PostgreSQL and the respondent can later retrieve a receipt with response id, timestamp and answers. An anonymous submission returns a retrievable opaque confirmation reference with response id, survey id, timestamp and mode only; its receipt contains no answers or respondent identity. | 1 (identified) / 2 (anonymous) |
 | **FR-10** | Aggregate summary | A Survey Owner can view total responses and per-question answered counts. Choice questions show option counts and percentages; short- and long-text answers appear unlinked; rating and integer questions show count, average, minimum and maximum; date questions show counts by calendar date. Sprint 1 delivers counts, choice summaries and short text; F-06 adds the remaining formats in Sprint 2; F-08 presents the owner summary with type-appropriate charts in Sprint 3. | 1 (base) / 2 (F-06 formats) / 3 (charts) |
 | **FR-11** | Anonymous responses | A survey can run in anonymous mode. Responses are stored without a link to the respondent, while duplicate submission is still prevented. | 2 |
-| **FR-12** | Expanded question types | In addition to Sprint 1 single-choice and short text, owners can author and respondents can answer multi-choice, long text, yes/no, five-point Likert, 1-5 rating, bounded integer and date questions. Results preserve the answer type and are included in the owner summary. | 2 |
+| **FR-12** | Expanded question types | In addition to Sprint 1 single-choice and short text, owners can author and respondents can answer multi-choice, long text, yes/no, five-point Likert, 1–5 rating, bounded integer and date questions. Results preserve the answer type and are included in the owner summary. | 2 |
 | **FR-13** | Export results | A Survey Owner can export their own survey results as CSV and JSON. Anonymous surveys export aggregates only. | 3 |
 | **FR-14** | Eligibility management | A Survey Owner can restrict a survey to an explicit set of eligible respondents. An empty list means all respondents are eligible. | 2 |
 | **FR-15** | Scheduled close | A Survey Owner can set a closing date and time. After that time the survey behaves as closed for submissions. | 2 |
@@ -182,7 +178,7 @@ Stable IDs are used in Parts B-F. "Sprint" is the planned delivery sprint.
 | **BR-03** | Answer validation | Every required question must be answered and each answer must use exactly the value shape for its type. Selected options must belong to that question. Short text is trimmed and at most 2,000 characters; long text is trimmed and at most 10,000 characters. Yes/no has exactly one fixed `Yes` or `No` option; Likert has exactly one of five ordered labels; rating is an integer from 1 through 5; integer answers respect any configured minimum and maximum; date answers are calendar dates without a time zone. Invalid input returns `400 INVALID_ANSWER` or `400 MISSING_REQUIRED_QUESTIONS`. Sprint 1 enforces the single-choice and short-text subset. | 1 (subset) / 2 (extensions) |
 | **BR-04** | Survey ownership boundary | Only the owner may read, update, delete, publish, close or summarize a survey. Published metadata correction is owner-only and still requires the `SURVEY_OWNER` role. A non-owner receives `403 FORBIDDEN_OWNERSHIP`; an unknown survey id receives `404 NOT_FOUND`. | 1 / Lab 7 |
 | **BR-05** | Cross-response privacy | In identified mode, only the respondent may retrieve their full receipt; another respondent receives `403 FORBIDDEN_CROSS_RESPONSE_ACCESS` without answer data. In anonymous mode, an authenticated respondent holding the opaque receipt UUID may retrieve only response id, survey id, submission time and mode; no answer or respondent fields are returned and no account-to-response link is used. | 1 (identified) / 2 (anonymous) |
-| **BR-06** | Publish structure | A survey can be published only if it has at least one question and every prompt is non-empty. Single-choice and multi-choice questions have at least two options; multi-choice selection bounds are valid and do not exceed the option count. Yes/no has the fixed `Yes` and `No` options, Likert has five ordered labels, rating uses the fixed 1-5 scale, and configured integer bounds do not contradict each other. Otherwise `400 INVALID_QUESTION_STRUCTURE`. Sprint 1 enforces the single-choice subset. | 1 (subset) / 2 (extensions) |
+| **BR-06** | Publish structure | A survey can be published only if it has at least one question and every prompt is non-empty. Single-choice and multi-choice questions have at least two options; multi-choice selection bounds are valid and do not exceed the option count. Yes/no has the fixed `Yes` and `No` options, Likert has five ordered labels, rating uses the fixed 1–5 scale, and configured integer bounds do not contradict each other. Otherwise `400 INVALID_QUESTION_STRUCTURE`. Sprint 1 enforces the single-choice subset. | 1 (subset) / 2 (extensions) |
 | **BR-07** | Immutable structure with published metadata correction | Questions and options cannot be added, edited, reordered or removed after publication. The existing full-replacement PUT /api/surveys/:id and delete remain blocked. An owner may use PATCH /api/surveys/:id/metadata on a PUBLISHED survey to update only title and optional description. The strict request schema rejects question, option, mode, ownership and lifecycle fields as 400 VALIDATION_ERROR without saving any part of the request. DRAFT full editing remains unchanged; CLOSED surveys remain locked with 400 SURVEY_NOT_EDITABLE. | 1 (structure lock) / Lab 7 (metadata correction) |
 | **BR-08** | Response eligibility | Only authenticated users with the `RESPONDENT` role may submit. From Sprint 2, if a survey has eligibility entries, the respondent must be on the list; otherwise `403 NOT_ELIGIBLE`. In Sprint 1 an empty eligibility list means all respondents are eligible. | 1 (role) / 2 (allowlist) |
 | **BR-09** | Terminal closed state | `CLOSED` is terminal. Publishing a published or closed survey, or closing a draft or closed survey, returns `400 INVALID_STATE_TRANSITION`. | 1 |
@@ -246,13 +242,13 @@ contracts and tests are revised and the change is recorded.
 
 ### 7.2 Architecture decisions
 
-### ADR-01 - Stack
+### ADR-01 — Stack
 
 React 18 + Vite + TypeScript + Tailwind CSS on the client; Node.js 20+ + Express + TypeScript on the
-server; Prisma ORM with PostgreSQL 16+. The team already used this stack in Labs 1-4. A modular
+server; Prisma ORM with PostgreSQL 16+. The team already used this stack in Labs 1–4. A modular
 monolith is sufficient and keeps deployment to one API container plus one database.
 
-### ADR-02 - Authentication and revocation
+### ADR-02 — Authentication and revocation
 
 JWT in the `Authorization: Bearer` header, signed with HS256, containing `sub`, `role` and `ver`.
 `User.tokenVersion` is compared on every authenticated request. Logout increments the version, which
@@ -260,7 +256,7 @@ revokes every token issued to that account. Tokens expire after 8 hours. There a
 the user logs in again after expiry. This is a deliberate, testable session design rather than a
 client-only logout that leaves the token valid.
 
-### ADR-03 - Duplicate-submission strategy
+### ADR-03 — Duplicate-submission strategy
 
 Defense in depth:
 
@@ -269,19 +265,19 @@ Defense in depth:
 3. `SurveyResponse(surveyId, respondentId)` is also unique for identified responses.
 4. Prisma error `P2002` is translated to `409 DUPLICATE_SUBMISSION`.
 
-### ADR-04 - Seeded accounts only
+### ADR-04 — Seeded accounts only
 
 Sprint 1 uses four seeded accounts: two owners and two respondents. Self-registration and password
 recovery are excluded. Demo passwords are synthetic and documented only in the private handoff or
 local seed.
 
-### ADR-05 - Forward-compatible data model
+### ADR-05 — Forward-compatible data model
 
 The Sprint 1 schema already contains the structures needed by later sprints:
 
 - `AnswerOption` join table, so one answer can reference several options for multi-choice and one
   ordered option for yes/no or Likert.
-- `Answer.numberValue` for 1-5 ratings and bounded integer questions; `Answer.dateValue` for dates.
+- `Answer.numberValue` for 1–5 ratings and bounded integer questions; `Answer.dateValue` for dates.
 - `Question.numberMin/numberMax` for optional integer bounds; short and long text share `textValue`
   with type-specific length limits.
 - `SurveyEligibility`, so eligibility can be switched on without a new table.
@@ -290,30 +286,30 @@ The Sprint 1 schema already contains the structures needed by later sprints:
 
 `schema.prisma` is the single source of truth; migrations are committed.
 
-### ADR-06 - Theme interpretation
+### ADR-06 — Theme interpretation
 
 The survey's short-text questions are the "review and feedback" element. A separate review entity is
 not built. This avoids inventing a second domain that the stakeholder brief does not require.
 
-### ADR-07 - Raw-data policy
+### ADR-07 — Raw-data policy
 
 Defined in section 5.1. The rule is: aggregate data is available to the owner; individual response
 content is limited to the owner's own survey; respondent identity is never exposed to other
 respondents, and is never exposed for anonymous surveys.
 
-### ADR-08 - Time handling
+### ADR-08 — Time handling
 
 All timestamps are stored in UTC (`timestamptz` semantics through Prisma `DateTime`). The API returns
 ISO 8601 strings. The client displays local time. Scheduled close compares `closesAt` with the server
 clock.
 
-### ADR-09 - Test database
+### ADR-09 — Test database
 
 Integration tests use a separate PostgreSQL database (`surveyhub_test`) and run with
 `jest --runInBand`. Each suite truncates tables in dependency order before seeding fixtures. Tests
 never touch the development or demo database. This is required for reproducible evidence.
 
-### ADR-10 - Final video length
+### ADR-10 — Final video length
 
 The course handouts disagree: the group specification and Final Delivery section 2 allow up to
 10 minutes, while Final Delivery section 3.5 says a maximum of 4 minutes. The team will target
@@ -321,7 +317,7 @@ The course handouts disagree: the group specification and Final Delivery section
 
 ---
 
-### ADR-11 - Docker Compose in Sprint 1
+### ADR-11 — Docker Compose in Sprint 1
 
 **Decision:** Sprint 1 Issue #2 provides a root-level Compose setup for the application and PostgreSQL. The database has a health check, a named persistent volume, and separate development and test databases. The application waits for database readiness. CI/CD and GCP deployment remain Lab 5 work.
 
@@ -361,3 +357,4 @@ The course handouts disagree: the group specification and Final Delivery section
 |---|---|---|---|
 | v5 | 6 Nov 2026 | Accepted SRS baseline for the Sprint 1 lifecycle, including the original rule that published metadata could not be edited | Baseline |
 | v6 | 28 Nov 2026 | Issue #85 defines owner-only title and description edits for a published survey while keeping its question structure and response history unchanged | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Released to main by PR #94 and deployment-verified under Issue #87. |
+| v7 | 13 Dec 2026 | Issue #105 reconciles SRS status and scope records with released `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`), including Sprint 2 (`v0.2.0-sprint2`, PR #97) and Sprint 3 F-08 delivery (`v1.0.0-final`, PR #116) | Released in `v1.0.0-final`; mapped to final verification matrix in `docs/traceability.md` and `docs/verification.md`. |

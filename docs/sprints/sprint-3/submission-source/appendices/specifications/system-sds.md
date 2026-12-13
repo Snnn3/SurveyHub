@@ -1,15 +1,14 @@
 # Part C: System-Level Software Design Specification (SDS)
 
-**System:** SurveyHub - Review, Feedback, and Survey System (Theme 10)
+**System:** SurveyHub — Review, Feedback, and Survey System (Theme 10)
 **Course:** CPE 334 Software Engineering, Semester 1/2026
-**Deliverable:** Project Deliverable 1 - Part C (15 points)
-**Document status:** Baseline v5 with Sprint 2 F-05/F-06/F-07/F-08 amendments and the Lab 7 published-metadata amendment. Sprint 2 staging verification is recorded under Issue #64; the Lab 7 amendment was implemented on lab-7-staging under PR #91. Sprint 2 main release and deployment checks remain pending under Issue #64. The Lab 7 main release (PR #94), `lab-7` tag, deployment checks, and report were completed under Issue #87.
-**Related documents:** Part A (requirements), Part B (traceability), Part E (feature contracts)
+**Deliverable:** Final Delivery — Part C (baseline originally authored for Deliverable 1 — Part C)
+**Document status:** Final release v7 aligned with `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`, merged via PR #116 on 13 December 2026). Reflects Sprint 1 (F-01..F-04), Lab 7 F-02 metadata correction (`lab-7`, PR #94), Sprint 2 (F-05..F-07 + F-08 CSV export, `v0.2.0-sprint2`, PR #97), and Sprint 3 (F-08 JSON export, identified response browser with keyset pagination, type-aware summary charts with `integerCounts`, and 21-route security matrix).
+**Related documents:** [SRS](srs.md), [feature inventory](features.md), [traceability](traceability.md), [verification](verification.md), [F-08 contract](sprints/sprint-3/f-08.md)
 
-> Status note: this is a design document. The Lab 7 F-02 metadata amendment was implemented and
-> tested on lab-7-staging; its execution evidence is recorded under Issue #86. Its main release
-> (PR #94, `48a38fd`), `lab-7` tag, Cloud Run deployment, and post-deployment checks were completed
-> under Issue #87.
+> Status note: this document describes the released architecture, data model, API boundaries, and
+> privacy design for `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`). Verification
+> outcomes are recorded in [traceability.md](traceability.md) and [verification.md](verification.md).
 
 ---
 
@@ -58,7 +57,7 @@ boundaries, and no distributed-system overhead for a two-person course project.
 
 | Layer | Technology | Reason |
 |---|---|---|
-| Client | React 18, Vite, TypeScript, Tailwind CSS, React Router, Axios | Same stack as Labs 1-4; fast local development; static build |
+| Client | React 18, Vite, TypeScript, Tailwind CSS, React Router, Axios | Same stack as Labs 1–4; fast local development; static build |
 | API | Node.js 20+, Express 4, TypeScript, Zod | Simple REST, typed validation, easy Supertest integration |
 | ORM | Prisma 6 | Typed schema, migrations, seed, PostgreSQL constraints |
 | Database | PostgreSQL 16+ (local verification on 18.1) | Relational integrity, transactions, mature Docker and Cloud SQL support |
@@ -366,12 +365,12 @@ ALTER TABLE answers
 
 These constraints are defence in depth. The service still returns friendly validation messages; the
 database is the last line of defence. Type-specific limits remain service-validated: Sprint 1 short
-text is limited to 2,000 characters, Sprint 2 long text to 10,000, rating to 1-5, and integer answers
+text is limited to 2,000 characters, Sprint 2 long text to 10,000, rating to 1–5, and integer answers
 to their question's configured bounds.
 
 ### 2.5 Migration and seed strategy
 
-- `npm run db:migrate` -> `prisma migrate dev` locally; `prisma migrate deploy` in deployment.
+- `npm run db:migrate` → `prisma migrate dev` locally; `prisma migrate deploy` in deployment.
 - Migration files are committed. No manual schema edits in the database.
 - `npm run db:seed` is idempotent: it uses `upsert` for users, surveys, questions and options.
 - Seed data is synthetic and creates no responses or claims. Tests create their own response fixtures
@@ -398,7 +397,7 @@ to their question's configured bounds.
 
 - Integration tests use `DATABASE_URL_TEST` pointing to `surveyhub_test`.
 - A global setup runs migrations and truncates tables in dependency order:
-  `answer_options -> answers -> response_claims -> survey_responses -> options -> questions -> survey_eligibility -> surveys -> users`.
+  `answer_options → answers → response_claims → survey_responses → options → questions → survey_eligibility → surveys → users`.
 - Tests run with `jest --runInBand` so database state is deterministic.
 - No test mocks Prisma for persistence or permission tests. Mocks are allowed only for isolated unit
   tests of pure functions.
@@ -435,7 +434,7 @@ continues through the existing full editor, and CLOSED surveys have no edit acti
 | State | Behaviour |
 |---|---|
 | Loading | Skeleton or spinner; submit button disabled while a request is pending |
-| Empty | Explanatory text and a relevant action, e.g. "No surveys yet - create your first survey" |
+| Empty | Explanatory text and a relevant action, e.g. "No surveys yet — create your first survey" |
 | Validation | Inline field message, `aria-invalid`, focus moves to the first invalid field |
 | Error banner | Red banner with the server's safe message; `aria-live="polite"` |
 | Success | Confirmation card or toast; no raw error codes shown to end users |
@@ -537,10 +536,10 @@ All endpoints except login and health require `Authorization: Bearer <token>`.
 
 | # | Method | Path | Auth | Allowed role | Purpose |
 |---:|---|---|---|---|---|
-| 1 | POST | `/api/auth/login` | Public | - | Authenticate and return JWT |
+| 1 | POST | `/api/auth/login` | Public | — | Authenticate and return JWT |
 | 2 | GET | `/api/auth/me` | Token | Any | Current user identity and role |
 | 3 | POST | `/api/auth/logout` | Token | Any | Increment `tokenVersion` and revoke tokens |
-| 4 | GET | `/api/health` | Public | - | Liveness/readiness probe |
+| 4 | GET | `/api/health` | Public | — | Liveness/readiness probe |
 | 5 | GET | `/api/surveys` | Token | SURVEY_OWNER | List own surveys |
 | 6 | POST | `/api/surveys` | Token | SURVEY_OWNER | Create draft survey with questions |
 | 7 | GET | `/api/surveys/:id` | Token | SURVEY_OWNER (owner) | Get own survey detail |
@@ -659,8 +658,8 @@ survey returns 400 SURVEY_NOT_EDITABLE. Wrong role and ownership return 403; an 
 | Publish/close own survey | 401 | 403 | 403 | Allowed | 403 |
 | View own summary | 401 | 403 | 403 | Allowed | 403 |
 | Browse active surveys | 401 | Published surveys allowed by the empty-or-matching allowlist only | 403 | 403 | Published surveys allowed by the empty-or-matching allowlist only |
-| Get published form | 401 | Allowed only when published, accepting, and eligible; unavailable -> 400, ineligible -> 403 | 403 | 403 | Allowed only when published, accepting, and eligible; unavailable -> 400, ineligible -> 403 |
-| Submit response | 401 | Allowed only when the survey is `PUBLISHED` and accepting, the respondent is eligible, and no prior submission claim exists; non-accepting -> `400 SURVEY_NOT_ACCEPTING_RESPONSES` (including at/after `closesAt`), ineligible -> `403 NOT_ELIGIBLE`, duplicate claim -> `409 DUPLICATE_SUBMISSION` | 403 | 403 | Allowed |
+| Get published form | 401 | Allowed only when published, accepting, and eligible; unavailable → 400, ineligible → 403 | 403 | 403 | Allowed only when published, accepting, and eligible; unavailable → 400, ineligible → 403 |
+| Submit response | 401 | Allowed only when the survey is `PUBLISHED` and accepting, the respondent is eligible, and no prior submission claim exists; non-accepting → `400 SURVEY_NOT_ACCEPTING_RESPONSES` (including at/after `closesAt`), ineligible → `403 NOT_ELIGIBLE`, duplicate claim → `409 DUPLICATE_SUBMISSION` | 403 | 403 | Allowed |
 | Get receipt | 401 | Allowed by mode rule | 403 | 403 | 403 for identified; anonymous metadata only |
 
 Key correction from the previous draft: owners are **not** allowed to open or submit survey forms.
@@ -668,8 +667,8 @@ Roles are exclusive.
 
 ### 5.4 Authorization rules
 
-- Role guard first: wrong role -> `403 FORBIDDEN_ROLE`.
-- Ownership check second: wrong owner -> `403 FORBIDDEN_OWNERSHIP`.
+- Role guard first: wrong role → `403 FORBIDDEN_ROLE`.
+- Ownership check second: wrong owner → `403 FORBIDDEN_OWNERSHIP`.
 - For a respondent form request, after role authorization and survey lookup, check that the survey is
   `PUBLISHED` and before `closesAt`; otherwise return `400 SURVEY_NOT_ACCEPTING_RESPONSES`. Check
   eligibility only for an accepting published survey; a respondent outside a populated allowlist
@@ -677,9 +676,9 @@ Roles are exclusive.
   response includes form or question data.
 - Metadata writes then require PUBLISHED at the write boundary; DRAFT and CLOSED never use this
   endpoint.
-- For receipt access: if the response belongs to another user -> `403 FORBIDDEN_CROSS_RESPONSE_ACCESS`.
+- For receipt access: if the response belongs to another user → `403 FORBIDDEN_CROSS_RESPONSE_ACCESS`.
 - Anonymous receipts are the exception: a valid response UUID permits authenticated respondents to read only response id, survey id, timestamp, and `mode: ANONYMOUS`; no answers or identity are returned.
-- For unknown ids -> `404 NOT_FOUND`.
+- For unknown ids → `404 NOT_FOUND`.
 - A forbidden response never includes record data.
 - UI hiding is not treated as authorization; tests call the API directly.
 
@@ -770,7 +769,7 @@ This section exists now because the schema must not need a breaking migration la
 
 - `Survey.mode = ANONYMOUS`.
 - `SurveyResponse.respondentId = NULL`.
-- `ResponseClaim` stores `(surveyId, userId)` only in Prisma and application code. It has no `responseId`, response foreign key, timestamp field, or reverse response lookup. During the Sprint 2 expand-and-contract rollout, the physical `response_claims.created_at` column stays present but is scrubbed and locked to constant epoch `1970-01-01 00:00:00` via default and `BEFORE INSERT OR UPDATE` trigger so image/traffic-only rollback to `main` (`48a38fd`) continues to succeed without recording timing data; Sprint 3 drops the trigger, function, and column.
+- `ResponseClaim` stores `(surveyId, userId)` only in Prisma and application code. It has no `responseId`, response foreign key, timestamp field, or reverse response lookup. Under migration `20261126160000_scrub_response_claim_timestamp`, the physical `response_claims.created_at` column stays present in `v1.0.0-final` but is scrubbed and locked to constant epoch `1970-01-01 00:00:00` via default and `BEFORE INSERT OR UPDATE` trigger so image/traffic-only rollback compatibility is preserved without recording timing data; dropping the legacy trigger, function, and column is recorded as post-release technical debt.
 - The system knows **that** a user submitted, not **which** response is theirs.
 - No IP address, user agent or other request metadata is stored with a response.
 - The response id is a random UUID and is not derivable from the user id.
@@ -827,3 +826,4 @@ exist on the assessed commit.
 |---|---|---|---|
 | v5 | 6 Nov 2026 | Accepted Sprint 1 SDS baseline, including the health endpoint and published survey lock | Baseline |
 | v6 | 28 Nov 2026 | Issue #85 defines an owner-only metadata endpoint for PUBLISHED surveys while preserving structure and response history | Accepted by Snnn3 and merged by PR #89 before Issue #86 implementation; implemented and tested on lab-7-staging. Released to main by PR #94 and deployment-verified under Issue #87. |
+| v7 | 13 Dec 2026 | Issue #105 aligns SDS status and `response_claims.created_at` contract-phase note with released `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`), including Sprint 3 F-08 endpoints (`GET /api/surveys/:id/responses`, `GET /api/surveys/:id/export?format=csv|json`, `integerCounts` in summary) | Released in `v1.0.0-final`; mapped to final verification matrix in `docs/traceability.md`. |
