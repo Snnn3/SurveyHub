@@ -11,7 +11,10 @@
 ## 0. Final Release Verification (`v1.0.0-final` — 13 December 2026)
 
 - **Immutable tag & commit:** `v1.0.0-final` → `2fb799b605061ea2948ff6892d3fc4933280a94a` (merge commit for reviewed release [PR #116](https://github.com/Snnn3/SurveyHub/pull/116) from `release/104-final-delivery` into `main`).
-- **Release CI / Deploy run:** [Deploy SurveyHub #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330) — `test / test-and-docker` **PASSED**; `deploy` built and pushed `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s7c512824/s7c512824@sha256:5bc5940b5f2e7504d7f7e420df898933c958ae3a8990892e20463e043a3c5b90`, then safely aborted at `s7c512824-migrate` because course-managed Cloud SQL instance `s7c512824-pg` is `STOPPED` (`activationPolicy = NEVER`).
+- **Release CI / Deploy runs:**
+  - Initial final deploy: [Deploy SurveyHub #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330) (`2026-12-13T09:41:14Z`) — `test / test-and-docker` **PASSED**, `s7c512824-migrate-kdt89` **PASSED**, deployed `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s7c512824/s7c512824@sha256:297ec0678e24adcabe0adb9a460abe1d02e2ea908eeb9137cbc89dc99cd468c4` to revision `s7c512824-00023-77j` (`100%` traffic).
+  - Final-release redeploy (durability check): [Deploy SurveyHub #49094719172](https://github.com/Snnn3/SurveyHub/actions/runs/49094719172) (`2026-12-13T09:55:15Z`) — `s7c512824-migrate-lmqvq` **PASSED**, deployed `asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s7c512824/s7c512824@sha256:fd979e43914f76388d4335471053392f093d7813865ff5f1f7d1d87bba71e9c7` to active revision **`s7c512824-00024-vdw`** (`100%` traffic, `latestRevision: True`, `SMOKE_TEST_RESULT: passed`).
+- **Public URL:** `https://s7c512824-4d7hbszvwq-as.a.run.app`
 
 ### 0.1 Actual checks on `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`)
 
@@ -26,7 +29,7 @@
 | Read latency benchmark (`NFR-PERF-01`) | `npm run bench:read --prefix server` | **PASS** — `50` sequential authenticated form reads: `p50 = 11.41 ms`, **`p95 = 20.327 ms`** (target `< 300 ms`), `p99 = 158.781 ms` on Node `v24.14.1` / PostgreSQL `18.1` (`surveyhub_test`, `2026-12-13T09:16:25.129Z`) | [`docs/evidence/v1.0.0-final/nfr-perf-01.json`](evidence/v1.0.0-final/nfr-perf-01.json), [`nfr-perf-01-run.txt`](evidence/v1.0.0-final/nfr-perf-01-run.txt) |
 | Independent UAT (candidate only) | TH-044 run on candidate `d59bf963` (`12 Dec 2026`) | **CANDIDATE ACCEPT WITH RECORDED LIMITATIONS** — `12 PASS / 0 FAIL / 0 BLOCKED / 0 SKIPPED`; **not** final-release UAT | `docs/sprints/sprint-3/submission-source/appendices/evidence/th044-uat-s3-2026-12-12/` |
 | Controlled local DB outage (`ENGINEERING-FAULT-DB-01`) | Local Docker DB stop/restart probe on `d59bf963` | **PARTIAL** — no response written during DB outage; API returned `503` across `5` probes at `500 ms` after DB recovered; restarting API restored `200` and retry succeeded (longer same-process recovery not tested) | `docs/sprints/sprint-3/submission-source/appendices/evidence/engineering-supplement-2026-12-13/` |
-| Final Cloud Run deployment, smoke & restart durability (`NFR-DATA-01`) | `Deploy SurveyHub` + live smoke + restart/redeploy durability on `v1.0.0-final` | **INCOMPLETE / BLOCKED** — `s7c512824-migrate` aborted with `Error 409 invalidState` while `s7c512824-pg` is `STOPPED` (`activationPolicy = NEVER`). Must be rerun with new synthetic records once `s7c512824-pg` is started. | [CI #49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330) |
+| Final Cloud Run deployment, smoke & restart durability (`NFR-DATA-01`) | `Deploy SurveyHub` + live smoke + final-release Cloud Run redeploy durability on `v1.0.0-final` | **PASS** — Deployed `s7c512824-00023-77j` (`#49091334330`, `s7c512824-migrate-kdt89`), created synthetic survey `367c0cd0-432b-4fdb-b308-4ebf8261f6c5` & response `6fb1e446-68bd-49b5-8e42-d845ed98fda7` (`2026-12-13T09:48:22.899Z`, answers `"Persisted"` / `"v1.0.0-final pre-redeploy record"`), redeployed exact `2fb799b` to **`s7c512824-00024-vdw`** (`#49094719172`, `s7c512824-migrate-lmqvq`, `100%` traffic), and verified HTTP `200` receipt retrieval & `/surveys` `Completed` state + `/owner/surveys` role guard on `s7c512824-00024-vdw`. | [#49091334330](https://github.com/Snnn3/SurveyHub/actions/runs/49091334330), [#49094719172](https://github.com/Snnn3/SurveyHub/actions/runs/49094719172), [Issue #104](https://github.com/Snnn3/SurveyHub/issues/104) |
 
 ### 0.2 Product Definition of Done (DoD) Review (`v1.0.0-final`)
 
@@ -37,7 +40,7 @@
 | Automated regression, component, security-matrix, E2E, and NFR-PERF-01 checks pass on `v1.0.0-final` | **Complete** | CI `#49091334330` (`144/144` Jest, `11/15` E2E with 4 opt-in D2 specs skipped) + `docs/evidence/v1.0.0-final/` (`20/20` client, `4/4` 21-route security matrix, `p95 = 20.327 ms`) |
 | Independent UAT and defect disposition complete | **Complete (candidate)** | TH-044 recorded `12/12 PASS` (`ACCEPT WITH RECORDED LIMITATIONS`) on `d59bf963`; TH-019 accepted Minor findings `TH044-F01` and `TH044-F02` as documented limitations on 13 Dec 2026 |
 | Immutable `v1.0.0-final` tag on `main` | **Complete** | Tag `v1.0.0-final` points to `2fb799b605061ea2948ff6892d3fc4933280a94a` |
-| Exact `v1.0.0-final` deployed to Cloud Run with post-deploy smoke & restart durability verified | **Incomplete** | Blocked on course-managed Cloud SQL `s7c512824-pg` (`STOPPED`); will be completed immediately after portal activation |
+| Exact `v1.0.0-final` deployed to Cloud Run with post-deploy smoke & restart durability verified | **Complete** | Deployed to `s7c512824-00023-77j` (`#49091334330`) and redeployed to `s7c512824-00024-vdw` (`#49094719172`, `100%` traffic); smoke (`200`/`401`) and synthetic record durability (`367c0cd0-432b-4fdb-b308-4ebf8261f6c5` / `6fb1e446-68bd-49b5-8e42-d845ed98fda7`) verified; Issue #104 closed |
 | Clean-clone setup instructions and secrets hygiene | **Complete** | Root `README.md`, `.env.example`, Secret Manager references only; zero secrets in Git |
 
 ### 0.3 Known Limitations and Technical Debt
@@ -53,7 +56,7 @@
 | **TD-05 — Screen-reader accessibility testing** | Untested non-mandatory area | No assistive screen-reader pass was executed (not required by the Final Delivery handout) | Run NVDA/VoiceOver accessibility verification before production adoption |
 | **TD-06 — 26-row UI pagination evidence** | Verification scope note | `e2e/f08-pagination-volume.spec.ts` passed in CI on `v1.0.0-final` as engineering verification only, not independent UAT | Include multi-page volume case in future independent UAT cycles |
 | **TD-07 — Anonymous export inference risk** | Residual privacy limitation | Aggregate-only anonymous exports remove explicit identity fields/links, but exact counts on sparse surveys can still allow external inference (SRS Q6 / F-08 §1) | Introduce minimum cell suppression thresholds if deployed for sensitive cohorts |
-| **TD-08 — Candidate vs. final video URL/revision** | Submission disclosure | The 3:58 demo video (`https://youtu.be/X7dhwYUT4pc`) shows candidate URL/revision on `d59bf963`; code set is unchanged (`0` product-code edits after recording) | Retain video unchanged and record final `v1.0.0-final` URL/revision separately in Part E once Cloud Run deploy finishes |
+| **TD-08 — Candidate vs. final video URL/revision** | Submission disclosure | The 3:58 demo video (`https://youtu.be/X7dhwYUT4pc`) shows candidate URL/revision on `d59bf963`; code set is unchanged (`0` product-code edits after recording) | Video retained unchanged; final `v1.0.0-final` URL (`https://s7c512824-4d7hbszvwq-as.a.run.app`) and active revision (`s7c512824-00024-vdw`) are recorded separately in Part E |
 
 ---
 
