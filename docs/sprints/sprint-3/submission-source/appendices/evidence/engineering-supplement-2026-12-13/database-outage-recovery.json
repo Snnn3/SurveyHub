@@ -1,0 +1,25 @@
+{
+  "testId": "ENGINEERING-FAULT-DB-01",
+  "sourceCommit": "d59bf963abea40a15b573be0d0fd675ce5e04a70",
+  "environment": "Disposable local PostgreSQL 16 and production-built app; no Cloud Run resources used",
+  "observedAt": "2026-12-13T00:34:09.130Z",
+  "observedAtICT": "2026-12-13 07:34:09 +07:00",
+  "injectedFault": "Stopped the isolated PostgreSQL container immediately before a valid respondent submission.",
+  "syntheticSurveyId": "6356abdc-211a-4e0a-8aa8-e23321373ccd",
+  "failureHttpStatus": 500,
+  "clientRetainedAnswer": true,
+  "receiptIssuedDuringOutage": false,
+  "databaseRowsAfterDatabaseRecoveryBeforeRetry": 0,
+  "sameProcessHealthStatusesAfterDatabaseRecovery": [
+    503,
+    503,
+    503,
+    503,
+    503
+  ],
+  "healthAfterApiProcessRestart": 200,
+  "retryHttpStatus": 201,
+  "databaseRowsAfterRetry": 1,
+  "persistedAnswerAfterApiRestart": "Persist after local database recovery",
+  "result": "PARTIAL - no-write during the outage and retry after an API process restart were verified; the same API returned 503 during five probes at 500 ms intervals after the database returned. Longer same-process recovery was not tested because the API was then restarted."
+}
