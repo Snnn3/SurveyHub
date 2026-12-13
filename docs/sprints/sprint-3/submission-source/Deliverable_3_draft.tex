@@ -1,0 +1,674 @@
+\documentclass[11pt,a4paper]{article}
+
+% Adapted from Sprint2/docs/Deliverable_2_draft.tex for the final-delivery rubric.
+\usepackage[margin=0.82in]{geometry}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\emergencystretch=2em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+\setcounter{tocdepth}{2}
+\pagestyle{plain}
+\setlist{leftmargin=*}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\lstdefinestyle{source}{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  rulecolor=\color{gray!50},
+  backgroundcolor=\color{gray!8},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  showstringspaces=false,
+  tabsize=2,
+}
+\lstdefinestyle{output}{
+  style=source,
+  basicstyle=\ttfamily\footnotesize,
+  numbers=none
+}
+\title{\textbf{SurveyHub: Final Project Delivery}\\[3pt]
+\large Sprint 3 Integrated Product and Release Evidence}
+\author{CPE 334 Software Engineering\\Semester 1/2026\\[5pt]
+67070501040 Worawut Sereethai\\
+67070501059 Chanon Lhumsa-ard}
+\date{13 December 2026}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\textbf{Theme 10: Review, Feedback, and Survey System}\\
+Context: university course feedback and survey collection\\
+Repository: \href{https://github.com/Snnn3/SurveyHub}{github.com/Snnn3/SurveyHub}\\[5pt]
+\textbf{\color{red}SUBMISSION DRAFT - FINAL RELEASE GATES ARE INCOMPLETE}\\[5pt]
+Current integrated candidate: \path{sprint-3-staging} SHA\\
+\texttt{d59bf963abea40a15b573be0d0fd675ce5e04a70}\\
+UAT-01--S3-01 revision: \texttt{s7c512824-00023-hoj}\\
+UAT-S3-02 revision: \texttt{s7c512824-uat-261212125051-14878} (12 Dec 2026, 19:50:56 ICT)\\
+Candidate URL: \url{https://uat-s3-02-retest---s7c512824-4d7hbszvwq-as.a.run.app/login}\\[4pt]
+Current \texttt{main}: \texttt{v0.2.1-sprint2}, SHA\\
+\texttt{e4cb67fb048ce355bf3173fa1e1a02d5c744171b}\\
+Final release tag/version: \textbf{not created}; release PR \#116 is open as draft.
+\end{center}
+
+\vspace{0.5em}
+\noindent\textbf{Basis and limitation.} This report is prepared against the course-supplied \emph{CPE 334 Final Project Delivery} criteria and the reviewed Sprint 3 candidate (\texttt{d59bf963}). Candidate CI and exact-SHA checks passed: client component tests (20/20), Jest (18 suites, 144 tests), Playwright E2E (10/10 standard plus 4/4 demo captures), \texttt{NFR-PERF-01} (\texttt{p95} 8.478~ms), and local Docker \texttt{NFR-DATA-01} restart durability. TH-044's 12 December result packet records 12 PASS, 0 FAIL, 0 BLOCKED, and the tester's decision \emph{ACCEPT WITH RECORDED LIMITATIONS}. UAT-S3-02 compared the same saved data across a candidate redeployment from revision \texttt{s7c512824-00023-hoj} to \texttt{s7c512824-uat-261212125051-14878}; the revision identities are attributed to the TH-019 operator record because the app exposes no build ID. TH-019 separately accepted the two minor findings as documented limitations on 13 December; both remain unfixed. A 3:58 two-student demonstration video is linked in Part E. It displays the UAT candidate URL/revision rather than a final-release URL/revision; the project owner confirms that the video and intended release use the same code set and no product-code change was made after recording. Final release to \texttt{main} and deployment remain incomplete. See Parts D--E and Appendices L--M.
+
+\clearpage
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+\begingroup
+\footnotesize
+\tableofcontents
+\endgroup
+\clearpage
+
+\section*{Final Delivery - Rubric Navigation}
+\phantomsection
+\addcontentsline{toc}{section}{Final Delivery - Rubric Navigation}
+The rubric totals 100 points. The page references update during compilation.
+
+{\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}L{0.06\textwidth}L{0.06\textwidth}L{0.15\textwidth}L{0.13\textwidth}L{0.48\textwidth}@{}}
+\toprule
+\textbf{Part} & \textbf{Pts.} & \textbf{IDs} & \textbf{Pages} & \textbf{Evidence focus} \\
+\midrule
+A & 35 & F-01--F-08; FR/BR & \pageref{part-a-start}--\pageref{part-a-end} & Product completion, journeys, rule checks, persistence and access boundaries \\
+B & 15 & Issues, PRs, branches, TDD & \pageref{part-b-start}--\pageref{part-b-end} & History across sprints, reviewed chains, contributions and AI-use declaration \\
+C & 20 & FR-01--16; BR-01--11; NFR & \pageref{part-c-start}--\pageref{part-c-end} & Final status matrix and complete requirements/design/contracts in appendices \\
+D & 20 & CI, UAT, DoD, deployment & \pageref{part-d-start}--\pageref{part-d-end} & Final tests, independent acceptance, debt, release and reproduction \\
+E & 10 & Running product video & \pageref{part-e-start}--\pageref{part-e-end} & Video access, assessed version and timestamps \\
+App. & --- & A--M & \pageref{appendix-start}--\pageref{appendix-end} & Complete SRS, inventory, SDS, contracts, UAT materials/results, CI/test evidence \\
+\midrule
+\textbf{Total} & \textbf{100} & & & \\
+\bottomrule
+\end{longtable}}
+
+\section*{Readiness Summary}
+\addcontentsline{toc}{section}{Readiness Summary}
+
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}L{0.20\textwidth}L{0.55\textwidth}L{0.15\textwidth}@{}}
+\toprule
+\textbf{Gate} & \textbf{Observed evidence} & \textbf{Status} \\
+\midrule
+Integrated scope & F-01--F-08 are present in \texttt{d59bf963}. CI run \#48542559255 and 11 Dec local verification passed typecheck, 18/18 Jest suites (144 tests), 20/20 client component checks, 10/10 E2E (+4/4 demo captures), deploy helpers and container build. & Candidate pass \\
+\texttt{NFR-PERF-01} benchmark & Re-measured 11 Dec on exact SHA \texttt{d59bf963}: 50 authenticated reads gave \texttt{p50} 3.425~ms, \texttt{p95} 8.478~ms (<300~ms), \texttt{p99} 40.319~ms. & Candidate pass \\
+Candidate program demos & Local production-build captures and API denial dumps on \texttt{d59bf963}; TH-044 UAT exercised the deployed candidate and completed UAT-S3-02 after redeployment. & Candidate checks pass; final release pending \\
+Deployed GCP availability & TH-044 recorded HTTP 200 health after the 12 Dec candidate redeployment; the same saved receipt/state was observed before and after. & Candidate available; final deployment pending \\
+Final release on \texttt{main} & \texttt{main} remains at \texttt{e4cb67f}; PR \#116 to \texttt{main} is draft/open (behind \texttt{d59bf963}); no \texttt{v1.0.0-final} tag is recorded. & Incomplete \\
+Independent UAT & TH-044 results on candidate: 12 PASS, 0 FAIL, 0 BLOCKED or skipped. Tester decision: ACCEPT WITH RECORDED LIMITATIONS. TH-019 accepted both Minor findings as limitations on 13 Dec 2026. & Candidate accepted with limitations \\
+Safe UAT data boundary & Candidate tag shares Cloud SQL \texttt{s7c512824-pg} with default traffic. TH-044 reports only synthetic test data and that it was closed/deleted after the run. & Risk for future write runs \\
+Durability after release operation & Local Docker restart check passed on \texttt{d59bf963}; TH-044 UAT-S3-02 found the same survey/receipt data after candidate redeployment. Final-release Cloud Run check is still missing. & Candidate pass; final GCP pending \\
+Final video & YouTube video ``SE Final Presentation'' is linked in Part E; the 3:58 recording shows both students and the UAT-S3-02 candidate. Its timestamp index is included. The final tagged release is not shown. & Candidate video supplied; final-release confirmation pending \\
+\bottomrule
+\end{longtable}}
+
+\noindent\textbf{Interpretation.} Local exact-SHA engineering checks pass, and TH-044 accepted all 12 candidate UAT cases with recorded limitations. TH044-F01 and TH044-F02 remain unfixed and are accepted as documented Minor limitations by TH-019 on 13 Dec 2026; this owner disposition is separate from the tester's acceptance decision. Final submission gates include teammate review and release of PR \#116 to \texttt{main} as \texttt{v1.0.0-final}, post-final-deployment smoke and durability evidence, and recording the final release URL/revision separately from the UAT URL shown in the video. The project owner confirms the code set is the same and no product-code changes followed the recording; the video is retained as provided. Candidate UAT acceptance still does not establish final-release acceptance.
+
+\clearpage
+\section{Part A: Final Working Product (35 points)}
+\label{part-a-start}
+
+\subsection{Feature completion table}
+
+The feature statuses below distinguish implementation, candidate verification, and final acceptance. Current candidate evidence is bound to SHA:\\
+\texttt{d59bf963abea40a15b573be0d0fd675ce5e04a70}. Sprint 3 feature contract, CI evidence, and independent UAT outcomes are in Appendices G, L, and M.
+
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}L{0.06\textwidth}L{0.14\textwidth}L{0.31\textwidth}L{0.22\textwidth}L{0.13\textwidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Sprint / requirements} & \textbf{Implemented behavior} & \textbf{Current candidate evidence} & \textbf{Final state} \\
+\midrule
+F-01 & 1; FR-01/02 & Login, logout/revocation, current identity and role guards. & Jest/auth and route security matrix passed; TH-044 UAT-04/05/07 passed. & UAT pass; release pending \\
+F-02 & 1 + Lab 7; FR-03--06 & Draft authoring, lifecycle transitions, owner metadata correction and immutable published structure. & Lifecycle tests passed; TH-044 UAT-02 passed, including draft edit/reload retest. & UAT pass; release pending \\
+F-03 & 1/2; FR-07--09 & Published-form access, typed validated submission, duplicate prevention, receipts and persistence. & Integration tests passed; TH-044 UAT-01/03/05 passed. & UAT pass; release pending \\
+F-04 & 1/2; FR-10 & Owner-only summaries, counts, percentages and unlinked typed/text results. & Summary tests passed; TH-044 UAT-01/06 and UAT-S3-01 passed. & UAT pass; release pending \\
+F-05 & 2; FR-11 & Anonymous mode with no response-to-identity link, protected duplicate claims and metadata-only receipt. & Privacy tests passed; TH-044 UAT-S2-01 passed. & UAT pass; release pending \\
+F-06 & 2; FR-12 & Nine question types with typed validation, persistence and summaries. & Jest and 20/20 client tests passed; TH-044 UAT-S2-02 passed. & UAT pass; release pending \\
+F-07 & 2; FR-14/15 & Eligibility allowlist and server-enforced scheduled close. & Policy tests passed; TH-044 UAT-S2-03 passed; two Minor findings are accepted limitations. & UAT pass; limitations disclosed \\
+F-08 & 3; FR-10/13/16 & Type-aware charts; identified/anonymous CSV and JSON export; owner-only identified response browser with pagination. & F-08 tests passed; TH-044 UAT-S3-01 passed. UAT-S3-02 separately confirmed saved data after candidate redeployment. & Candidate pass; release pending \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Selected cross-sprint workflows and domain rules}
+
+\begin{enumerate}
+\item \textbf{Owner-to-respondent lifecycle:} create a draft, save ordered questions, publish, submit as a respondent, retrieve a receipt after navigation, inspect owner summary, then close. Current E2E suite includes the Sprint 1 journey; service tests cover each lifecycle transition and persisted response.
+\item \textbf{Typed response and summary:} author F-06 question types, validate at entry, persist typed values and show type-aware aggregates/charts. E2E run \#48542559255 passed the F-06 round-trip and F-08 charts/export/browser journey.
+\item \textbf{Anonymous privacy and duplicate race:} two concurrent submissions result in one accepted response and one conflict, with a null respondent link and a metadata-only receipt. The exact assertions and CI result are reproduced in Appendix J.
+\item \textbf{Eligibility and closing boundary:} an ineligible user, an expired deadline, a closed survey or an invalid transition is denied without creating response/claim/answer rows. Policy, submission and E2E suites are linked in the feature contracts.
+\item \textbf{Sprint 3 identified response access:} owner can page through responses only on an identified survey they own. Anonymous raw browsing, wrong-role access and non-owner export/browse are denied without returning private data; F-08 rejection E2E passed.
+\end{enumerate}
+
+\subsection{Observed smoke checks and candidate program demonstrations}
+
+On 10 December the pre-release candidate passed TLS-verified \texttt{curl} smoke checks (\texttt{/api/health} HTTP 200 \texttt{ok}/\texttt{up}, UI load, unauthenticated API rejection). A live re-check on 11 December (\textasciitilde{}17:01--17:02 UTC+7) returned HTTP 500/503 and linked the outage to disabled project billing and stopped Cloud SQL at that time (Appendix L). On 12 December, TH-044 recorded health HTTP 200 and the same saved survey/receipt values after a candidate redeployment; this is the UAT-S3-02 durability evidence summarized in Appendix M. Separately, exact-SHA production-build browser demonstrations and backend API boundary captures were executed against an isolated local PostgreSQL 16 container.
+
+\begin{longtable}{@{}L{0.15\textwidth}L{0.34\textwidth}L{0.29\textwidth}L{0.12\textwidth}@{}}
+\toprule
+\textbf{Required demonstration} & \textbf{Evidence available (11 Dec, \texttt{d59bf963})} & \textbf{Evidence still needed for final PDF} & \textbf{Status} \\
+\midrule
+Persisted data & Reloaded Sprint 1 receipt (Fig.~\ref{fig:demo-receipt}), F-08 charts/export summary (Fig.~\ref{fig:demo-f08-charts}), identified response browser (Fig.~\ref{fig:demo-f08-browser}), local Docker restart durability, and TH-044 UAT receipt evidence. & Verify on final \texttt{v1.0.0-final}; execute UAT-S3-02 after a release operation. & Candidate pass; final pending \\
+Rule rejection & Ineligible respondent blocked (HTTP 403 \texttt{NOT\_ELIGIBLE}, Fig.~\ref{fig:demo-f07-reject}), anonymous raw response browser disabled (Fig.~\ref{fig:demo-f08-anon-disabled}), and missing-required submission (HTTP 400). & Confirm against final GCP \texttt{v1.0.0-final} deployment. & Local pass \\
+Backend access boundary & Live candidate API dumps (\path{d3-f08-access-and-rule-denials.json} and \path{d2-f07-forbidden-role.json}): 401 \texttt{TOKEN\_REQUIRED}, 403 \texttt{FORBIDDEN\_ROLE}, 403 \texttt{FORBIDDEN\_OWNERSHIP}, 403 \texttt{ANONYMOUS\_\allowbreak{}RAW\_\allowbreak{}RESPONSES\_\allowbreak{}DISABLED}. & Confirm against final GCP \texttt{v1.0.0-final} deployment. & Local pass \\
+Current screenshots & Local production-build screenshots plus TH-044 UAT screenshots on candidate SHA \texttt{d59bf963}, including before/after UAT-S3-02 receipts. & Capture final GCP screenshots on the assessed release tag. & Candidate evidence present; final partial \\
+\bottomrule
+\end{longtable}
+
+\noindent\textbf{Known limit.} The local figures below demonstrate exact candidate SHA \path{d59bf963abea40a15b573be0d0fd675ce5e04a70} against isolated Docker PostgreSQL 16. TH-044's candidate UAT evidence is summarized in Appendix M. Neither replaces final-release evidence on \texttt{v1.0.0-final}.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{appendices/evidence/demos/d2-sprint1-receipt-reloaded.png}
+\caption{Persisted data retrieval and reload (\texttt{STS-E2E-01}; \texttt{AC-F02-02}, \texttt{AC-F03-03}). Role: \texttt{resp1@survey.local} (\texttt{RESPONDENT}). Start: submitted \texttt{Yes} to an identified survey. Steps: reload confirmation page. Expected/Actual: receipt ID, timestamp and saved answer remain displayed after reload. Version: local production build of SHA \texttt{d59bf963}.}
+\label{fig:demo-receipt}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{appendices/evidence/demos/d3-f08-charts-and-export.png}
+\caption{Sprint 3 F-08 type-aware summary charts and CSV/JSON export controls (\texttt{AC-S3-01..05,08}). Role: \texttt{owner1@survey.local} (\texttt{SURVEY\_OWNER}). Start: published identified survey with two responses (rating 5 and 4). Steps: open owner summary. Expected/Actual: displays total count (2), option percentages (50\%/50\%), rating distribution (average 4.5), and CSV/JSON export actions. Version: local production build of SHA \texttt{d59bf963}.}
+\label{fig:demo-f08-charts}
+\end{figure}
+\clearpage
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{appendices/evidence/demos/d3-f08-response-browser.png}
+\caption{Sprint 3 F-08 owner-only identified response browser (\texttt{FR-16}; \texttt{AC-S3-06..07}). Role: \texttt{owner1@survey.local}. Steps: select \emph{Browse responses} from owner summary. Expected/Actual: lists respondent identity, submission timestamp, and typed answers ordered by submission time. Version: local production build of SHA \texttt{d59bf963}.}
+\label{fig:demo-f08-browser}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{appendices/evidence/demos/d2-f07-ineligible-respondent.png}
+\caption{F-07 rule rejection (\texttt{AC-S2-03-03}, \texttt{AC-S2-03-07}). Role: \texttt{resp1@survey.local} (not on allowlist). Start: published survey restricted to \texttt{resp2@survey.local}. Steps: request form route. Expected/Actual: API returns HTTP 403 \texttt{NOT\_ELIGIBLE} and UI displays generic ineligibility notice without question data or submission write. Version: local production build of SHA \texttt{d59bf963}.}
+\label{fig:demo-f07-reject}
+\end{figure}
+\clearpage
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.36\textheight,keepaspectratio]{appendices/evidence/demos/d3-f08-anonymous-browser-disabled.png}
+\caption{F-08/F-05 privacy boundary on anonymous surveys (\texttt{BR-11}, \texttt{NFR-PRIV-01}; \texttt{AC-S3-07}). Role: \texttt{owner1@survey.local}. Steps: navigate directly to \texttt{/owner/surveys/<id>/responses} on an anonymous survey. Expected/Actual: blocked with \emph{Individual responses disabled} and backend HTTP 403 \texttt{ANONYMOUS\_RAW\_RESPONSES\_DISABLED}; anonymous JSON export omits sentinel answer and respondent email (Appendix L). Version: local production build of SHA \texttt{d59bf963}.}
+\label{fig:demo-f08-anon-disabled}
+\end{figure}
+
+\begin{lstlisting}[style=output,caption={Concise backend API access-boundary and rule-rejection proof on SHA d59bf963 (full JSON in Appendix L)}]
+GET  /api/surveys/<id>/responses            (unauthenticated) -> 401 TOKEN_REQUIRED
+GET  /api/surveys/<id>/summary              (RESPONDENT)      -> 403 FORBIDDEN_ROLE
+GET  /api/surveys/<id>/export?format=json   (non-owner)       -> 403 FORBIDDEN_OWNERSHIP
+GET  /api/surveys/<id>/responses            (non-owner)       -> 403 FORBIDDEN_OWNERSHIP
+GET  /api/surveys/<anonId>/responses        (owner, anon)     -> 403 ANONYMOUS_RAW_RESPONSES_DISABLED
+POST /api/surveys/<id>/responses            (empty required)  -> 400 MISSING_REQUIRED_QUESTIONS
+GET  /api/surveys/<anonId>/export?format=json (owner)         -> 200 (sentinel=false, email=false)
+\end{lstlisting}
+
+\label{part-a-end}
+\clearpage
+
+\section{Part B: Engineering Process and Team Evidence (15 points)}
+\label{part-b-start}
+
+\subsection{Release and integration history}
+
+\setlength{\tabcolsep}{2pt}\begin{longtable}{@{}L{0.10\textwidth}L{0.20\textwidth}L{0.18\textwidth}L{0.22\textwidth}L{0.12\textwidth}@{}}
+\toprule
+\textbf{Stage} & \textbf{Issue/PR history} & \textbf{Integrated version} & \textbf{Verification / deployment} & \textbf{Status} \\
+\midrule
+Sprint 1 & Baseline contracts and feature PRs; Lab 6 independent UAT history is recorded in \#65. & \texttt{v0.1.0-sprint1}, \texttt{6bbbdd8}. & Earlier release/deployment evidence is historical context, not final candidate acceptance. & Historical \\
+Sprint 2 & Issue \#64 / PR \#98 (merged 28 Nov 2026); release PR \#109 (merged 29 Nov 2026). & \texttt{v0.2.1-sprint2}, main SHA \texttt{e4cb67fb}. & Reviewed migration/focused F-05 regression; release workflow \#46253667718 recorded in D2. & Released \\
+Sprint 3 staging & Issues \#99--104, \#118, \#120; PRs \#110--115, \#117, \#119, and \#121 (candidate redeploy support; merged 12 Dec 2026). & \path{sprint-3-staging}, product SHA \texttt{d59bf963}. & CI/local checks passed; TH-044 recorded 12/12 UAT PASS with ACCEPT WITH RECORDED LIMITATIONS after candidate redeployment. PR \#121 adds deploy tooling; it does not change the tested product SHA. & Candidate only \\
+Final release & PR \#116 from \path{release/104-final-delivery} to \texttt{main}. & Head \texttt{4d42e940} (behind \texttt{d59bf963}); base \texttt{e4cb67fb}. & Draft/open in the 11 Dec release record; sync/review/release and UAT acceptance/durability evidence remain outstanding. & Incomplete \\
+\bottomrule
+\end{longtable}
+
+\subsection{Two reviewed Issue/PR chains from different sprints}
+
+\begin{enumerate}
+\item \textbf{Sprint 2 - Issue \#64 / PR \#98 (28 Nov 2026).} Branch \path{fix/64-rollback-safe-claim-scrub}, author Snnn3 (Chanon Lhumsa-ard). Reviewer YummieGG (Worawut Sereethai) requested exact-commit evidence after review found the migration order changed. The focused migration and STS-F05-08 rerun passed 5/5 on \texttt{8c7b77c}; reviewer then approved and PR \#98 merged to \path{sprint-2-staging} at \texttt{5ae46da7} on 28 November 2026. Release PR \#109 later promoted the accepted Sprint 2 product to \texttt{main} at \texttt{e4cb67fb} on 29 November 2026. Issue \#72's committed RED/GREEN evidence is included in Appendix J.
+\item \textbf{Sprint 3 - Issue \#100 / PR \#111 (4 Dec 2026).} Branch \path{feature/100-identified-response-browser}, author Snnn3. Reviewer YummieGG requested changes; the amended browser route/state behavior and SDS error-code entry were present by \texttt{d59b135}, after which the PR was approved and merged on 4 December 2026 to \path{sprint-3-staging} at \texttt{93334ec}. The PR adds an owner-only identified response browser, pagination and route-change handling. Subsequent reviewed integrations (through PR \#119 on 10 December 2026) resulted in candidate SHA \texttt{d59bf963}; current F-08 regression and 11 December local verification evidence are in Part D and Appendix L.
+\end{enumerate}
+
+\subsection{Contribution summary}
+
+\begin{longtable}{@{}L{0.20\textwidth}L{0.37\textwidth}L{0.35\textwidth}@{}}
+\toprule
+\textbf{Student} & \textbf{Implementation / documentation evidence} & \textbf{Review / integration evidence} \\
+\midrule
+67070501059 Chanon Lhumsa-ard (\texttt{Snnn3}) & Authored implementation PRs including Sprint 2 \#98 and Sprint 3 \#111; Sprint 3 feature branches implement the F-08 scope. & Reviewed and approved the revised UAT packet PR \#119 after the initial review requested corrections. \\
+67070501040 Worawut Sereethai (\texttt{YummieGG}) & Authored Sprint 2 release PR \#109; prepared release evidence, candidate deployment record and UAT handoff docs including PR \#119. & Reviewed PRs \#98 and \#111, requested specific fixes and approved after evidence/code corrections. \\
+\bottomrule
+\end{longtable}
+
+\subsection{TDD and approved change record}
+
+Issue \#72 preserves a RED run before implementation (4 failing, 2 passing) and a GREEN reviewed-fix run after implementation (2 suites, 16 tests passing). The actual concise log excerpt is in Appendix J. Sprint 3 contract changes and implementation history are preserved in the F-08 contract and PR chain; no unapproved requirement deletion is recorded.
+
+\subsection{AI-use declaration}
+
+\noindent\textbf{Worawut Sereethai (67070501040).} I used OpenAI Codex/ChatGPT as a software engineering assistant to analyze issue criteria, plan and implement assigned changes, review PR feedback and help diagnose or fix reported problems, interpret test/UAT evidence, and draft or revise submission documents and presentation materials. I directed the work and remain responsible for the submitted decisions and artifacts. Teammate reviews and TH-044's independent UAT acceptance remain attributed to those human reviewers and tester.
+
+\par\noindent\textbf{Chanon Lhumsa-ard (67070501059).} Chanon's own AI-use declaration has not yet been confirmed and must be added before team submission.
+
+\par\noindent\textbf{Independent UAT disclosure.} The TH-044 report says a Claude Code agent executed browser/API steps with Playwright at a TH-044 member's request; Menelaus122 (TH-044) made and confirmed the candidate decision ACCEPT WITH RECORDED LIMITATIONS. This is TH-044's test execution, not Worawut's AI-use statement.
+
+\label{part-b-end}
+\clearpage
+
+\section{Part C: Requirements and Verification Traceability (20 points)}
+\label{part-c-start}
+
+\subsection{Complete baseline and assessment method}
+
+Appendices A--G contain the source SRS, feature inventory, System-Level SDS, F-01--F-08 contracts, acceptance criteria and test specifications (16 functional requirements, 11 business rules and 7 key NFRs). The original traceability statuses in Appendix D are historical PLANNED/DEFERRED values from Deliverable 1; they are not final results.
+
+\noindent\textbf{Assessment version:} staging candidate SHA \texttt{d59bf963abea40a15b573be0d0fd675ce5e04a70}; CI run \#48542559255 passed on this SHA. Appendix M records independent UAT case outcomes for that candidate. \texttt{AUTOMATED PASS} means the mapped regression passed. \texttt{INCOMPLETE} means final release or tester acceptance remains outstanding. No row implies independent acceptance.
+
+\subsection{Functional requirement matrix}
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{0.08\textwidth}L{0.08\textwidth}L{0.20\textwidth}L{0.35\textwidth}L{0.20\textwidth}@{}}
+\toprule
+\textbf{Req.} & \textbf{Feature / sprint} & \textbf{AC / target} & \textbf{Actual verification on candidate} & \textbf{Final result} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Req.} & \textbf{Feature / sprint} & \textbf{AC / target} & \textbf{Actual verification on candidate} & \textbf{Final result} \\
+\midrule
+\endhead
+FR-01 & F-01 / 1 & AC-F01-01..05 & STS-F01; authentication, logout and protected-route tests in Jest. & Automated PASS; final incomplete \\
+FR-02 & F-01 / 1 & AC-F01-03,06 & STS-F01 identity/response-shape checks; security matrix in \path{security-matrix.test.ts}. & Automated PASS; final incomplete \\
+FR-03 & F-02 / 1 & AC-F02-01..03,05 & STS-F02 lifecycle integration in \path{survey-lifecycle.test.ts}. & Automated PASS; final incomplete \\
+FR-04 & F-02 / 1, Lab 7 & AC-F02-04,10; LAB7-AC-01..04 & STS-F02 / STS-LAB7 lifecycle and published-metadata checks; Lab 7 E2E passed. & Automated PASS; final incomplete \\
+FR-05 & F-02 / 1 & AC-F02-06,07 & Publish and invalid-structure checks in STS-F02; CI passed. & Automated PASS; final incomplete \\
+FR-06 & F-02 / 1 & AC-F02-08,11 & Close and invalid-transition checks in STS-F02; scheduled-close E2E passed. & Automated PASS; final incomplete \\
+FR-07 & F-03 / 1 & AC-F03-01,02 & STS-F03 published-survey/form checks; Sprint 1 flow E2E passed. & Automated PASS; final incomplete \\
+FR-08 & F-03 / 1 & AC-F03-03..09 & STS-F03 validation, duplicate, state and privacy checks; submission tests passed. & Automated PASS; final incomplete \\
+FR-09 & F-03/F-05 / 1,2 & AC-F03-03,10; AC-F05-06,07 & Persisted receipt and anonymous metadata-only receipt assertions; anonymous E2E passed. & Automated PASS; final incomplete \\
+FR-10 & F-04/F-06/F-08 / 1--3 & AC-F04-01..04; AC-F06-09; AC-S3-08 & Summary integration tests; F-06 typed summary and F-08 chart E2E passed. & Automated PASS; final incomplete \\
+FR-11 & F-05 / 2 & AC-F05-01..10 & Anonymous mode, unlinkability, claim and receipt tests; anonymous E2E passed. & Automated PASS; final incomplete \\
+FR-12 & F-06 / 2 & AC-F06-01..12 & Typed author/submit/read Jest tests, F-06 E2E and 20/20 client component suite all passed on exact SHA \texttt{d59bf963} (11 Dec). & Automated PASS; final incomplete \\
+FR-13 & F-08 / 3 & AC-S3-01..05,09..10 & F-08 CSV/JSON normal journey and rejection E2E passed; contract test IDs in Appendix G. & Automated PASS; final incomplete \\
+FR-14 & F-07 / 2 & AC-S2-03-01..07 & Eligibility API/policy tests and settings/denial E2E passed. & Automated PASS; final incomplete \\
+FR-15 & F-07 / 2 & AC-S2-04-01..07 & Deadline/lifecycle boundary tests and policy E2E passed. & Automated PASS; final incomplete \\
+FR-16 & F-08 / 3 & AC-S3-06..07 & Identified-response browser API/UI and denied-access E2E passed. & Automated PASS; final incomplete \\
+\bottomrule
+\end{longtable}}
+
+\clearpage
+\subsection{Business-rule matrix}
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2pt}\begin{longtable}{@{}L{0.07\textwidth}L{0.19\textwidth}L{0.16\textwidth}L{0.33\textwidth}L{0.13\textwidth}@{}}
+\toprule
+\textbf{Rule} & \textbf{Feature / sprint} & \textbf{AC / target} & \textbf{Actual verification on candidate} & \textbf{Final result} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Rule} & \textbf{Feature / sprint} & \textbf{AC / target} & \textbf{Actual verification on candidate} & \textbf{Final result} \\
+\midrule
+\endhead
+BR-01 & F-03 / 1 & AC-F03-04 & Duplicate and concurrent submission integration checks; one winner/one conflict assertion. & Automated PASS; final incomplete \\
+BR-02 & F-03/F-07 / 1,2 & AC-F03-05; AC-S2-04-04..07 & Closed/expired survey and deadline-boundary tests; rejected writes leave no rows. & Automated PASS; final incomplete \\
+BR-03 & F-03/F-06 / 1,2 & AC-F03-06,07; AC-F06-01..08 & Required, type, option and boundary validation suites. & Automated PASS; final incomplete \\
+BR-04 & F-02/F-04 / 1,Lab 7 & AC-F02-09; AC-F04-03; LAB7-AC-04 & Owner/role checks and published-metadata ownership tests. & Automated PASS; final incomplete \\
+BR-05 & F-03/F-04/F-05 / 1,2 & AC-F03-08; AC-F05-06,07 & Cross-response privacy, anonymous receipt and summary shape assertions. & Automated PASS; final incomplete \\
+BR-06 & F-02 / 1 & AC-F02-07 & Publish structure validation; invalid structure remains draft. & Automated PASS; final incomplete \\
+BR-07 & F-02 / 1,Lab 7 & AC-F02-10; LAB7-AC-02..04 & Published/closed structure immutability and metadata-only update regression. & Automated PASS; final incomplete \\
+BR-08 & F-03/F-07 / 1,2 & AC-F03-09; AC-S2-03-03..07 & Role/allowlist guard and rejected-submission no-write checks. & Automated PASS; final incomplete \\
+BR-09 & F-02 / 1 & AC-F02-11 & Invalid state transitions and terminal CLOSED behavior. & Automated PASS; final incomplete \\
+BR-10 & F-05 / 2 & AC-F05-04..10 & Claim/response unlinkability and metadata-only receipt assertions. & Automated PASS; final incomplete \\
+BR-11 & F-04/F-08 / 1,3 & AC-F04-01; AC-S3-03,05..08 & Aggregate/export privacy and owner-only identified browsing E2E. & Automated PASS; final incomplete \\
+\bottomrule
+\end{longtable}}
+
+\clearpage
+\subsection{Important NFR target and result matrix}
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2pt}\begin{longtable}{@{}L{0.10\textwidth}L{0.23\textwidth}L{0.24\textwidth}L{0.18\textwidth}L{0.13\textwidth}@{}}
+\toprule
+\textbf{NFR} & \textbf{Target} & \textbf{Actual evidence / result} & \textbf{Assessed version} & \textbf{Final status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{NFR} & \textbf{Target} & \textbf{Actual evidence / result} & \textbf{Assessed version} & \textbf{Final status} \\
+\midrule
+\endhead
+NFR-SEC-01 & Every protected route rejects absent/invalid/revoked token with 401 and no protected data. & 21-route security matrix asserts 401 and no data; latest CI passed. & d59 candidate & Automated PASS; final incomplete \\
+NFR-SEC-02 & Forbidden role/ownership requests return 403 and do not change data. & Security matrix, F-08 anonymous/non-owner rejection E2E passed. & d59 candidate & Automated PASS; final incomplete \\
+NFR-SEC-03 & bcrypt cost 10; no plaintext/hash exposure. & Credential persistence and response-shape assertions in automated suites. & d59 candidate & Automated PASS; final incomplete \\
+NFR-SEC-04 & A token used before logout returns 401 after logout. & Revoked-token matrix and Sprint 1 E2E logout checks passed. & d59 candidate & Automated PASS; final incomplete \\
+NFR-PERF-01 & p95 below 300 ms over 50 sequential form reads on local environment. & 50 sequential authenticated reads of 7-type form: p50 3.425 ms, p95 8.478 ms (<300 ms), p99 40.319 ms (Appendix L). & d59 candidate (11 Dec) & Automated PASS; final-tag retest pending \\
+NFR-DATA-01 & Relational constraints; saved data retrievable after API and DB restart. & Local PostgreSQL/API restart preserved receipt SHA-256. Controlled local DB outage: no row was written during failure; after DB recovery the same API stayed 503 through five probes, then API restart restored 200 and retry persisted one correct row. TH-044 UAT-S3-02 also saw the same candidate survey/receipt after redeploy. & d59 local / GCP candidate & Local and candidate durability pass; API recovery limitation disclosed; final Cloud Run release pending \\
+NFR-PRIV-01 & Anonymous rows have no respondent ID/link; receipts/summaries/export do not disclose identity. & Jest integration assertions, security matrix and anonymous F-08 E2E passed; TH-044 UAT-S2-01/S3-01 passed on the candidate. & d59 candidate & Candidate PASS; final release pending \\
+\bottomrule
+\end{longtable}}
+
+\noindent\textbf{Traceability caveat.} Source matrix in Appendix D was written for a previous assessed commit and includes placeholder PLANNED statuses. Do not submit those statuses without this final-candidate supplement. UAT case definitions and requirement mappings are in Appendix I; actual candidate outcomes are in Appendix M. All FR/BR/NFR IDs remain visible here; no requirement has been deleted to hide a gap. Candidate UAT acceptance does not transfer to the final release.
+
+\label{part-c-end}
+\clearpage
+
+\section{Part D: Final QA and Product Definition of Done (20 points)}
+\label{part-d-start}
+
+\subsection{Final-candidate CI and selected assertions}
+
+Workflow run \href{https://github.com/Snnn3/SurveyHub/actions/runs/48542559255}{\#48542559255} ran on the exact staging SHA \path{d59bf963abea40a15b573be0d0fd675ce5e04a70} on 10 December 2026. Job \texttt{test-and-docker} succeeded. The CI runner used its isolated \texttt{surveyhub\_test} database.
+
+\setlength{\tabcolsep}{2pt}\begin{longtable}{@{}L{0.22\textwidth}L{0.25\textwidth}L{0.30\textwidth}L{0.12\textwidth}@{}}
+\toprule
+\textbf{Check} & \textbf{Command / output} & \textbf{Meaningful assertion or count} & \textbf{Result} \\
+\midrule
+Typecheck & \texttt{npm run typecheck} & Server and client TypeScript checks completed. & PASS \\
+Server regression & \texttt{npm test} & 18 suites; 144 tests passed, 0 failed. Includes security and submission integration. & PASS \\
+E2E regression & \texttt{npm run test:e2e} & 10 passed; 4 opt-in screenshot-capture cases skipped by default. & PASS with disclosed skips \\
+Client component checks & \texttt{npm run test:components --prefix client} & 20/20 passed on exact SHA \texttt{d59bf963} (11 Dec 2026; 0 failed, 0 skipped; 174.0 ms). & PASS (11 Dec local) \\
+Production build & \texttt{npm run build} (inside E2E) & Client and server production builds succeeded (CI and 11 Dec local rerun). & PASS \\
+Deployment safety & Bash syntax, shell helper and Python unit checks & Deployment validation helpers passed; Python unit result 2/2. & PASS \\
+Container build & Docker production image build & Production container built successfully. & PASS \\
+Cloud smoke & Read-only \texttt{GET} checks & TH-044 recorded candidate health HTTP 200 after the 12 Dec redeployment; the same saved data remained retrievable. A 17:01 outage check on 11 Dec had returned 500/503. & Candidate check passed \\
+F-08 UI paging volume & Isolated Playwright run, 26 synthetic responses & Production-built candidate UI displayed 25 rows then 1; Next/Previous, ascending order, terminal Next state, and return to page 1 passed with no missing/duplicate row. Engineering evidence only, not independent UAT. & PASS (13 Dec local) \\
+Controlled local DB outage & Isolated PostgreSQL 16 container stop/recovery & Submit returned 500, retained the answer, and wrote no row. After DB recovery the same API stayed 503 for five probes; restarting the API restored 200; retry returned 201 and persisted one correct row. Engineering evidence only; longer same-process recovery was not tested. & PARTIAL; longer recovery untested \\
+\bottomrule
+\end{longtable}
+
+\noindent\textbf{Selected excerpts.} Appendix J contains an actual domain-rule test excerpt with transaction/identity assertions. Appendix K contains the route-matrix security excerpt. The CI output links the excerpts to the run and SHA. CI only proves the recorded automated cases; it does not replace manual UAT.
+
+\clearpage
+\subsection{Independent UAT, findings and retests}
+
+Issue \#103's plan and tester packet are included in Appendix I; the 12 December TH-044 result packet and evidence are summarized in Appendix M. Menelaus122 (TH-044) requested the run and supplied test credentials privately. The tester reports that a Claude Code agent executed the browser/API steps using Playwright, while the tester made and confirmed the acceptance decision. Run ID: \texttt{TH044-SH-20261211-0300}; source SHA: \texttt{d59bf963abea40a15b573be0d0fd675ce5e04a70}. UAT-01 through UAT-S3-01 ran on revision \texttt{s7c512824-00023-hoj} on 11 Dec. UAT-S3-02 ran across the reported redeployment from that revision to \texttt{s7c512824-uat-261212125051-14878}, created 12 Dec 2026 at 19:50:56 ICT. Revision identities and deployment time are attributed to TH-019's operator record because the application does not expose its build. The tester recorded 12 PASS, 0 FAIL, 0 BLOCKED, 0 SKIPPED and decided \emph{ACCEPT WITH RECORDED LIMITATIONS}. The same saved survey/receipt state was observed before and after UAT-S3-02; the case evidence does not by itself establish the final \texttt{main} release. Separately, on 13 Dec 2026 TH-019 accepted the two reported Minor findings as documented limitations for this course submission. They remain unfixed and disclosed; this does not change TH-044's independent decision.
+
+\setlength{\tabcolsep}{2pt}\begin{longtable}{@{}L{0.16\textwidth}L{0.34\textwidth}L{0.28\textwidth}L{0.10\textwidth}@{}}
+\toprule
+\textbf{Finding / limitation} & \textbf{Impact and current evidence} & \textbf{Next action} & \textbf{State} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Finding / limitation} & \textbf{Impact and current evidence} & \textbf{Next action} & \textbf{State} \\
+\midrule
+\endhead
+TH044-EX-01 & Historical critical draft-description loss; TH-044 UAT-02 step 5 on \texttt{d59bf963} reports edited fields persisted after reload. & Retest recorded PASS; see Appendix M. & Retested \\
+TH044-EX-02 & Historical major zero-response summary defect; UAT-06 step 1 reports all counts at zero without NaN/Infinity. & Retest recorded PASS; see Appendix M. & Retested \\
+TH044-EX-03 & Historical major required short-text rejection; UAT-03 step 5 reports valid required text accepted and shown on the receipt. & Retest recorded PASS; see Appendix M. & Retested \\
+TH044-F01 (Minor) & Both save buttons show ``Saving...'' when saving one eligibility/schedule section; no data loss reported. Evidence: \texttt{EVID-OBS-01}. & TH-019 accepted as a documented Minor limitation on 13 Dec 2026. & Accepted; unfixed \\
+TH044-F02 (Minor) & Invalid email/past deadline produce generic validation feedback without naming the field; invalid values are refused and saved data is unchanged. Evidence: \texttt{EVID-OBS-02a/b}. & TH-019 accepted as a documented Minor limitation on 13 Dec 2026; invalid values remain rejected. & Accepted; unfixed \\
+GCP outage (11 Dec) & 17:01 check returned HTTP 500/503 and found billing disabled/Cloud SQL stopped. Candidate health returned 200 on 11 Dec at 20:47 and again during TH-044's 12 Dec UAT-S3-02 after redeployment; billing status was not rechecked. & Retain both timestamped observations; repeat smoke and capture GCP state if the outage recurs. & HTTP 200 \\
+Shared candidate database & Candidate shares the team's Cloud SQL; TH-044 reports synthetic test data closed/deleted after testing. & Use a unique synthetic suffix and approved window or isolated storage for future write cases. & Risk \\
+Production rate limiting/WAF & Not implemented; abuse protection is below production scale. This is documented technical debt, not proof of an observed candidate defect. & Retain as explicit debt and define a post-course security owner/action. & Known debt \\
+Build/tool warnings & CI logs contain Prisma configuration deprecation and test-rendering warnings. Runs pass; no functional blocker is recorded. & Track upgrade/cleanup separately; do not represent as final acceptance. & Known debt \\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\subsection{Deployment and durability evidence}
+
+The candidate deployment record is:
+
+\begin{longtable}{@{}L{0.23\textwidth}L{0.69\textwidth}@{}}
+\toprule
+Source commit & \path{d59bf963abea40a15b573be0d0fd675ce5e04a70} \\
+Image digest & \texttt{sha256:96251c1b\allowbreak{}d590dc1a\allowbreak{}4288159e\allowbreak{}3da07aa2\allowbreak{}3de40f16\allowbreak{}80f80144\allowbreak{}7e22f036\allowbreak{}d6f963c1} \\
+UAT-01--S3-01 revision & \texttt{s7c512824-00023-hoj} \\
+UAT-S3-02 retest revision & \texttt{s7c512824-uat-261212125051-14878}; reported created 12 Dec 2026, 19:50:56 ICT; same source SHA \\
+Revision provenance & Revision IDs/time are from the TH-019 operator record relayed to TH-044; the app does not display a build/revision \\
+Candidate allocation & Candidate-tagged service; 0\% of default traffic per the candidate handoff \\
+Main revision & Last previously recorded: \texttt{s7c512824-00020-m8d}; not rechecked in this UAT \\
+Migration job & \texttt{s7c512824-migrate-c6vlc}; execution succeeded \\
+Cloud SQL & \texttt{s7c512824-pg}; instance RUNNABLE \\
+Earlier candidate URL & \url{https://uat-sprint3-d59bf963---s7c512824-4d7hbszvwq-as.a.run.app} \\
+UAT-S3-02 retest URL & \url{https://uat-s3-02-retest---s7c512824-4d7hbszvwq-as.a.run.app/login} \\
+\bottomrule
+\end{longtable}
+
+Read-only smoke checks passed on 10 December. A 17:01 UTC+7 availability check on 11 December returned HTTP 500/503; a later 20:47 check returned HTTP 200. For UAT-S3-02 on 12 December, TH-044 reported health HTTP 200 after the candidate redeployment and unchanged saved receipt/data between the 18:33:15 before-state and 19:54:59 after-state. The redeployment occurred at 19:50:56; revision IDs were taken from the TH-019 operator's message. An isolated local Docker PostgreSQL 16 + Node production server restart check on \texttt{d59bf963} (\path{nfr-data-01-local-restart.json} in Appendix L) also confirmed HTTP 200 with unchanged receipt SHA-256 across API and database container restarts.
+
+\noindent The local check and TH-044's candidate redeployment are pre-release evidence, not a final GCP release record. Both the candidate and default Cloud Run services share the team database. No post-deployment durability check exists yet for an active \texttt{v1.0.0-final} release.
+
+\clearpage
+\subsection{Definition of Done review}
+
+\begin{longtable}{@{}L{0.29\textwidth}L{0.44\textwidth}L{0.16\textwidth}@{}}
+\toprule
+\textbf{DoD item} & \textbf{Evidence / remaining work} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{DoD item} & \textbf{Evidence / remaining work} & \textbf{Status} \\
+\midrule
+\endhead
+Requirements/contracts before implementation & SRS, contracts and reviewed Issue/PR history are embedded. & Complete \\
+Required features implemented & F-01--F-08 are present in integrated staging. & Candidate complete \\
+Automated regression and meaningful assertions & Latest candidate CI passed; skipped capture cases disclosed. & Complete for candidate \\
+Teammate reviews and staging integration & Selected chains reviewed; Sprint 3 features integrated to staging. & Complete \\
+Independent acceptance and retests & TH-044 recorded 12 PASS / 0 FAIL / 0 BLOCKED and ACCEPT WITH RECORDED LIMITATIONS; three historical defects retested PASS. Two new Minor findings were accepted by TH-019 as documented limitations on 13 Dec 2026. & Candidate accepted with limitations; owner disposition recorded \\
+Final release on main and immutable tag & PR \#116 is still draft; no final tag/release. & Incomplete \\
+Deployment of exact final release & Candidate health returned HTTP 200 after UAT-S3-02; final main/tag deployment and final-release evidence remain incomplete. & Incomplete \\
+Durable-data restart/redeploy check & Local Docker restart check passed; TH-044's UAT-S3-02 passed on the candidate. Final Cloud Run release redeploy check is missing. & Candidate pass; final GCP incomplete \\
+Current setup/configuration handoff & Repository README and environment template are included; no secrets included. & Complete \\
+Final version demonstrations & Local captures and candidate TH-044 UAT screenshots exist for \texttt{d59bf963}; final tagged-release captures are still required. & Partial \\
+Final demo video & YouTube link is supplied; recording is 3:58 and shows both students together with the candidate-version demo. The timestamp index is included. The displayed URL/revision differs from the final-release reference; the owner confirms the code set is the same and no code change followed recording. & Video retained; final deployment metadata pending \\
+\bottomrule
+\end{longtable}
+
+\subsection{Reproducible setup summary}
+
+Repository prerequisites are Docker Engine with Compose v2.30+, Node.js 20 LTS or later, and compatible npm. Use synthetic seeded accounts only; obtain passwords privately and never place credentials or tokens in the PDF/Git. The repository README, including environment requirements and test/deploy commands, is embedded as Appendix H.
+
+\begin{lstlisting}[style=output,caption={Local clean-checkout command sequence; see Appendix H for full instructions}]
+git clone https://github.com/Snnn3/SurveyHub.git
+cd SurveyHub
+cp .env.example .env
+# Follow the README generator; it writes ignored .env and .env.seed without printing values.
+docker compose build app
+docker compose up -d db
+docker compose run --rm app npm run db:migrate:deploy
+docker compose run --rm --env-from-file .env.seed app npm run db:seed
+docker compose up -d app
+curl http://localhost:4000/api/health
+
+# Regression and release checks
+npm run typecheck
+npm test
+npm run test:components --prefix client
+npm run test:e2e
+docker compose build app
+\end{lstlisting}
+
+\noindent\textbf{Environment names.} The checked-in \texttt{.env.example} documents \path{POSTGRES_PASSWORD}, \path{DATABASE_URL}, \path{DATABASE_URL_TEST}, \path{JWT_SECRET}, \path{JWT_EXPIRES_IN}, \path{PORT}, \path{CORS_ORIGIN} and \path{DEMO_USER_PASSWORD}. Use fresh local-only secrets. CI uses an isolated disposable database; never point test commands at the shared Cloud SQL database.
+
+\label{part-d-end}
+\clearpage
+
+\section{Part E: Demonstration Video (10 points)}
+\label{part-e-start}
+
+\subsection{Video delivery record}
+
+\begin{longtable}{@{}L{0.25\textwidth}L{0.63\textwidth}@{}}
+\toprule
+\textbf{Required field} & \textbf{Current value} \\
+\midrule
+Video title & \emph{SE Final Presentation}. \\
+Video URL / access & \url{https://youtu.be/X7dhwYUT4pc}; YouTube marks the video as non-public. The watch page opens from the supplied link. \\
+Runtime & 3:58 (238.384 seconds), within the Section 3.5 four-minute maximum. \\
+Assessed Git tag and commit & The recording shows the Sprint 3 staging candidate, SHA \texttt{d59bf963abea40a15b573be0d0fd675ce5e04a70}; \texttt{v1.0.0-final} has not been created. The owner confirms the same code set is used and no product-code changes followed recording. \\
+Deployed application URL/version & The recording displays the UAT-S3-02 candidate URL \url{https://uat-s3-02-retest---s7c512824-4d7hbszvwq-as.a.run.app/login}; the URL/revision differs from the final-release reference. Record the final URL/revision separately after release. \\
+Presenters & Both students appear together in the shared camera view. \\
+Timestamp index & Supplied for the presentation and listed below. \\
+Version disposition & Keep the video unchanged. The owner accepts the candidate-versus-final URL/revision mismatch because the code set is the same; disclose the displayed candidate URL and record final deployment metadata separately. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Timestamp index}
+
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}L{0.14\textwidth}L{0.78\textwidth}@{}}
+\toprule
+\textbf{Time} & \textbf{Segment} \\
+\midrule
+00:00 & SurveyHub Overview, Roles and Architecture \\
+00:30 & Survey Creation and Validation \\
+01:35 & Eligibility, Scheduling and Publishing \\
+02:10 & Respondent Access and Survey Form \\
+02:47 & Submission, Receipt and Duplicate Prevention \\
+03:12 & Results, Privacy and Data Export \\
+03:38 & Closing Summary \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Recording checklist}
+
+The handout's required outcome section permits a video up to 10 minutes, while detailed Section 3.5 specifies a maximum of 4 minutes. The linked recording is 3:58 and meets the stricter limit. It shows the running candidate, a respondent ineligibility rejection, survey submission/receipt, and owner results. The displayed deployment URL/revision is the UAT-S3-02 candidate, not the final-release URL/revision. The project owner confirms the code set is the same and no product-code change followed recording; the video is retained unchanged. Record the final tag, URL, and revision in the release section after deployment. Slides may introduce the work but cannot substitute for running software.
+
+\setlength{\tabcolsep}{2pt}\begin{longtable}{@{}L{0.15\textwidth}L{0.40\textwidth}L{0.25\textwidth}L{0.10\textwidth}@{}}
+\toprule
+\textbf{Target segment} & \textbf{Content} & \textbf{Evidence reference} & \textbf{Actual time} \\
+\midrule
+Introduction & Team, Theme 10, final release/tag and deployed URL. & Final release record. & To record \\
+Product demo & Owner creates/publishes or manages a survey; respondent submits; owner retrieves saved result and chart/export. & Final-version screenshots/API evidence. & To record \\
+Rule/access check & Show a meaningful rejected case and backend status with no private-data exposure. & Final-version test/UAT evidence. & To record \\
+Closing & Completion state and any known limitation. & DoD/debt register. & To record \\
+\bottomrule
+\end{longtable}
+
+\label{part-e-end}
+
+\clearpage
+\appendix
+\section*{Appendices - Self-contained source and evidence}
+\phantomsection
+\addcontentsline{toc}{section}{Appendices - Self-contained source and evidence}
+\label{appendix-start}
+The following source documents are embedded so the assessed PDF can be read without opening separate specification files. Their original dates/status fields are preserved except for the UAT handoff copy, which is annotated with the candidate identity. Appendix L reconciles deployment information; Appendix M records TH-044's actual UAT outcomes and remaining limitations.
+
+\section{Appendix A: Final System Requirements Specification}
+\label{app:srs}
+\lstinputlisting[style=source,caption={SurveyHub SRS from sprint-3-staging d59bf963}]{appendices/specifications/srs.md}
+
+\section{Appendix B: Feature Inventory}
+\label{app:features}
+\lstinputlisting[style=source,caption={F-01 through F-08 feature allocation}]{appendices/specifications/feature-inventory.md}
+
+\section{Appendix C: System-Level Software Design}
+\label{app:sds}
+\lstinputlisting[style=source,caption={System-Level SDS}]{appendices/specifications/system-sds.md}
+
+\section{Appendix D: Baseline Requirements Traceability Source}
+\label{app:traceability}
+\noindent The source matrix's status cells refer to earlier Deliverable 1 assessment history. The candidate status supplement is in Part C and should be used for current readiness.
+\lstinputlisting[style=source,caption={Complete baseline FR/BR/NFR traceability source}]{appendices/specifications/traceability-baseline.md}
+
+\section{Appendix E: Sprint 1 Feature Contracts and STS}
+\label{app:sprint1}
+\lstinputlisting[style=source,caption={Sprint 1 contract index}]{appendices/specifications/sprint1-contract-index.md}
+\lstinputlisting[style=source,caption={F-01 Authentication and RBAC contract}]{appendices/specifications/sprint1-f-01.md}
+\lstinputlisting[style=source,caption={F-02 Survey lifecycle contract}]{appendices/specifications/sprint1-f-02.md}
+\lstinputlisting[style=source,caption={F-03 Submission and receipt contract}]{appendices/specifications/sprint1-f-03.md}
+\lstinputlisting[style=source,caption={F-04 Aggregate summary contract}]{appendices/specifications/sprint1-f-04.md}
+\lstinputlisting[style=source,caption={Sprint 1 software test specification}]{appendices/specifications/sprint1-sts.md}
+
+\section{Appendix F: Sprint 2 Feature Contracts and STS}
+\label{app:sprint2}
+\lstinputlisting[style=source,caption={F-05 Anonymous mode contract}]{appendices/specifications/sprint2-f-05.md}
+\lstinputlisting[style=source,caption={F-06 Expanded question types contract}]{appendices/specifications/sprint2-f-06.md}
+\lstinputlisting[style=source,caption={F-07 Eligibility contract}]{appendices/specifications/sprint2-f-07-eligibility.md}
+\lstinputlisting[style=source,caption={F-07 Scheduled close contract}]{appendices/specifications/sprint2-f-07-scheduled-close.md}
+
+\section{Appendix G: Sprint 3 F-08 Contract and STS}
+\label{app:sprint3}
+\noindent\textbf{Status note.} AC-S3-11 in the source contract records Issue \#63's original CSV-only scope. Later Issues \#99, \#100 and \#101 added JSON export, response browsing and charts; those PRs are integrated on the current staging candidate and covered by the d59 CI run and TH-044 UAT-S3-01. TH-044 accepted the candidate with recorded limitations; this does not establish a final \texttt{main} release.
+\lstinputlisting[style=source,caption={F-08 final feature contract, acceptance criteria and STS}]{appendices/specifications/sprint3-f-08.md}
+
+\section{Appendix H: Reproducible Setup and Current README}
+\label{app:readme}
+\lstinputlisting[style=source,caption={Repository README from candidate source SHA}]{appendices/specifications/repository-readme.md}
+
+\section{Appendix I: Independent UAT Plan and Tester Packet}
+\label{app:uat}
+\noindent The Issue \#103 plan/register is updated through version 1.4 with the completed candidate run, TH-044's independent acceptance, and TH-019's disposition of both Minor findings. The original blank tester packet is retained as a historical handoff form; Appendix M contains the results and acceptance decision supplied by TH-044. Final-release acceptance remains outstanding.
+
+\lstinputlisting[style=source,caption={Issue \#103 UAT plan, test cases and finding/debt register}]{appendices/specifications/issue-103-uat-plan-and-register.md}
+\lstinputlisting[style=source,caption={Original blank UAT tester packet; preserved as the pre-run handoff template}]{appendices/specifications/uat-team-test-package.md}
+
+\section{Appendix J: TDD and Domain Rule Test Excerpt}
+\label{app:domain}
+\noindent The TDD excerpt below is historical Sprint 2 evidence for Issue \#72. The current candidate-bound automated domain assertion is shown after it.
+
+\lstinputlisting[style=output,caption={Issue \#72 RED/GREEN actual output}]{appendices/process/issue-72-red-green.txt}
+\lstinputlisting[style=source,caption={Anonymous concurrency/privacy domain test from d59 candidate}]{appendices/tests/response-submission-domain-excerpt.ts}
+
+\section{Appendix K: Access Restriction Test Excerpt}
+\label{app:security}
+\lstinputlisting[style=source,caption={Sprint 1--3 protected-route, token and role matrix assertions}]{appendices/tests/security-matrix-excerpt.ts}
+
+\section{Appendix L: Current Candidate, CI and Release-Gate Evidence}
+\label{app:current-evidence}
+\lstinputlisting[style=source,caption={Current-status and candidate-deployment addendum, updated 13 December 2026}]{appendices/evidence/current-status-addendum.md}
+\lstinputlisting[style=output,caption={Measured NFR-PERF-01 benchmark on candidate SHA d59bf963 (11 December 2026)}]{appendices/evidence/nfr-perf-01.json}
+\lstinputlisting[style=output,caption={Isolated Docker PostgreSQL + API NFR-DATA-01 restart check on SHA d59bf963 (11 December 2026)}]{appendices/evidence/nfr-data-01-local-restart.json}
+\lstinputlisting[style=output,caption={Candidate SHA d59bf963 backend API access-boundary and rule-rejection responses}]{appendices/evidence/d3-f08-access-and-rule-denials.json}
+\lstinputlisting[style=output,caption={Supplemental F-08 UI paging verification with 26 synthetic responses (13 December 2026; engineering evidence, not independent UAT)}]{appendices/evidence/engineering-supplement-2026-12-13/pagination-over-25-ui.json}
+\noindent\textbf{Reproducible UI paging test source (maintained in the repository):} \path{e2e/f08-pagination-volume.spec.ts}.
+\lstinputlisting[style=output,caption={Controlled local PostgreSQL outage/recovery result (13 December 2026; includes API restart limitation)}]{appendices/evidence/engineering-supplement-2026-12-13/database-outage-recovery.json}
+\lstinputlisting[style=source,caption={Guarded local-only fault-injection reproduction script; requires explicit disposable DB/container settings}]{appendices/evidence/engineering-supplement-2026-12-13/verify-local-db-outage-restart.cjs}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.90\linewidth,height=0.55\textheight,keepaspectratio]{appendices/evidence/engineering-supplement-2026-12-13/pagination-over-25-page-1.png}
+\caption{Local engineering UI check, page 1: first page of the 26-response synthetic dataset. The full 25-row count and navigation assertions are in the JSON result and test source. This is not independent UAT.}
+\label{fig:paging-over-25}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.90\linewidth,height=0.55\textheight,keepaspectratio]{appendices/evidence/engineering-supplement-2026-12-13/pagination-over-25-page-2.png}
+\caption{Local engineering UI check, page 2: the final synthetic response is shown and Next is absent. This is not independent UAT.}
+\label{fig:paging-over-25-page2}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.90\linewidth,height=0.55\textheight,keepaspectratio]{appendices/evidence/engineering-supplement-2026-12-13/database-outage-submission-error.png}
+\caption{Controlled local database outage: submission error, with the user's answer retained in the form.}
+\label{fig:local-db-outage}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.90\linewidth,height=0.55\textheight,keepaspectratio]{appendices/evidence/engineering-supplement-2026-12-13/database-outage-retry-receipt.png}
+\caption{After PostgreSQL and the API process were restored, retry succeeded and recorded one response.}
+\label{fig:local-db-outage-retry}
+\end{figure}
+\clearpage
+\lstinputlisting[style=source,caption={Historical Issue \#104 staging verification record, 5 December 2026}]{appendices/specifications/issue-104-historical-verification.md}
+
+\input{appendices/evidence/th044-uat-s3-summary.tex}
+
+\clearpage
+\end{document}

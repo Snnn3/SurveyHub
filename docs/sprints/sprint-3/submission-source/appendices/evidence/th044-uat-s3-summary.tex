@@ -1,0 +1,110 @@
+\section{Appendix M: TH-044 Independent UAT Results}
+\label{app:th044-uat}
+
+\noindent\textbf{Result status.} TH-044's received run sheet records \textbf{12 PASS, 0 FAIL, 0 BLOCKED, and 0 SKIPPED}. The independent tester selected \textbf{ACCEPT WITH RECORDED LIMITATIONS}. This decision applies to candidate SHA \texttt{d59bf963}; it is not approval of a later final release. TH-019 separately accepted the two Minor findings as documented limitations for this course submission on 13 Dec 2026. Both remain unfixed; this owner disposition does not change the tester's independent decision.
+
+\begin{longtable}{@{}L{0.24\textwidth}L{0.69\textwidth}@{}}
+\toprule
+\textbf{Run field} & \textbf{Recorded value} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Run field} & \textbf{Recorded value} \\
+\midrule
+\endhead
+Run ID / packet & \texttt{TH044-SH-20261211-0300}; UAT packet 1.0. \\
+Tester / team & Menelaus122, TH-044. The tester requested the run and supplied credentials privately. \\
+Execution method & Claude Code agent drove Chromium via Playwright and API requests at the tester's direction; the tester made and confirmed the acceptance decision. \\
+Run window & 11 Dec 2026, 02:39:30--12 Dec 2026, 19:55:00 (UTC+7); Chromium on Windows 11, Asia/Bangkok. \\
+Candidate & Source SHA \texttt{d59bf963abea40a15b573be0d0fd675ce5e04a70}; image \path{sha256:96251c1bd590dc1a4288159e3da07aa23de40f1680f801447e22f036d6f963c1}. UAT-01--S3-01 used revision \texttt{s7c512824-00023-hoj}; UAT-S3-02 compared against \texttt{s7c512824-uat-261212125051-14878}, reported created 12 Dec at 19:50:56 ICT. Revision details came from TH-019's operator record because the app does not expose a build ID. \\
+Environment & UAT-S3-02 retest URL \url{https://uat-s3-02-retest---s7c512824-4d7hbszvwq-as.a.run.app/login}; earlier cases used \url{https://uat-sprint3-d59bf963---s7c512824-4d7hbszvwq-as.a.run.app}. These were tagged candidate URLs using the team's Cloud SQL instance. \\
+Test data & Synthetic suffix \texttt{UAT-TH044-20261211-0300-*}; the report says all created data were closed or deleted afterwards. \\
+Privacy & The report states that it contains no password or token. \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Case outcomes}
+
+\setlength{\tabcolsep}{2pt}\begin{longtable}{@{}L{0.11\textwidth}L{0.50\textwidth}L{0.13\textwidth}L{0.20\textwidth}@{}}
+\toprule
+\textbf{Case} & \textbf{Observed outcome} & \textbf{Status} & \textbf{Evidence IDs} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Case} & \textbf{Observed outcome} & \textbf{Status} & \textbf{Evidence IDs} \\
+\midrule
+\endhead
+UAT-01 & Publish and submit two responses; receipts persisted; summary reported the 1/1 split and text answer without identity. & PASS & EVID-UAT-01-01..03 \\
+UAT-02 & Draft edits survived reload; invalid structures/transitions were refused; delete and close behavior matched the contract. & PASS & EVID-UAT-02-01..04 \\
+UAT-03 & Required/invalid answers, valid required text, duplicate submission, and closed-form rejection behaved as expected. & PASS & EVID-UAT-03-01, -03..05 \\
+UAT-04 & Unauthenticated, wrong-role, cross-owner, and cross-respondent requests were denied without protected data. & PASS & EVID-UAT-04-02..05 \\
+UAT-05 & Logout revoked the old token; receipt and summary remained consistent after a new sign-in. & PASS & EVID-UAT-05-01..03 \\
+UAT-06 & Zero-response summary showed zero counts without NaN; optional unanswered response produced correct counts. & PASS & EVID-UAT-06-01..02 \\
+UAT-07 & Invalid and malformed login responses were safe and consistent; sensitive fields were absent. & PASS & EVID-UAT-07-01a, -01b \\
+UAT-S2-01 & Identified default and anonymous mode persisted; anonymous receipt/summary disclosed no identity; access guards held. & PASS & EVID-UAT-S2-01-01, -02, -04..07 \\
+UAT-S2-02 & Question configuration survived reload; typed boundaries and invalid payloads were checked; receipts and summaries matched. & PASS & EVID-UAT-S2-02-01..07 \\
+UAT-S2-03 & Allowlist, schedule/time zone, expiry, manual close, and access denials matched the contract. Two minor usability findings were recorded. & PASS & EVID-UAT-S2-03-01..08 \\
+UAT-S3-01 & Charts, cursor paging, access denials, identified/anonymous CSV and JSON exports, and empty exports matched the F-08 contract. & PASS & EVID-UAT-S3-01-01..03, -06; exports/ \\
+UAT-S3-02 & The same saved survey/receipt state remained unchanged across candidate redeployment; health returned 200. Before: 18:33:15; after: 19:54:59; operation: 19:50:56 ICT on 12 Dec. Revision details are operator-attributed. & PASS & EVID-UAT-S3-02-01..03 \\
+\bottomrule
+\end{longtable}
+
+\subsection*{Historical findings retested on this candidate}
+
+\begin{longtable}{@{}L{0.17\textwidth}L{0.42\textwidth}L{0.17\textwidth}L{0.15\textwidth}@{}}
+\toprule
+\textbf{Finding} & \textbf{Retest evidence on \texttt{d59bf963}} & \textbf{Outcome} & \textbf{Evidence} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Finding} & \textbf{Retest evidence on \texttt{d59bf963}} & \textbf{Outcome} & \textbf{Evidence} \\
+\midrule
+\endhead
+TH044-EX-01 & Edited draft fields, including description, remained after save/reload (UAT-02 step 5). & Retest PASS & EVID-UAT-02-03a \\
+TH044-EX-02 & Empty summary remained at zero without NaN/Infinity (UAT-06 step 1; also empty exports in UAT-S3-01). & Retest PASS & EVID-UAT-06-01; EVID-UAT-S3-01-02 \\
+TH044-EX-03 & Valid required short text was accepted and appeared on the receipt (UAT-03 step 5). & Retest PASS & EVID-UAT-03-03 \\
+\bottomrule
+\end{longtable}
+
+\subsection*{New findings and coverage limits}
+
+\begin{longtable}{@{}L{0.13\textwidth}L{0.57\textwidth}L{0.18\textwidth}@{}}
+\toprule
+\textbf{Finding} & \textbf{Observed behavior and impact} & \textbf{Disposition} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Finding} & \textbf{Observed behavior and impact} & \textbf{Disposition} \\
+\midrule
+\endhead
+TH044-F01 & Minor, cosmetic: while saving one eligibility/schedule section, both save buttons show ``Saving...'' (EVID-OBS-01). No data loss observed. & TH-019 accepted this as a Minor limitation on 13 Dec 2026; not fixed. \\
+TH044-F02 & Minor, usability: invalid email or past deadline receives generic ``Validation error: Invalid survey policy data.'' without field-specific feedback (EVID-OBS-02a/b). Input is refused and saved data is unchanged. & TH-019 accepted this as a Minor limitation on 13 Dec 2026; invalid input remains rejected. \\
+\bottomrule
+\end{longtable}
+
+\noindent\textbf{Not defects in the report:} the footer still says ``Lab 5 Deployment Demo''; the summary renders a long-text line break as a space while the export retains it. \textbf{Not covered by TH-044:} engineering-only database/concurrency/fault-injection checks, screen reader use, and Next/Previous controls with more than 25 respondents. Cursor paging was checked with \texttt{limit=1} and two respondents.
+
+\noindent\textbf{Acceptance record.} Menelaus122 (TH-044) recorded \emph{ACCEPT WITH RECORDED LIMITATIONS} for the 12 cases on 12 Dec 2026. TH-019 separately accepted TH044-F01/F02 as Minor limitations on 13 Dec 2026. This owner decision does not change the tester's decision or cover a later final release. The full report and 76 evidence files are preserved in \path{appendices/evidence/th044-uat-s3-2026-12-12/}.
+
+\clearpage
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{appendices/evidence/th044-uat-s3-2026-12-12/evidence/EVID-UAT-01-03-owner-summary.png}
+\caption{TH-044 UAT-01, owner summary after two submissions: total 2 with a 1/1 choice split and text result. The run sheet reports no respondent identity in the summary. Candidate SHA \texttt{d59bf963}; evidence EVID-UAT-01-03.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth,trim={0 66.5cm 0 0},clip]{appendices/evidence/th044-uat-s3-2026-12-12/evidence/EVID-UAT-S3-01-01-identified-charts.png}
+\caption{TH-044 UAT-S3-01 identified charts. This cropped view is from the full screenshot; the run sheet records all nine question-type outcomes, including rating, number, and date charts. Candidate SHA \texttt{d59bf963}; evidence EVID-UAT-S3-01-01.}
+\label{appendix-end}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.47\linewidth]{appendices/evidence/th044-uat-s3-2026-12-12/evidence/EVID-UAT-S3-02-01-before-receipt.png}\hfill
+\includegraphics[width=0.47\linewidth]{appendices/evidence/th044-uat-s3-2026-12-12/evidence/EVID-UAT-S3-02-03-after-receipt.png}
+\caption{UAT-S3-02 persistence evidence. The left receipt was captured before redeployment at 18:33:15 ICT; the right receipt after redeployment at 19:54:59 ICT shows the same saved data. The operator-reported revision change and commit are transcribed in the received run sheet. Evidence EVID-UAT-S3-02-01 and EVID-UAT-S3-02-03.}
+\end{figure}
+
+\noindent\textbf{Coverage limits and separate engineering evidence.} These statements describe TH-044's independent UAT scope. Separate candidate engineering evidence includes the CI concurrent-submission test with database-row assertions, the local PostgreSQL/API restart durability check (Appendix L), the earlier three-response UI/API paging check (STS-S3-07; Appendix G), the 26-response UI pagination check (Appendix L), and a controlled local database-failure check (Appendix L). The latter verified no write during the outage and retry after an API process restart; same-process recovery beyond five short probes was not tested. TH-044 did not run a screen reader. A direct DB-row snapshot of TH-044's Cloud Run records after redeployment is unavailable because the tester reports those records were closed/deleted; UAT-S3-02 compared them through the app. The detailed TH-044 report is retained alongside the evidence package in the path above.
