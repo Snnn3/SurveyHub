@@ -190,7 +190,7 @@ The page provides loading, no-responses/empty-chart, pagination, download-in-pro
 
 ## 7. Acceptance criteria and status tracking
 
-Statuses mean: **PLANNED** — specified but no runtime behavior claimed; **IMPLEMENTED** — code exists; **TESTED** — required checks were actually run and passed for a recorded revision; **ACCEPTED** — teammate approval and merge are recorded. Advancing a status requires the evidence and revision to be recorded in the implementation PR. This draft does not mark a runtime criterion implemented, tested, or accepted.
+Statuses mean: **PLANNED** — specified but no runtime behavior claimed; **IMPLEMENTED** — code exists; **TESTED** — required checks were actually run and passed for a recorded revision; **ACCEPTED** — teammate approval and merge are recorded. Advancing a status requires the evidence and revision to be recorded in the implementation PR. Each criterion below records its slice verification revision and is released in `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`, PR #116); full requirement-to-verification results are tracked in [traceability.md](../../traceability.md).
 
 | ID | Observable outcome | Verification | Current status |
 |---|---|---|---|
