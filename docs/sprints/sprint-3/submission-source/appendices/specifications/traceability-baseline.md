@@ -66,7 +66,7 @@ Status values: **PASS** (actual automated/measured check passed on `v1.0.0-final
 | **NFR-SEC-03** | bcrypt cost 10, no plaintext password, no hash in responses | F-01 | 1 | AC-F01-06 | STS-F01-06 | `server/tests/auth.test.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
 | **NFR-SEC-04** | Logout revokes existing tokens (`401 TOKEN_REVOKED`) | F-01 | 1 | AC-F01-05 | STS-F01-05 | `server/tests/auth.test.ts`, `e2e/sprint1-survey-flow.spec.ts` (`STS-E2E-02`, CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
 | **NFR-PERF-01** | p95 of `GET /api/surveys/:id/form` < 300 ms over 50 requests on local dev environment | F-03 | 1–3 | AC-PERF-01 | `npm run bench:read --prefix server` | `p50 = 11.41 ms`, **`p95 = 20.327 ms`** (< 300 ms target), `p99 = 158.781 ms` over 50 sequential authenticated reads on Node `v24.14.1` / PostgreSQL `18.1` (`surveyhub_test`, `2026-12-13T09:16:25.129Z`; `docs/evidence/v1.0.0-final/nfr-perf-01.json`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
-| **NFR-DATA-01** | Foreign keys & unique constraints exist; data survives API and DB/Cloud Run restart | F-02, F-03 | 1–3 | AC-DATA-01 | Migration inspection, local restart check, Cloud Run redeploy durability check | Migrations (`20261106072026_init_baseline`, `20261126160000_scrub_response_claim_timestamp`) applied in CI `#49091334330` and Cloud Run (`s7c512824-migrate-kdt89`, `s7c512824-migrate-lmqvq`); synthetic survey `367c0cd0-432b-4fdb-b308-4ebf8261f6c5` & response `6fb1e446-68bd-49b5-8e42-d845ed98fda7` created on `s7c512824-00023-77j` (`#49091334330`) retrieved via HTTP 200 after final-release Cloud Run redeploy to `s7c512824-00024-vdw` (`#49094719172`, `100%` traffic). Local DB outage fault test `ENGINEERING-FAULT-DB-01` remains disclosed as `PARTIAL`. | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
+| **NFR-DATA-01** | Foreign keys & unique constraints exist; data survives API and DB/Cloud Run restart | F-02, F-03 | 1–3 | AC-DATA-01 | Migration inspection, API + DB-server restart check, Cloud Run redeploy durability check | Migrations (`20261106072026_init_baseline`, `20261126160000_scrub_response_claim_timestamp`) applied in CI `#49091334330` and Cloud Run (`s7c512824-migrate-kdt89`, `s7c512824-migrate-lmqvq`). **API / Cloud Run redeploy (`2fb799b`, PASS):** synthetic survey `367c0cd0-432b-4fdb-b308-4ebf8261f6c5` & receipt `6fb1e446-68bd-49b5-8e42-d845ed98fda7` created on `s7c512824-00023-77j` (`#49091334330`) retrieved HTTP `200` after redeploy to `s7c512824-00024-vdw` (`#49094719172`, `100%` traffic). **DB-server restart (PARTIAL on `2fb799b`):** local API + PostgreSQL 16 `docker restart` verified receipt `e6023619-3518-459f-bb3c-d9903c090914` SHA-256 unchanged (`docs/sprints/sprint-3/submission-source/appendices/evidence/nfr-data-01-local-restart.json`) on identical-code candidate `d59bf963abea40a15b573be0d0fd675ce5e04a70` (zero product-code changes to `2fb799b`), but DB-server restart was not re-executed on `2fb799b` / Cloud SQL. Distinct from the separate `PARTIAL` DB-outage recovery probe (`ENGINEERING-FAULT-DB-01`). | **PARTIAL** | `2fb799b605061ea2948ff6892d3fc4933280a94a` (DB restart: `d59bf963`) |
 | **NFR-PRIV-01** | Anonymous responses have no identity link and no identity fields in output | F-05, F-08 | 2, 3 | AC-F05-04..10, AC-S3-05..06 | STS-F05-05..06, STS-F05-08..10, STS-S3-05..08 | `server/tests/f05-anonymous-mode.test.ts`, `server/tests/survey-export.test.ts`, `server/tests/survey-responses-browser.test.ts`, `e2e/f05-anonymous-mode.spec.ts`, `e2e/f08-analytics-export-browser.spec.ts` (CI `#49091334330`) | **PASS** | `2fb799b605061ea2948ff6892d3fc4933280a94a` |
 
 ### 2.4 Cross-cutting test suites
@@ -103,15 +103,16 @@ Issue #87.
 
 ### 3.1 Coverage summary (`v1.0.0-final`)
 
-| Requirement group | Total | Mapped | Verified (`PASS` on `v1.0.0-final`) | Incomplete |
+| Requirement group | Total | Mapped | Verified (`PASS` on `v1.0.0-final`) | Partial (disclosed) |
 |---|---:|---:|---:|---:|
 | Functional requirements | 16 | 16 | 16 | 0 |
 | Business rules | 11 | 11 | 11 | 0 |
-| Non-functional requirements | 7 | 7 | 7 | 0 |
-| **Total** | **34** | **34** | **34** | **0** |
+| Non-functional requirements | 7 | 7 | 6 | 1 (`NFR-DATA-01`: Cloud Run redeploy `PASS` on `2fb799b`; DB-server restart verified locally on identical-code `d59bf963`) |
+| **Total** | **34** | **34** | **33** | **1** |
 
 - Zero requirements are silently deleted or unmapped.
-- All 16 FRs, 11 BRs, and 7 NFRs have passing automated, measured, and live Cloud Run verification evidence directly on `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`).
+- All 16 FRs, 11 BRs, and 6 of 7 NFRs have passing automated and measured verification directly on `v1.0.0-final` (`2fb799b605061ea2948ff6892d3fc4933280a94a`).
+- `NFR-DATA-01` is marked **PARTIAL** on `2fb799b`: migrations and final-release Cloud Run redeploy durability (`s7c512824-00023-77j` → `s7c512824-00024-vdw`) passed on `2fb799b`, while the database-server restart check (`nfr-data-01-local-restart.json`) was executed locally against PostgreSQL 16 on identical-code candidate `d59bf963` and not re-run on `2fb799b` / Cloud SQL. This is kept distinct from the separate `PARTIAL` DB-outage recovery probe (`ENGINEERING-FAULT-DB-01`).
 - Candidate TH-044 UAT (`12 PASS / 0 FAIL / 0 BLOCKED`, `ACCEPT WITH RECORDED LIMITATIONS` on `d59bf963`), accepted Minor limitations (`TH044-F01`, `TH044-F02`), `PARTIAL` local DB-outage recovery (`ENGINEERING-FAULT-DB-01`), engineering-only 26-row UI paging, and unperformed non-mandatory screen-reader testing are explicitly disclosed in [verification.md](verification.md).
 
 ### 3.2 Approved baseline changes
