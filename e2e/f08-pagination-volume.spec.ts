@@ -19,7 +19,9 @@ test('F-08 response browser traverses 26 synthetic responses across the 25-row U
 
   const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
   const runId = randomUUID();
+  const evidenceDir = process.env.S3_EVIDENCE_DIR;
   const now = new Date('2026-12-01T00:00:00.000Z');
+  let surveyId: string | undefined;
   let evidence: Record<string, unknown> = {};
 
   try {
@@ -43,6 +45,7 @@ test('F-08 response browser traverses 26 synthetic responses across the 25-row U
       },
       include: { questions: true },
     });
+    surveyId = survey.id;
     const respondents = Array.from({ length: 26 }, (_, index) => ({
       id: randomUUID(),
       email: `pagination-${runId}-${String(index + 1).padStart(2, '0')}@example.invalid`,
@@ -82,7 +85,6 @@ test('F-08 response browser traverses 26 synthetic responses across the 25-row U
     await expect(page.getByText('Synthetic answer 01', { exact: true })).toBeVisible();
     await expect(page.getByText('Synthetic answer 25', { exact: true })).toBeVisible();
 
-    const evidenceDir = process.env.S3_EVIDENCE_DIR;
     if (evidenceDir) {
       await mkdir(evidenceDir, { recursive: true });
       await page.screenshot({ path: path.join(evidenceDir, 'pagination-over-25-page-1.png'), fullPage: false });
@@ -106,7 +108,9 @@ test('F-08 response browser traverses 26 synthetic responses across the 25-row U
 
     evidence = {
       testId: 'F08-UI-PAGING-26',
-      sourceCommit: process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+      ...(evidenceDir && {
+        sourceCommit: process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+      }),
       environment: 'Isolated local PostgreSQL 16 test database; production-built app; Playwright with Google Chrome',
       observedAt: new Date().toISOString(),
       syntheticResponseCount: responseCount,
@@ -128,7 +132,16 @@ test('F-08 response browser traverses 26 synthetic responses across the 25-row U
       await writeFile(path.join(evidenceDir, 'pagination-over-25-ui.json'), `${JSON.stringify(evidence, null, 2)}\n`);
     }
   } finally {
-    await prisma.$disconnect();
+    try {
+      if (surveyId) {
+        await prisma.surveyResponse.deleteMany({ where: { surveyId } });
+        await prisma.question.deleteMany({ where: { surveyId } });
+        await prisma.survey.deleteMany({ where: { id: surveyId } });
+      }
+      await prisma.user.deleteMany({ where: { email: { startsWith: `pagination-${runId}-` } } });
+    } finally {
+      await prisma.$disconnect();
+    }
   }
   console.log(JSON.stringify(evidence, null, 2));
 });

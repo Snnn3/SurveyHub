@@ -208,7 +208,7 @@ async function main() {
     results.retryHttpStatus = retry.status();
     results.databaseRowsAfterRetry = rowsAfterRetry;
     results.persistedAnswerAfterApiRestart = persisted.answers[0]?.textValue;
-    results.result = 'PASS for no-write during the outage and retry after recovery; the same API process stayed unavailable through five probes and required a process restart.';
+    results.result = 'PARTIAL - no-write during the outage and retry after an API process restart were verified; the same API returned 503 during five probes at 500 ms intervals after the database returned. Longer same-process recovery was not tested because the API was then restarted.';
     await verification.$disconnect();
 
     await writeFile(path.join(outputDir, 'database-outage-recovery.json'), `${JSON.stringify(results, null, 2)}\n`);
