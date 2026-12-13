@@ -6,6 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/validate-resources.sh"
 DRY_RUN="${DRY_RUN:-0}"
 ROLLBACK="${ROLLBACK:-false}"
+CANDIDATE_TAG="${CANDIDATE_TAG:-}"
 
 run_cmd() {
   if [[ "$DRY_RUN" == 1 ]]; then
@@ -99,6 +100,137 @@ release_main() {
   fi
 }
 
+candidate_traffic() {
+  python3 -c '
+import json, sys
+
+service = json.load(sys.stdin)
+status = service["status"]
+traffic = status.get("traffic", [])
+tag = sys.argv[1]
+latest = status.get("latestReadyRevisionName") or ""
+allocation = {}
+for target in traffic:
+    percent = target.get("percent", 0) or 0
+    if percent:
+        revision = target.get("revisionName") or (latest if target.get("latestRevision") else "")
+        if not revision:
+            sys.exit("Could not identify a revision receiving main traffic.")
+        allocation[revision] = allocation.get(revision, 0) + percent
+if sum(allocation.values()) != 100:
+    sys.exit("Cloud Run did not report a complete main traffic allocation.")
+candidate = next((target for target in traffic if target.get("tag") == tag), {})
+tag_in_use = bool(candidate) or any(
+    target.get("tag") == tag for target in service.get("spec", {}).get("traffic", [])
+)
+revision = candidate.get("revisionName") or ""
+print(chr(31).join((
+    latest, json.dumps(allocation, sort_keys=True, separators=(",", ":")),
+    str(tag_in_use).lower(), revision, candidate.get("url") or "",
+    str(allocation.get(revision, 0)),
+)))
+' "$CANDIDATE_TAG"
+}
+
+redeploy_candidate() {
+  : "${PROJECT_ID:?Required}" "${REGION:?Required}" "${TEAM_PREFIX:?Required}" "${IMAGE_TAG:?Required}" "${CANDIDATE_TAG:?Required}"
+  [[ "$DRY_RUN" == 0 || "$DRY_RUN" == 1 ]] || { echo 'DRY_RUN must be 0 or 1.' >&2; return 1; }
+  [[ "$ROLLBACK" == false ]] || { echo 'Candidate redeploy and rollback modes cannot be combined.' >&2; return 1; }
+  [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo 'Use a full commit SHA.' >&2; return 1; }
+  [[ "$CANDIDATE_TAG" =~ ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || {
+    echo 'Candidate tag must be 1–63 lowercase letters, digits, or hyphens, start with a letter, and end with a letter or digit.' >&2
+    return 1
+  }
+
+  IMAGE_BASE="$REGION-docker.pkg.dev/$PROJECT_ID/$ARTIFACT_REPOSITORY/$IMAGE_NAME"
+  IMAGE_URI="$IMAGE_BASE:$IMAGE_TAG"
+  REVISION_SUFFIX="uat-$(date -u +'%y%m%d%H%M%S')-${RANDOM}"
+  if [[ "$DRY_RUN" == 1 ]]; then
+    run_cmd gcloud artifacts docker images describe "$IMAGE_URI" --project "$PROJECT_ID" --format='value(image_summary.fully_qualified_digest)'
+    DIGEST_IMAGE="$IMAGE_BASE@sha256:<resolved-at-deploy>"
+    assert_portal_config services "$SERVICE_NAME"
+    OLD_REVISION='<read-from-current-service>'
+    MAIN_TRAFFIC_BEFORE='<read-from-current-service>'
+    MAIN_TRAFFIC_AFTER='<unchanged-by-no-traffic>'
+    DEPLOYED_REVISION='<created-by-cloud-run>'
+    CANDIDATE_PERCENT=0
+    DEPLOYED_REVISION_IMAGE="$DIGEST_IMAGE"
+    SERVICE_URL="https://$CANDIDATE_TAG---$SERVICE_NAME-<hash>-as.a.run.app"
+    DEPLOYED_AT_UTC='<set-at-deploy>'
+    run_cmd gcloud run services update "$SERVICE_NAME" \
+      --image "$DIGEST_IMAGE" --revision-suffix "$REVISION_SUFFIX" \
+      --no-traffic --tag "$CANDIDATE_TAG" \
+      --project "$PROJECT_ID" --region "$REGION" --quiet
+  else
+    DIGEST_IMAGE="$(gcloud artifacts docker images describe "$IMAGE_URI" --project "$PROJECT_ID" --format='value(image_summary.fully_qualified_digest)')"
+    [[ "$DIGEST_IMAGE" == "$IMAGE_BASE@sha256:"* ]] || { echo 'Image digest not found.' >&2; return 1; }
+
+    SERVICE_BEFORE="$(gcloud run services describe "$SERVICE_NAME" --project "$PROJECT_ID" --region "$REGION" --format=json)"
+    assert_portal_config services "$SERVICE_NAME" "$SERVICE_BEFORE"
+    BEFORE_DATA="$(candidate_traffic <<< "$SERVICE_BEFORE")"
+    IFS=$'\x1f' read -r OLD_REVISION MAIN_TRAFFIC_BEFORE TAG_IN_USE _ <<< "$BEFORE_DATA"
+    [[ -n "$OLD_REVISION" ]] || { echo 'Cloud Run has no ready revision to record before redeploy.' >&2; return 1; }
+    [[ "$TAG_IN_USE" == false ]] || { echo "Candidate tag '$CANDIDATE_TAG' is already assigned on this service; choose a new tag." >&2; return 1; }
+
+    run_cmd gcloud run services update "$SERVICE_NAME" \
+      --image "$DIGEST_IMAGE" --revision-suffix "$REVISION_SUFFIX" \
+      --no-traffic --tag "$CANDIDATE_TAG" \
+      --project "$PROJECT_ID" --region "$REGION" --quiet
+
+    SERVICE_AFTER="$(gcloud run services describe "$SERVICE_NAME" --project "$PROJECT_ID" --region "$REGION" --format=json)"
+    assert_portal_config services "$SERVICE_NAME" "$SERVICE_AFTER"
+    AFTER_DATA="$(candidate_traffic <<< "$SERVICE_AFTER")"
+    IFS=$'\x1f' read -r READY_REVISION MAIN_TRAFFIC_AFTER TAG_IN_USE DEPLOYED_REVISION SERVICE_URL CANDIDATE_PERCENT <<< "$AFTER_DATA"
+    [[ -n "$DEPLOYED_REVISION" && "$SERVICE_URL" == https://* ]] || { echo 'Cloud Run did not return the tagged candidate revision and URL.' >&2; return 1; }
+    [[ "$DEPLOYED_REVISION" == "$SERVICE_NAME-$REVISION_SUFFIX" && "$DEPLOYED_REVISION" == "$READY_REVISION" ]] || {
+      echo 'Cloud Run did not report the expected new ready revision.' >&2
+      return 1
+    }
+    DEPLOYED_AT_UTC="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+    DEPLOYED_REVISION_IMAGE="$(gcloud run revisions describe "$DEPLOYED_REVISION" --project "$PROJECT_ID" --region "$REGION" --format='value(spec.containers[0].image)')"
+
+    if [[ -n "${GITHUB_ENV:-}" ]]; then
+      {
+        printf 'OLD_REVISION=%s\n' "$OLD_REVISION"
+        printf 'DEPLOYED_REVISION=%s\n' "$DEPLOYED_REVISION"
+        printf 'SERVICE_URL=%s\n' "$SERVICE_URL"
+        printf 'DEPLOYED_AT_UTC=%s\n' "$DEPLOYED_AT_UTC"
+        printf 'MAIN_TRAFFIC_BEFORE=%s\n' "$MAIN_TRAFFIC_BEFORE"
+        printf 'MAIN_TRAFFIC_AFTER=%s\n' "$MAIN_TRAFFIC_AFTER"
+        printf 'CANDIDATE_PERCENT=%s\n' "$CANDIDATE_PERCENT"
+        printf 'DEPLOYED_IMAGE=%s\n' "$DIGEST_IMAGE"
+        printf 'DEPLOYED_REVISION_IMAGE=%s\n' "$DEPLOYED_REVISION_IMAGE"
+        printf 'IMAGE_TAG=%s\n' "$IMAGE_TAG"
+        printf 'CANDIDATE_TAG=%s\n' "$CANDIDATE_TAG"
+      } >> "$GITHUB_ENV"
+    fi
+
+    [[ "$DEPLOYED_REVISION_IMAGE" == "$DIGEST_IMAGE" ]] || { echo 'New revision image does not match the selected immutable image digest.' >&2; return 1; }
+    [[ "$CANDIDATE_PERCENT" == 0 ]] || { echo "Candidate tag reports $CANDIDATE_PERCENT% traffic; expected 0%." >&2; return 1; }
+    [[ "$MAIN_TRAFFIC_BEFORE" == "$MAIN_TRAFFIC_AFTER" ]] || {
+      echo 'Main traffic allocation changed during candidate redeploy; inspect the recorded service state before continuing UAT.' >&2
+      return 1
+    }
+  fi
+
+  echo "Image commit: $IMAGE_TAG"
+  echo "Resolved image: $DIGEST_IMAGE"
+  echo "Previous ready revision: $OLD_REVISION"
+  echo "Candidate tag: $CANDIDATE_TAG"
+  echo "Candidate revision: $DEPLOYED_REVISION"
+  echo "Candidate revision image: $DEPLOYED_REVISION_IMAGE"
+  echo "Candidate URL: $SERVICE_URL"
+  echo "Operation time (UTC): $DEPLOYED_AT_UTC"
+  echo "Main traffic before: $MAIN_TRAFFIC_BEFORE"
+  echo "Main traffic after: $MAIN_TRAFFIC_AFTER"
+  echo "Candidate tag traffic allocation: ${CANDIDATE_PERCENT}%"
+
+}
+
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  release_main "$@"
+  if [[ -n "$CANDIDATE_TAG" ]]; then
+    redeploy_candidate "$@"
+  else
+    release_main "$@"
+  fi
 fi

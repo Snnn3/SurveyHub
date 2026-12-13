@@ -1,0 +1,85 @@
+{
+  "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70",
+  "capturedAt": "2026-12-11T10:04:02.537Z",
+  "screenshots": [
+    {
+      "filename": "d2-f06-authoring.png",
+      "feature": "F-06",
+      "testId": "AC-F06-01 (single-choice/rating subset), AC-F06-06",
+      "role": "Survey owner",
+      "observation": "Configured a required single-choice question and a required 1–5 rating question before publishing.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "filename": "d2-f06-persisted-summary.png",
+      "feature": "F-06",
+      "testId": "AC-F06-06, AC-F06-09",
+      "role": "Survey owner",
+      "observation": "A fresh owner summary read shows the saved response count and rating value (average 5).",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "filename": "d2-f07-eligibility-saved.png",
+      "feature": "F-07 eligibility",
+      "testId": "AC-S2-03-02, AC-S2-03-06",
+      "role": "Survey owner",
+      "observation": "The published survey retains the saved allowlist after a fresh policy-page load.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "filename": "d2-f07-ineligible-respondent.png",
+      "feature": "F-07 eligibility",
+      "testId": "AC-S2-03-03, AC-S2-03-07",
+      "role": "Respondent not on the allowlist",
+      "observation": "The actual form request is rejected by the API with HTTP 403 NOT_ELIGIBLE; no survey form is shown.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "filename": "d2-f07-forbidden-role.json",
+      "feature": "F-07 authorization",
+      "testId": "AC-S2-03-01",
+      "role": "Respondent requesting owner summary",
+      "observation": "Live API request returns HTTP 403 FORBIDDEN_ROLE with no survey data.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "feature": "F-07 eligibility",
+      "testId": "AC-S2-03-03, AC-S2-03-07",
+      "role": "Automated API/database verification",
+      "observation": "After the rejected attempt, owner summary still reports zero responses; the rejected request wrote no submission.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "filename": "d2-f08-csv-summary.png",
+      "feature": "F-08 CSV slice",
+      "testId": "AC-S3-02; STS-S3-01 (identified CSV slice)",
+      "role": "Survey owner",
+      "observation": "The owner summary is re-read from the API and displays the saved response before export.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "filename": "d2-f08-csv-output.png",
+      "feature": "F-08 CSV slice",
+      "testId": "AC-S3-02; STS-S3-01 (identified CSV slice)",
+      "role": "Survey owner",
+      "observation": "Browser-rendered view of the actual downloaded CSV; the companion CSV file is d2-f08-export.csv.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "filename": "d2-sprint1-receipt-reloaded.png",
+      "feature": "Sprint 1 continuity",
+      "testId": "STS-E2E-01; AC-F02-02, AC-F02-06, AC-F03-03",
+      "role": "Respondent",
+      "observation": "The identified receipt and answer are reloaded from the persisted response.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    },
+    {
+      "filename": "d2-sprint1-owner-summary.png",
+      "feature": "Sprint 1 continuity",
+      "testId": "STS-E2E-01; AC-F04-01",
+      "role": "Survey owner",
+      "observation": "The owner summary shows the single saved respondent submission after the end-to-end journey.",
+      "candidateSha": "d59bf963abea40a15b573be0d0fd675ce5e04a70"
+    }
+  ]
+}

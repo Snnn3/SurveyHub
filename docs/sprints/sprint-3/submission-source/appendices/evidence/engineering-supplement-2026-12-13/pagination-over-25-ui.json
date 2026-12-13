@@ -1,0 +1,21 @@
+{
+  "testId": "F08-UI-PAGING-26",
+  "sourceCommit": "d59bf963abea40a15b573be0d0fd675ce5e04a70",
+  "environment": "Isolated local PostgreSQL 16 test database; production-built app; Playwright with Google Chrome",
+  "observedAt": "2026-12-13T00:14:50.424Z",
+  "syntheticResponseCount": 26,
+  "pageSize": 25,
+  "pageOneRows": 25,
+  "pageTwoRows": 1,
+  "orderedPages": "26 records in submittedAt ascending order, with no duplicate or missing row across Next/Previous navigation",
+  "pageOnePreviousDisabled": true,
+  "pageOneNextEnabled": true,
+  "pageTwoPreviousEnabled": true,
+  "pageTwoNextHidden": true,
+  "returnedToPageOne": true,
+  "result": "PASS - engineering UI verification only; not independent UAT",
+  "evidenceFiles": [
+    "pagination-over-25-page-1.png",
+    "pagination-over-25-page-2.png"
+  ]
+}

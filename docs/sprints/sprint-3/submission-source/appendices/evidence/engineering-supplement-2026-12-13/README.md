@@ -1,0 +1,8 @@
+# Supplemental engineering evidence — 13 December 2026
+
+These checks were executed by TH-019 on a clean checkout of SurveyHub candidate SHA `d59bf963abea40a15b573be0d0fd675ce5e04a70`, using a production build and disposable local PostgreSQL 16 databases. No Cloud Run service, shared database, partner environment, or TH-044 test records were changed.
+
+- `F08-UI-PAGING-26`: 26 synthetic responses. The response browser displayed 25 rows on page 1 and one on page 2; Next and Previous navigation, order, and terminal-page state passed without missing or duplicated rows. Result and screenshots are `pagination-over-25-ui.json` and `pagination-over-25-page-*.png`. The reproducible Playwright source is maintained in the repository at `e2e/f08-pagination-volume.spec.ts`.
+- `ENGINEERING-FAULT-DB-01`: a disposable local PostgreSQL container was stopped immediately before submission. The request failed with HTTP 500, the answer stayed in the form, and no response row was written. After the database returned, the same API process stayed at HTTP 503 through five health probes spaced 500 ms apart. The API was then restarted; longer same-process recovery was not tested. After restart, retry returned HTTP 201 and one correct row. See `database-outage-recovery.json`, the two screenshots, and `verify-local-db-outage-restart.cjs`.
+
+These are engineering checks, not independent UAT. They do not change TH-044's 12/12 UAT result or scope. Screen-reader testing was not run. Historical TH-044 Cloud Run database rows are unavailable because that team's report says its synthetic records were closed/deleted. Final-release Cloud Run durability remains pending under Issue #104.

@@ -1,0 +1,7 @@
+Candidate: 6fe1bbd094cc78a74252260d9980d07737350266
+Command: pg_ctl stop + Remove-Item temp cluster
+
+waiting for server to shut down.... done
+server stopped
+
+temp_cluster_exists=False

@@ -316,20 +316,20 @@ describe('F-04 Aggregate Summary (STS-F04-01 to STS-F04-04)', () => {
       .set('Authorization', `Bearer ${owner1Token}`);
     expect(empty.status).toBe(200);
     expect(empty.body.data.questions[0]).toMatchObject({ answeredCount: 0, numberStats: { count: 0, average: null, min: null, max: null } });
-    expect(empty.body.data.questions[1]).toMatchObject({ answeredCount: 0, numberStats: { count: 0, average: null, min: null, max: null } });
+    expect(empty.body.data.questions[1]).toMatchObject({ answeredCount: 0, integerCounts: [], numberStats: { count: 0, average: null, min: null, max: null } });
     expect(empty.body.data.questions[2]).toMatchObject({ answeredCount: 0, dateCounts: [] });
 
     await prisma.surveyResponse.create({
       data: { surveyId: survey.id, respondentId: resp1Id, answers: { create: [
         { questionId: rating.id, numberValue: 5 },
-        { questionId: integer.id, numberValue: -2 },
+        { questionId: integer.id, numberValue: 10 },
         { questionId: date.id, dateValue: new Date('2024-02-29T00:00:00.000Z') },
       ] } },
     });
     await prisma.surveyResponse.create({
       data: { surveyId: survey.id, respondentId: resp2Id, answers: { create: [
         { questionId: rating.id, numberValue: 3 },
-        { questionId: integer.id, numberValue: 10 },
+        { questionId: integer.id, numberValue: -2 },
         { questionId: date.id, dateValue: new Date('2025-01-03T00:00:00.000Z') },
       ] } },
     });
@@ -345,6 +345,7 @@ describe('F-04 Aggregate Summary (STS-F04-01 to STS-F04-04)', () => {
     });
     expect(res.body.data.questions[1]).toMatchObject({
       answeredCount: 2,
+      integerCounts: [{ value: -2, count: 1 }, { value: 10, count: 1 }],
       numberStats: { count: 2, average: 4, min: -2, max: 10 },
     });
     expect(res.body.data.questions[2]).toMatchObject({

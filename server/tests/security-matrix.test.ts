@@ -1,4 +1,4 @@
-import { QuestionType, SurveyStatus } from '@prisma/client';
+import { QuestionType, SurveyMode, SurveyStatus } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import app from '../src/app';
@@ -11,6 +11,21 @@ import { TABLES_IN_DEPENDENCY_ORDER, truncateTestDatabase } from './setup';
 
 const missingSurveyId = '00000000-0000-4000-a000-000000000099';
 const password = 'Password123!';
+const respondentOnlyRoutes = new Set([
+  'get /api/surveys/active',
+  `get /api/surveys/${missingSurveyId}/form`,
+  `post /api/surveys/${missingSurveyId}/responses`,
+  `get /api/surveys/${missingSurveyId}/responses/${missingSurveyId}`,
+]);
+const privateDataSamples = [
+  'PRIVATE-ANSWER-SENTINEL',
+  'Private answer fixture',
+  'Private anonymous prompt',
+  'Private option',
+  'owner1@survey.local',
+  'resp1@survey.local',
+  'resp2@survey.local',
+];
 
 interface ApiRoute {
   method: string;
@@ -112,27 +127,61 @@ async function snapshotDatabase(): Promise<string> {
   return JSON.stringify(tables);
 }
 
-function expectPrivateDataAbsent(response: { body: Record<string, unknown> }): void {
+function expectPrivateDataAbsent(
+  response: { body: Record<string, unknown> },
+  additionalPrivateValues: string[] = [],
+): void {
   expect(response.body).not.toHaveProperty('data');
-  expect(JSON.stringify(response.body)).not.toContain('PRIVATE-ANSWER-SENTINEL');
+  const serialized = JSON.stringify(response.body);
+  for (const value of [...privateDataSamples, ...additionalPrivateValues]) {
+    expect(serialized).not.toContain(value);
+  }
 }
 
-function expectForbidden(response: { status: number; body: Record<string, any> }, code: string): void {
+function expectForbidden(
+  response: { status: number; body: Record<string, any> },
+  code: string,
+  additionalPrivateValues: string[] = [],
+): void {
   expect(response.status).toBe(403);
   expect(response.body.error.code).toBe(code);
-  expectPrivateDataAbsent(response);
+  expectPrivateDataAbsent(response, additionalPrivateValues);
 }
 
-describe('Sprint 1 security matrix (STS-SEC-01/02)', () => {
+describe('Security matrix — Sprint 1 through Sprint 3 (STS-SEC-01/02, Issue #102)', () => {
   let ownerId: string;
   let ownerToken: string;
   let otherOwnerToken: string;
   let respondentToken: string;
   let otherRespondentToken: string;
 
-  it('keeps only login and health public', () => {
+  it('keeps only login and health public and enumerates every protected Sprint 1-3 endpoint', () => {
     expect(apiRoutes.filter((route) => !route.isProtected).map(({ method, path }) => `${method} ${path}`).sort())
       .toEqual(['get /api/health', 'post /api/auth/login']);
+
+    expect(protectedRoutes.map(({ method, path }) => `${method} ${path}`).sort()).toEqual([
+      'delete /api/surveys/00000000-0000-4000-a000-000000000099',
+      'get /api/auth/me',
+      'get /api/surveys',
+      'get /api/surveys/00000000-0000-4000-a000-000000000099',
+      'get /api/surveys/00000000-0000-4000-a000-000000000099/eligibility',
+      'get /api/surveys/00000000-0000-4000-a000-000000000099/export',
+      'get /api/surveys/00000000-0000-4000-a000-000000000099/form',
+      'get /api/surveys/00000000-0000-4000-a000-000000000099/responses',
+      'get /api/surveys/00000000-0000-4000-a000-000000000099/responses/00000000-0000-4000-a000-000000000099',
+      'get /api/surveys/00000000-0000-4000-a000-000000000099/schedule',
+      'get /api/surveys/00000000-0000-4000-a000-000000000099/summary',
+      'get /api/surveys/active',
+      'patch /api/surveys/00000000-0000-4000-a000-000000000099/close',
+      'patch /api/surveys/00000000-0000-4000-a000-000000000099/metadata',
+      'patch /api/surveys/00000000-0000-4000-a000-000000000099/publish',
+      'patch /api/surveys/00000000-0000-4000-a000-000000000099/schedule',
+      'post /api/auth/logout',
+      'post /api/surveys',
+      'post /api/surveys/00000000-0000-4000-a000-000000000099/responses',
+      'put /api/surveys/00000000-0000-4000-a000-000000000099',
+      'put /api/surveys/00000000-0000-4000-a000-000000000099/eligibility',
+    ]);
   });
 
   beforeEach(async () => {
@@ -147,15 +196,20 @@ describe('Sprint 1 security matrix (STS-SEC-01/02)', () => {
     ]);
   });
 
-  it('rejects missing, malformed, and expired tokens on every protected route without returning data', async () => {
+  it('rejects missing, malformed, expired, and revoked tokens on every protected route without returning data', async () => {
     expect(protectedRoutes.length).toBeGreaterThan(0);
     const expiredToken = jwt.sign({ sub: ownerId, ver: 0 }, env.JWT_SECRET, { expiresIn: -1 });
+    const revokedToken = await login('owner1@survey.local');
+    const logoutRes = await request(app).post('/api/auth/logout').set('Authorization', `Bearer ${revokedToken}`);
+    expect(logoutRes.status).toBe(200);
+    const before = await snapshotDatabase();
 
     for (const route of protectedRoutes) {
       for (const [token, expectedCode] of [
         [undefined, 'TOKEN_REQUIRED'],
         ['not-a-valid-token', 'INVALID_TOKEN'],
         [expiredToken, 'INVALID_TOKEN'],
+        [revokedToken, 'TOKEN_REVOKED'],
       ] as const) {
         const response = await callRoute(route, token);
         expect(response.status).toBe(401);
@@ -163,6 +217,8 @@ describe('Sprint 1 security matrix (STS-SEC-01/02)', () => {
         expectPrivateDataAbsent(response);
       }
     }
+
+    expect(await snapshotDatabase()).toBe(before);
   });
 
   it('rejects each wrong role on every survey route without changing the database', async () => {
@@ -177,9 +233,13 @@ describe('Sprint 1 security matrix (STS-SEC-01/02)', () => {
         callRoute(route, ownerToken),
         callRoute(route, respondentToken),
       ]);
-      const forbidden = [ownerResponse, respondentResponse].filter((response) => response.status === 403);
-      expect(forbidden).toHaveLength(1);
-      expectForbidden(forbidden[0], 'FORBIDDEN_ROLE');
+      const isRespondentRoute = respondentOnlyRoutes.has(`${route.method} ${route.path}`);
+      const allowedRoleResponse = isRespondentRoute ? respondentResponse : ownerResponse;
+      const wrongRoleResponse = isRespondentRoute ? ownerResponse : respondentResponse;
+
+      expect(allowedRoleResponse.status).not.toBe(401);
+      expect(allowedRoleResponse.status).not.toBe(403);
+      expectForbidden(wrongRoleResponse, 'FORBIDDEN_ROLE');
     }
 
     expect(await snapshotDatabase()).toBe(before);
@@ -191,7 +251,7 @@ describe('Sprint 1 security matrix (STS-SEC-01/02)', () => {
     });
     const published = await prisma.survey.create({
       data: {
-        title: 'Published ownership fixture',
+        title: 'PRIVATE-ANSWER-SENTINEL published',
         ownerId,
         status: SurveyStatus.PUBLISHED,
         publishedAt: new Date(),
@@ -211,6 +271,25 @@ describe('Sprint 1 security matrix (STS-SEC-01/02)', () => {
       .send({ answers: [{ questionId: published.questions[0].id, selectedOptionIds: [published.questions[0].options[0].id] }] });
     expect(receipt.status).toBe(201);
 
+    const anonymous = await prisma.survey.create({
+      data: {
+        title: 'PRIVATE-ANSWER-SENTINEL anonymous',
+        ownerId,
+        mode: SurveyMode.ANONYMOUS,
+        status: SurveyStatus.PUBLISHED,
+        publishedAt: new Date(),
+        questions: {
+          create: { prompt: 'Private anonymous prompt', questionType: QuestionType.SHORT_TEXT, isRequired: false },
+        },
+      },
+      include: { questions: true },
+    });
+    const anonSubmission = await request(app)
+      .post(`/api/surveys/${anonymous.id}/responses`)
+      .set('Authorization', `Bearer ${respondentToken}`)
+      .send({ answers: [{ questionId: anonymous.questions[0].id, textValue: 'PRIVATE-ANSWER-SENTINEL' }] });
+    expect(anonSubmission.status).toBe(201);
+
     const before = await snapshotDatabase();
     const operations = [
       request(app).get(`/api/surveys/${draft.id}`),
@@ -219,16 +298,61 @@ describe('Sprint 1 security matrix (STS-SEC-01/02)', () => {
       request(app).patch(`/api/surveys/${draft.id}/publish`).send({}),
       request(app).patch(`/api/surveys/${published.id}/close`).send({}),
       request(app).get(`/api/surveys/${draft.id}/summary`),
+      request(app).get(`/api/surveys/${published.id}/eligibility`),
+      request(app).put(`/api/surveys/${published.id}/eligibility`).send({ respondentEmails: [] }),
+      request(app).get(`/api/surveys/${published.id}/schedule`),
+      request(app).patch(`/api/surveys/${published.id}/schedule`).send({ closesAt: null }),
+      request(app).patch(`/api/surveys/${published.id}/metadata`).send({ title: 'Unauthorized title' }),
+      request(app).get(`/api/surveys/${published.id}/export?format=csv`),
+      request(app).get(`/api/surveys/${published.id}/export?format=json`),
+      request(app).get(`/api/surveys/${published.id}/responses`),
     ];
     for (const operation of operations) {
       const response = await operation.set('Authorization', `Bearer ${otherOwnerToken}`);
       expectForbidden(response, 'FORBIDDEN_OWNERSHIP');
     }
 
+    // Anonymous raw response browse denied even for the survey owner (F-08 BR-11/BR-10)
+    const anonBrowse = await request(app)
+      .get(`/api/surveys/${anonymous.id}/responses`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expectForbidden(anonBrowse, 'ANONYMOUS_RAW_RESPONSES_DISABLED');
+
     const crossReceipt = await request(app)
       .get(`/api/surveys/${published.id}/responses/${receipt.body.data.responseId}`)
       .set('Authorization', `Bearer ${otherRespondentToken}`);
-    expectForbidden(crossReceipt, 'FORBIDDEN_CROSS_RESPONSE_ACCESS');
+    expectForbidden(crossReceipt, 'FORBIDDEN_CROSS_RESPONSE_ACCESS', [receipt.body.data.responseId]);
+
+    // Unknown survey ID returns 404 NOT_FOUND across all post-Sprint-1 resource endpoints
+    const unknownOwnerOps = [
+      request(app).get(`/api/surveys/${missingSurveyId}/eligibility`),
+      request(app).put(`/api/surveys/${missingSurveyId}/eligibility`).send({ respondentEmails: [] }),
+      request(app).get(`/api/surveys/${missingSurveyId}/schedule`),
+      request(app).patch(`/api/surveys/${missingSurveyId}/schedule`).send({ closesAt: null }),
+      request(app).patch(`/api/surveys/${missingSurveyId}/metadata`).send({ title: 'Missing survey' }),
+      request(app).get(`/api/surveys/${missingSurveyId}/export?format=csv`),
+      request(app).get(`/api/surveys/${missingSurveyId}/export?format=json`),
+      request(app).get(`/api/surveys/${missingSurveyId}/responses`),
+    ];
+    for (const operation of unknownOwnerOps) {
+      const response = await operation.set('Authorization', `Bearer ${ownerToken}`);
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe('NOT_FOUND');
+      expectPrivateDataAbsent(response);
+    }
+
+    const unknownRespondentOps = [
+      request(app).get(`/api/surveys/${missingSurveyId}/form`),
+      request(app).post(`/api/surveys/${missingSurveyId}/responses`).send({ answers: [] }),
+      request(app).get(`/api/surveys/${missingSurveyId}/responses/${missingSurveyId}`),
+    ];
+    for (const operation of unknownRespondentOps) {
+      const response = await operation.set('Authorization', `Bearer ${respondentToken}`);
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe('NOT_FOUND');
+      expectPrivateDataAbsent(response);
+    }
+
     expect(await snapshotDatabase()).toBe(before);
   });
 });

@@ -407,12 +407,19 @@ export async function getSurveySummary(surveyId: string, ownerId: string) {
         .map((answer) => answer.numberValue)
         .filter((value): value is number => value !== null && Number.isInteger(value));
       const numberStats = getNumberStats(values);
+      const integerCounts = new Map<number, number>();
+      if (question.questionType === QuestionType.INTEGER) {
+        for (const value of values) integerCounts.set(value, (integerCounts.get(value) ?? 0) + 1);
+      }
       return {
         questionId: question.id,
         prompt: question.prompt,
         questionType: question.questionType,
         answeredCount: numberStats.count,
         numberStats,
+        ...(question.questionType === QuestionType.INTEGER
+          ? { integerCounts: [...integerCounts].sort(([left], [right]) => left - right).map(([value, count]) => ({ value, count })) }
+          : {}),
         ...(question.questionType === QuestionType.RATING
           ? { ratingDistribution: [1, 2, 3, 4, 5].map((rating) => ({ rating, count: values.filter((value) => value === rating).length })) }
           : {}),

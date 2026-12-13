@@ -106,7 +106,7 @@ test('D2 demo: F-06 authoring, typed response, and persisted summary', async ({ 
   await signOut(page);
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
   await page.goto(`/owner/surveys/${surveyId}/summary`);
-  await expect(page.getByText('Total responses').locator('..')).toContainText('1');
+  await expect(page.getByText('Total responses', { exact: true }).locator('..')).toContainText('1');
   await expect(page.locator('[aria-label="How would you rate this? numeric summary"]')).toContainText('Average');
   await expect(page.locator('[aria-label="How would you rate this? numeric summary"]')).toContainText('5');
   await capture(page, {
@@ -207,7 +207,7 @@ test('D2 demo: F-08 identified CSV export and inspectable downloaded data', asyn
 
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
   await page.goto(`/owner/surveys/${surveyId}/summary`);
-  await expect(page.getByText('Total responses').locator('..')).toContainText('1');
+  await expect(page.getByText('Total responses', { exact: true }).locator('..')).toContainText('1');
   await capture(page, {
     filename: 'd2-f08-csv-summary.png',
     feature: 'F-08 CSV slice',
@@ -265,7 +265,7 @@ test('D2 demo: Sprint 1 owner-to-respondent journey and receipt survives reload'
   await signOut(page);
   await signIn(page, 'owner1@survey.local', '/owner/surveys');
   await page.goto(`/owner/surveys/${surveyId}/summary`);
-  await expect(page.getByText('Total responses').locator('..')).toContainText('1');
+  await expect(page.getByText('Total responses', { exact: true }).locator('..')).toContainText('1');
   await capture(page, {
     filename: 'd2-sprint1-owner-summary.png',
     feature: 'Sprint 1 continuity',

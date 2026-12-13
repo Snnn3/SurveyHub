@@ -1,0 +1,25 @@
+Selected TDD output - Issue #72 atomic response submission
+
+RED - test-preparation revision 928e1b1c88c312ff688c34b0adb4e56be77a48a5
+Before implementation revision d5caa960.
+Command shown by npm:
+> jest --runInBand --detectOpenHandles --forceExit --runTestsByPath tests/response-submission-sprint2.integration.test.ts
+FAIL tests/response-submission-sprint2.integration.test.ts (23.396 s)
+  FAIL persists all seven F-06 types and returns typed values in the identified receipt
+  FAIL accepts one anonymous concurrent submission, stores no respondent link, and returns metadata only
+  PASS rejects an identified duplicate without adding response, claim, or answer rows
+  PASS rejects a closed survey without adding response, claim, or answer rows
+  FAIL rejects an ineligible respondent without adding response, claim, or answer rows
+  FAIL rejects submissions after the stored deadline without adding response, claim, or answer rows
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 2 passed, 6 total
+
+GREEN - reviewed-fix revision aca79c899067a39017e2eec72cf85efca2f63adc
+Command shown by npm:
+> jest --runInBand --detectOpenHandles --forceExit --runTestsByPath tests/response-submission-sprint2.integration.test.ts tests/f05-anonymous-mode.test.ts
+PASS tests/response-submission-sprint2.integration.test.ts
+PASS tests/f05-anonymous-mode.test.ts
+Test Suites: 2 passed, 2 total
+Tests:       16 passed, 16 total
+
+This is a concise extract of the committed console logs. Stack traces and timing details are omitted.
