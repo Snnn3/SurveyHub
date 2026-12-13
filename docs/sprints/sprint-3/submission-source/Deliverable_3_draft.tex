@@ -69,7 +69,7 @@ UAT-S3-02 revision: \texttt{s7c512824-uat-261212125051-14878} (12 Dec 2026, 19:5
 Candidate URL: \url{https://uat-s3-02-retest---s7c512824-4d7hbszvwq-as.a.run.app/login}\\[4pt]
 Current \texttt{main}: \texttt{v0.2.1-sprint2}, SHA\\
 \texttt{e4cb67fb048ce355bf3173fa1e1a02d5c744171b}\\
-Final release tag/version: \textbf{not created}; release PR \#116 is open as draft.
+Final release tag/version: \textbf{not created}; release PR \#116 is synced with \path{sprint-3-staging} \texttt{ae308fd}, ready for teammate review, and not yet merged.
 \end{center}
 
 \vspace{0.5em}
@@ -117,7 +117,7 @@ Integrated scope & F-01--F-08 are present in \texttt{d59bf963}. CI run \#4854255
 \texttt{NFR-PERF-01} benchmark & Re-measured 11 Dec on exact SHA \texttt{d59bf963}: 50 authenticated reads gave \texttt{p50} 3.425~ms, \texttt{p95} 8.478~ms (<300~ms), \texttt{p99} 40.319~ms. & Candidate pass \\
 Candidate program demos & Local production-build captures and API denial dumps on \texttt{d59bf963}; TH-044 UAT exercised the deployed candidate and completed UAT-S3-02 after redeployment. & Candidate checks pass; final release pending \\
 Deployed GCP availability & TH-044 recorded HTTP 200 health after the 12 Dec candidate redeployment; the same saved receipt/state was observed before and after. & Candidate available; final deployment pending \\
-Final release on \texttt{main} & \texttt{main} remains at \texttt{e4cb67f}; PR \#116 to \texttt{main} is draft/open (behind \texttt{d59bf963}); no \texttt{v1.0.0-final} tag is recorded. & Incomplete \\
+Final release on \texttt{main} & \texttt{main} remains at \texttt{e4cb67f}; PR \#116 to \texttt{main} is synced with \path{sprint-3-staging} \texttt{ae308fd}, ready for teammate review, and not yet merged; no \texttt{v1.0.0-final} tag is recorded. & In review \\
 Independent UAT & TH-044 results on candidate: 12 PASS, 0 FAIL, 0 BLOCKED or skipped. Tester decision: ACCEPT WITH RECORDED LIMITATIONS. TH-019 accepted both Minor findings as limitations on 13 Dec 2026. & Candidate accepted with limitations \\
 Safe UAT data boundary & Candidate tag shares Cloud SQL \texttt{s7c512824-pg} with default traffic. TH-044 reports only synthetic test data and that it was closed/deleted after the run. & Risk for future write runs \\
 Durability after release operation & Local Docker restart check passed on \texttt{d59bf963}; TH-044 UAT-S3-02 found the same survey/receipt data after candidate redeployment. Final-release Cloud Run check is still missing. & Candidate pass; final GCP pending \\
@@ -467,7 +467,7 @@ Required features implemented & F-01--F-08 are present in integrated staging. & 
 Automated regression and meaningful assertions & Latest candidate CI passed; skipped capture cases disclosed. & Complete for candidate \\
 Teammate reviews and staging integration & Selected chains reviewed; Sprint 3 features integrated to staging. & Complete \\
 Independent acceptance and retests & TH-044 recorded 12 PASS / 0 FAIL / 0 BLOCKED and ACCEPT WITH RECORDED LIMITATIONS; three historical defects retested PASS. Two new Minor findings were accepted by TH-019 as documented limitations on 13 Dec 2026. & Candidate accepted with limitations; owner disposition recorded \\
-Final release on main and immutable tag & PR \#116 is still draft; no final tag/release. & Incomplete \\
+Final release on main and immutable tag & PR \#116 is synced with \path{sprint-3-staging} \texttt{ae308fd}, ready for teammate review, and not yet merged; no final tag/release yet. & In review \\
 Deployment of exact final release & Candidate health returned HTTP 200 after UAT-S3-02; final main/tag deployment and final-release evidence remain incomplete. & Incomplete \\
 Durable-data restart/redeploy check & Local Docker restart check passed; TH-044's UAT-S3-02 passed on the candidate. Final Cloud Run release redeploy check is missing. & Candidate pass; final GCP incomplete \\
 Current setup/configuration handoff & Repository README and environment template are included; no secrets included. & Complete \\
